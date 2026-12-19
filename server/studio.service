@@ -1,0 +1,12 @@
+[Unit]
+Description=Wujie Studio idea plaza API (127.0.0.1:8793)
+After=network.target
+
+[Service]
+WorkingDirectory=/root/studio
+ExecStart=/usr/bin/python3 /root/studio/studio_server.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

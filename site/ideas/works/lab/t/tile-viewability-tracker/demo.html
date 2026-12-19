@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>遊戲磚曝光＋停留追蹤（自己重寫）</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; font: 14px/1.5 system-ui, "Microsoft JhengHei", sans-serif; background: #12141c; color: #dde; }
+  header { position: sticky; top: 0; z-index: 2; background: #12141cee; padding: 10px 16px; border-bottom: 1px solid #2a2d3a; }
+  header b { color: #ffd36b; }
+  main { display: grid; grid-template-columns: 1fr 340px; gap: 16px; padding: 16px; }
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; align-content: start; }
+  .tile { aspect-ratio: 1; border-radius: 14px; display: grid; place-items: center; font-weight: 700; color: #fff8;
+          position: relative; transition: transform .15s; cursor: pointer; }
+  .tile:hover { transform: scale(1.06); }
+  .tile.seen::after { content: "看過"; position: absolute; top: 6px; left: 6px; font-size: 11px; background: #0008; color: #8f8; padding: 1px 5px; border-radius: 6px; }
+  .tile.dwell::before { content: "停留"; position: absolute; top: 6px; right: 6px; font-size: 11px; background: #0008; color: #ffd36b; padding: 1px 5px; border-radius: 6px; }
+  aside { position: sticky; top: 60px; align-self: start; background: #1b1e29; border-radius: 12px; padding: 12px; max-height: calc(100vh - 90px); overflow: auto; }
+  pre { white-space: pre-wrap; font-size: 12px; margin: 0; color: #bcd; }
+  button { background: #2c3350; color: #dde; border: 0; border-radius: 8px; padding: 6px 10px; cursor: pointer; margin: 2px; }
+  @media (max-width: 700px) { main { grid-template-columns: 1fr; } aside { position: static; } }
+</style>
+</head>
+<body>
+<header>捲動看磚塊：<b>露出 80% 以上</b>才算「看過」；看過的磚塊<b>滑鼠停 2 秒</b>才算「停留」。事件先存著，<b>10 秒或切走分頁</b>才一次送出。</header>
+<main>
+  <div id="grid"></div>
+  <aside>
+    <div>
+      <button id="add">再載入 12 格（測 MutationObserver）</button>
+      <button id="flush">立刻送出</button>
+      <button id="page">模擬換頁</button>
+    </div>
+    <p id="pending">待送：0 筆曝光、0 筆停留</p>
+    <pre id="log">（送出的批次會顯示在這裡）</pre>
+  </aside>
+</main>
+<script>
+"use strict";
+// ---- 產生假的遊戲磚 ----
+const grid = document.getElementById('grid');
+let nextId = 1;
+function addTiles(n) {
+  for (let i = 0; i < n; i++) {
+    const a = document.createElement('a');
+    a.className = 'tile';
+    a.dataset.tileId = nextId;
+    a.dataset.list = nextId <= 12 ? 'featured' : 'more';
+    a.style.background = `hsl(${(nextId * 47) % 360} 55% 40%)`;
+    a.textContent = '遊戲 ' + nextId;
+    nextId++;
+    grid.appendChild(a);
+  }
+}
+addTiles(36);
+
+// ---- 追蹤器本體（框架載入前就能跑的獨立小腳本）----
+function createViewabilityTracker(root, { selector, send, visibleRatio = 0.8, dwellMs = 2000, flushMs = 10000 }) {
+  const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  let watching = new WeakSet();   // 已交給 observer、還沒達標
+  let seen = new WeakSet();       // 已達曝光標準
+  let dwelled = new WeakSet();    // 已記過停留
+  let seenKeys = new Set();       // 同一頁同一款遊戲同一列表只記一次
+  let dwellKeys = new Set();
+  const dwellTimers = new Map();
+  let views = new Map(), dwells = new Map();
+  let flushTimer = null, paused = false, onChange = () => {};
+
+  const keyOf = el => JSON.stringify([Number(el.dataset.tileId), el.dataset.list || '']);
+  const bump = (map, key) => {
+    map.set(key, (map.get(key) || 0) + 1);
+    if (flushTimer === null) flushTimer = setTimeout(flush, flushMs);
+    onChange();
+  };
+
+  function flush() {
+    if (flushTimer !== null) { clearTimeout(flushTimer); flushTimer = null; }
+    if (!views.size && !dwells.size) return;
+    const keys = [...new Set([...views.keys(), ...dwells.keys()])];
+    // 每列 [遊戲id, 列表, 曝光數, 停留數]：比一筆一筆送小很多
+    const rows = keys.map(k => { const [id, list] = JSON.parse(k); return [id, list, views.get(k) || 0, dwells.get(k) || 0]; })
+                     .sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1]));
+    views = new Map(); dwells = new Map();
+    try { send(rows); } catch (e) { /* 統計失敗不能影響頁面 */ }
+    onChange();
+  }
+
+  function onEnter(e) {
+    const el = e.currentTarget;
+    if (paused || !seen.has(el) || dwelled.has(el) || dwellTimers.has(el)) return;
+    dwellTimers.set(el, setTimeout(() => {
+      dwellTimers.delete(el);
+      if (paused || !root.contains(el)) return;
+      dwelled.add(el);
+      el.removeEventListener('mouseenter', onEnter); el.removeEventListener('mouseleave', onLeave);
+      const k = keyOf(el);
+      if (dwellKeys.has(k)) return;
+      dwellKeys.add(k); el.classList.add('dwell');
+      bump(dwells, k);
+    }, dwellMs));
+  }
+  function onLeave(e) { const t = dwellTimers.get(e.currentTarget); if (t !== undefined) { clearTimeout(t); dwellTimers.delete(e.currentTarget); } }
+  function armHover(el) { if (canHover && !dwelled.has(el)) { el.addEventListener('mouseenter', onEnter); el.addEventListener('mouseleave', onLeave); } }
+
+  const io = new IntersectionObserver(entries => {
+    if (paused) return;
+    for (const en of entries) {
+      if (!en.isIntersecting || en.intersectionRatio < visibleRatio) continue;
+      const el = en.target;
+      if (!watching.delete(el)) continue;
+      io.unobserve(el);           // 達標就不再看它，省效能
+      seen.add(el); armHover(el); // 看過才開始量停留
+      const k = keyOf(el);
+      if (seenKeys.has(k)) continue;
+      seenKeys.add(k); el.classList.add('seen');
+      bump(views, k);
+    }
+  }, { threshold: visibleRatio });
+
+  const track = el => { if (!paused && !seen.has(el) && !watching.has(el)) { watching.add(el); io.observe(el); } };
+  const each = (node, fn) => { if (node instanceof Element) { if (node.matches(selector)) fn(node); node.querySelectorAll(selector).forEach(fn); } };
+
+  // 框架之後才插入的磚塊也自動接上
+  new MutationObserver(muts => { for (const m of muts) m.addedNodes.forEach(n => each(n, track)); })
+    .observe(root, { childList: true, subtree: true });
+  each(root, track);
+
+  // 使用者離開前一定送出（手機切 App 不會觸發 unload，所以看 visibilitychange）
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+  addEventListener('pagehide', flush);
+
+  return {
+    flush,
+    pending: () => [views.size, dwells.size],
+    onChange(fn) { onChange = fn; },
+    // 單頁應用換頁：先把還沒處理的觀察結果收完、送出，再整個重置
+    pageWillChange() { io.takeRecords(); flush(); paused = true; io.disconnect(); dwellTimers.forEach(clearTimeout); dwellTimers.clear(); },
+    pageDone() {
+      paused = false; watching = new WeakSet(); seen = new WeakSet(); dwelled = new WeakSet(); seenKeys = new Set(); dwellKeys = new Set();
+      root.querySelectorAll(selector).forEach(el => { el.classList.remove('seen', 'dwell'); track(el); });
+    }
+  };
+}
+
+// ---- 接上示範 UI ----
+const logEl = document.getElementById('log'), pendEl = document.getElementById('pending');
+let batchNo = 0;
+const tracker = createViewabilityTracker(grid, {
+  selector: '[data-tile-id]',
+  send(rows) {
+    batchNo++;
+    const line = `#${batchNo} ${new Date().toLocaleTimeString()} 送出 ${rows.length} 列\n` + rows.map(r => '  ' + JSON.stringify(r)).join('\n');
+    logEl.textContent = (batchNo === 1 ? '' : logEl.textContent + '\n\n') + line;
+    console.log('[viewability]', rows);
+  }
+});
+tracker.onChange(() => { const [v, d] = tracker.pending(); pendEl.textContent = `待送：${v} 筆曝光、${d} 筆停留`; });
+document.getElementById('add').onclick = () => addTiles(12);
+document.getElementById('flush').onclick = () => tracker.flush();
+document.getElementById('page').onclick = () => { tracker.pageWillChange(); setTimeout(() => tracker.pageDone(), 300); };
+</script>
+</body>
+</html>

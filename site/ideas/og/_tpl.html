@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- 分享預覽圖範本（1200×630）：用瀏覽器開 _tpl.html?id=decide，視窗設 1200×630 截圖存成 og/<id>.png。不上傳也沒關係。 -->
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1200px;height:630px;overflow:hidden;background:#0c0a08;color:#fff;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif}
+.c{position:relative;width:1200px;height:630px;padding:64px 72px;background:
+  radial-gradient(900px 500px at 85% 15%,rgba(201,164,90,.22),transparent 60%),
+  radial-gradient(700px 420px at 0% 100%,rgba(201,164,90,.10),transparent 60%),#0c0a08}
+.c::after{content:"";position:absolute;inset:22px;border:2px solid rgba(201,164,90,.55);border-radius:28px;pointer-events:none}
+.tag{font-family:Consolas,monospace;letter-spacing:.18em;color:#c9a45a;font-size:24px}
+.row{display:flex;gap:44px;align-items:center;margin-top:30px}
+.ico{flex:none;width:190px;height:190px;border-radius:40px;border:3px solid #c9a45a;display:grid;place-items:center;font-size:110px;
+  background:radial-gradient(circle at 30% 25%,#3a2f1d,#14110d 70%)}
+h1{font-size:60px;line-height:1.18;font-weight:900}
+p{margin-top:14px;font-size:29px;line-height:1.5;color:#d8d3cc;max-width:760px}
+.foot{position:absolute;left:72px;right:72px;bottom:48px;display:flex;justify-content:space-between;align-items:flex-end}
+.brand{font-size:30px;font-weight:900}.brand small{display:block;font-size:20px;font-weight:500;color:#8f8a84;margin-top:4px}
+.url{font-family:Consolas,monospace;font-size:22px;color:#c9a45a}
+.cat{display:inline-block;margin-top:14px;border:2px solid #c9a45a;color:#c9a45a;border-radius:999px;padding:4px 18px;font-size:22px;font-weight:700}
+</style></head><body><div class="c">
+<div class="tag" id="tag">WUJIE STUDIO · 創意廣場</div>
+<div class="row"><div class="ico" id="ico"></div><div><h1 id="t"></h1><p id="d"></p><span class="cat" id="cat"></span></div></div>
+<div class="foot"><div class="brand">無界創業工作室<small>你說想法，我做網頁。</small></div><div class="url">wujiegames.com/intro/ideas</div></div>
+</div>
+<script>
+const D = {
+  home: { ico: '💡', t: '你說想法，\n我做網頁。', d: '把你想要的遊戲、小工具、好玩的網頁丟過來，挑中的就做出來放上平台，署名是你的。', cat: '免費投稿・看大家的作品' },
+  decide: { ico: '🧭', t: '做決定前檢查表', d: '要推出新東西、問題一直重複、A 和 B 選不下去？照步驟填，得到一份可以複製的結論。', cat: '🔧 小工具' },
+  think: { ico: '🧠', t: '認真思考：\n拆解一個批評', d: '被說「不算數」「是浪費」？把那段話拆開，看哪裡是真的問題、哪裡只是立場。', cat: '🔧 小工具' },
+  lab: { ico: '🔬', t: '網頁拆解實驗室', d: '知名網站那些很酷的效果怎麼做的？11 個自己重寫、可以直接玩的小示範。', cat: '🔧 小工具' },
+};
+const x = D[new URLSearchParams(location.search).get('id')] || D.home;
+document.getElementById('ico').textContent = x.ico;
+document.getElementById('t').innerText = x.t;
+document.getElementById('d').textContent = x.d;
+document.getElementById('cat').textContent = x.cat;
+</script></body></html>

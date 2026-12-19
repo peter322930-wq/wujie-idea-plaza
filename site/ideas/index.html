@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>無界創業工作室｜創意廣場</title>
+<meta name="description" content="你有想做卻沒時間做的網頁、遊戲、小工具？丟過來，我挑得動的就試著做出來，做好放上無界，署名是你的。">
+<meta name="theme-color" content="#0c0a08">
+<link rel="canonical" href="https://wujiegames.com/intro/ideas/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="無界創業工作室">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://wujiegames.com/intro/ideas/">
+<meta property="og:title" content="無界創業工作室｜你說想法，我做網頁。">
+<meta property="og:description" content="把你想要的遊戲、小工具、好玩的網頁丟過來，挑中的就做出來放上平台，署名是你的。">
+<meta property="og:image" content="https://wujiegames.com/intro/ideas/og/home.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="無界創業工作室｜你說想法，我做網頁。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="無界創業工作室｜你說想法，我做網頁。">
+<meta name="twitter:description" content="把你想要的遊戲、小工具、好玩的網頁丟過來，挑中的就做出來放上平台，署名是你的。">
+<meta name="twitter:image" content="https://wujiegames.com/intro/ideas/og/home.png?v=1">
+<style>
+:root{--bg:#0c0a08;--surface:#181512;--line:#2a2520;--ink:#fff;--muted:#8f8a84;--accent:#c9a45a;--accent-ink:#0c0a08;--ok:#7fbf8a;--warn:#e08a6a;
+--font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.7;font-size:16px}
+a{color:var(--accent)}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+header{padding:56px 0 32px;border-bottom:1px solid var(--line)}
+.tag{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--accent)}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.25;margin:12px 0 16px;font-weight:800}
+h1 small{display:block;font-size:.45em;font-weight:500;color:var(--muted);margin-top:8px}
+.lead{color:#d8d3cc;max-width:36em;margin:0}
+section{padding:40px 0;border-bottom:1px solid var(--line)}
+h2{font-size:20px;margin:0 0 18px}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:14px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start}
+.steps li::before{content:counter(s);font-family:var(--mono);color:var(--accent);border:1px solid var(--accent);border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-size:14px}
+.steps b{display:block}
+.steps span{color:var(--muted);font-size:15px}
+form{display:grid;gap:18px}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+label em{font-style:normal;font-weight:400;color:var(--muted);font-size:13px}
+input[type=text],textarea,select{width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:inherit;font-size:16px}
+textarea{min-height:150px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.types{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0}
+.types legend{font-weight:600;font-size:15px;margin-bottom:6px;padding:0}
+.types label{display:inline-flex;font-weight:500}
+.types input{position:absolute;opacity:0;pointer-events:none}
+.types span{border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;background:var(--surface);font-size:15px}
+.types input:checked+span{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.types input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.count{font-family:var(--mono);font-size:12px;color:var(--muted);justify-self:end}
+.agree{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;color:#d8d3cc}
+.agree input{margin-top:5px;width:18px;height:18px;accent-color:var(--accent);flex:none}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+button{background:var(--accent);color:var(--accent-ink);border:0;border-radius:12px;padding:14px 18px;font:inherit;font-weight:800;font-size:17px;cursor:pointer;min-height:52px}
+button:disabled{opacity:.5;cursor:wait}
+.msg{border-radius:10px;padding:14px 16px;display:none}
+.msg.ok{display:block;background:#16241a;border:1px solid var(--ok)}
+.msg.err{display:block;background:#2a1712;border:1px solid var(--warn)}
+.rules{margin:0;padding-left:1.2em;color:#d8d3cc}
+.rules li{margin-bottom:8px}
+.rules b{color:var(--ink)}
+.gallery{display:grid;gap:12px}
+.work{display:grid;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;text-decoration:none;color:var(--ink)}
+.work:hover{border-color:var(--accent)}.work span{color:#d8d3cc;font-size:15px}.work em{font-style:normal;font-size:12px;color:var(--accent);font-family:var(--mono)}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:28px 20px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+details{border-bottom:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;font-weight:600}
+details p{color:#d8d3cc;margin:8px 0 0}
+footer{padding:32px 0 48px;color:var(--muted);font-size:13px}
+.note{color:var(--muted);font-size:14px;margin:0 0 16px}
+.code{font-family:var(--mono);font-size:26px;letter-spacing:.12em;color:var(--accent);background:var(--surface);border:1px solid var(--accent);border-radius:10px;padding:10px 16px;display:inline-block;margin:6px 0 12px}
+.pay{display:grid;gap:12px}
+.addr{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.addr b{display:block;margin-bottom:4px}
+.addr small{display:block;color:var(--muted);font-size:13px}
+.addr code{display:block;font-family:var(--mono);font-size:14px;word-break:break-all;user-select:all;margin:8px 0;color:var(--ink)}
+.addr button{min-height:40px;padding:8px 14px;font-size:15px}
+.warn{color:var(--warn);font-size:13px}
+.link-btn{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:14px;padding:6px 0;min-height:0;font-weight:400;cursor:pointer;justify-self:start}
+.alt{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+/* ---- 創意廣場（12-19）---- */
+header{padding:28px 0 18px;border-bottom:0}
+.bar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+header h1{font-size:clamp(26px,5.5vw,36px);margin:6px 0 0}
+.icon{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:50%;width:46px;height:46px;min-height:46px;padding:0;display:grid;place-items:center;flex:none}
+.icon svg{width:22px;height:22px}
+.icon[aria-expanded=true]{border-color:var(--accent);color:var(--accent)}
+.tabs{position:sticky;top:0;z-index:5;background:rgba(12,10,8,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tabrow{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabrow::-webkit-scrollbar{display:none}
+.tabs button{background:none;color:var(--muted);border:0;border-bottom:3px solid transparent;border-radius:0;padding:12px 10px 10px;min-height:48px;font-size:16px;font-weight:700;white-space:nowrap;flex:1 0 auto}
+.tabs button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}
+#sbox{padding-top:14px}#sbox.na{display:none}
+#sbox input{width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:11px 18px;font:inherit;font-size:16px}
+#sbox input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.panel{padding:20px 0 8px}
+#p-submit>.lead{padding:8px 0 4px}
+.cards{display:grid;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.c-top{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:start}
+.c-ico{width:64px;height:64px;border-radius:14px;border:1px solid var(--accent);background:radial-gradient(circle at 30% 25%,#3a2f1d,#14110d 70%);display:grid;place-items:center;font-size:32px}
+.c-txt h3{margin:0;font-size:18px;line-height:1.35}
+.c-txt p{margin:4px 0 6px;color:#d8d3cc;font-size:14.5px;line-height:1.6}
+.c-by{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.c-by b{color:var(--accent);font-weight:600}
+.c-tag{border:1px solid var(--line);border-radius:999px;padding:0 8px;font-size:12px}
+.c-bar{display:flex;align-items:center;gap:2px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.stat{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:14px;padding:0 8px;min-height:44px;white-space:nowrap}
+.stat svg{width:18px;height:18px;fill:currentColor;flex:none}
+.stat i{font-style:normal;font-variant-numeric:tabular-nums}
+button.stat{background:none;border:0;border-radius:10px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;color:var(--muted)}
+button.stat:hover{color:var(--ink);background:#221e19}
+button.stat.on{color:#e8637a}
+button.stat.star.on{color:var(--accent)}
+button.stat:disabled{opacity:.6}
+.go{margin-left:auto;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:800;font-size:14.5px;border-radius:10px;padding:0 14px;min-height:42px;display:inline-flex;align-items:center;white-space:nowrap}
+.go:hover{filter:brightness(1.1)}
+a.empty{display:block;text-decoration:none}a.empty:hover{border-color:var(--accent)}
+.codecard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.codecard .note{margin:8px 0 12px}
+.codeform{display:flex;gap:8px}
+.codeform input{flex:1;min-width:0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;font-family:var(--mono);font-size:16px;text-transform:uppercase}
+.codeform input::placeholder{text-transform:none;font-family:var(--font)}
+.small{min-height:44px;padding:8px 16px;font-size:15px}
+.sharemenu{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(360px,calc(100% - 32px));z-index:20;background:#1d1915;border:1px solid var(--accent);border-radius:16px;padding:16px;display:grid;gap:8px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.sharemenu b{font-size:15px;margin-bottom:2px}
+.sharemenu a,.sharemenu button{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;font:inherit;font-size:15px;font-weight:700;padding:8px}
+.sharemenu .x{background:none;color:var(--muted);border:0;font-weight:400}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);z-index:30;background:#16241a;border:1px solid var(--ok);border-radius:12px;padding:12px 16px;font-size:15px;text-align:center}
+@media (max-width:420px){.stat{padding:0 5px;gap:4px}.go{padding:0 12px}}
+@media (max-width:374px){.c-bar{flex-wrap:wrap}.go{flex-basis:100%;justify-content:center;margin:8px 0 0}}
+/* 分類（12-19）*/
+.cats{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0 2px}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;display:inline-flex;align-items:center;gap:6px;background:var(--surface);color:#d8d3cc;border:1px solid var(--line);border-radius:999px;padding:0 12px;min-height:38px;font-size:14.5px;font-weight:600;white-space:nowrap}
+.cats button i{font-style:normal;font-size:12px;color:var(--muted);font-family:var(--mono)}
+.cats button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.cats button[aria-pressed=true] i{color:var(--accent-ink)}
+/* 創作者中心（12-19）*/
+.hbtns{display:flex;gap:8px;align-items:center;flex:none}
+.pill{display:inline-flex;align-items:center;gap:6px;height:46px;padding:0 14px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-weight:700;font-size:14.5px;background:var(--surface)}
+.pill svg{width:18px;height:18px;fill:currentColor}
+.pill[aria-current=page]{background:var(--accent);color:var(--accent-ink)}
+@media (max-width:420px){.pill span{display:none}.pill{width:46px;padding:0;justify-content:center}}
+.ph{font-size:22px;margin:4px 0 4px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:4px 0 18px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tile b{display:block;font-size:26px;font-variant-numeric:tabular-nums;color:var(--accent);line-height:1.2}
+.tile span{font-size:13px;color:var(--muted)}
+.crh{font-size:17px;margin:22px 0 10px}
+.sub{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.sub-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.sub-h b{font-size:15.5px}
+.st{flex:none;font-size:12.5px;border-radius:999px;padding:1px 10px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.st.picked,.st.making{border-color:var(--accent);color:var(--accent)}
+.st.done{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.sub small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.sub .snote{margin:6px 0 0;font-size:14px;color:#d8d3cc;border-left:2px solid var(--accent);padding-left:8px}
+.aswho{margin:0;font-size:14px;color:var(--muted)}.aswho b{color:var(--accent)}/* 名字、留言（12-19）*/
+.idform b{font-size:16px}.idform .note{margin:6px 0 10px}
+.me{display:flex;align-items:baseline;gap:10px;color:var(--muted);font-size:14px}.me b{color:var(--accent);font-size:22px}
+.acctrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.acct{font-family:var(--mono);font-size:18px;letter-spacing:.08em;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;user-select:all}
+.idlogin{border:0;padding:6px 0}.idlogin summary{font-weight:500;font-size:14px;color:#d8d3cc}.idlogin .codeform{margin-top:8px}
+body.noscroll{overflow:hidden}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet-in{background:#14110e;border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;width:100%;max-width:640px;max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+.sheet-h{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.sheet-h b{font-size:17px}.sheet-h .icon{width:40px;height:40px;min-height:40px;font-size:16px}
+.clist{overflow-y:auto;padding:4px 16px;flex:1;min-height:120px;overscroll-behavior:contain}
+.cmt{padding:12px 0;border-bottom:1px solid var(--line)}
+.cmt-h{display:flex;align-items:center;gap:8px;font-size:14px}
+.cmt-h b{color:var(--ink)}.cmt-h b.dev{color:var(--accent)}
+.badge{font-size:11px;border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:0 6px}
+.cmt-h .t{color:var(--muted);font-size:12px}
+.cmt-h .link-btn{margin-left:auto;font-size:12px;padding:4px 2px}
+.cmt p{margin:4px 0 0;white-space:pre-wrap;word-break:break-word;color:#e8e3dc;font-size:15px}
+.cempty{text-align:center;padding:24px 0}
+.cform{border-top:1px solid var(--line);padding:12px 16px}
+.cpost{display:grid;gap:8px}.cpost .as{font-size:13px;color:var(--muted)}.cpost .as b{color:var(--accent)}
+.cpost textarea{min-height:76px;font-size:16px}
+.cpost-r{display:flex;justify-content:space-between;align-items:center}
+/* 頭像＋個人簡介（12-19 第 7 段）*/
+.av{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;object-fit:cover;background:#2a2520;color:var(--accent);font-size:13px;font-weight:700;border:1px solid var(--line);overflow:hidden}
+.av.sm{width:22px;height:22px;font-size:11px}.av.lg{width:72px;height:72px;font-size:30px}.av.xl{width:96px;height:96px;font-size:40px}
+.pn{all:unset;display:inline-flex;align-items:center;gap:6px;cursor:pointer;min-width:0;border-radius:999px}
+.pn:hover b{text-decoration:underline}.pn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cmt-h .pn{gap:8px}.cmt-h .pn .av{width:28px;height:28px;font-size:13px}
+.prof{display:flex;gap:14px;align-items:center;margin-bottom:10px}.prof-r{min-width:0;display:grid;gap:8px}
+.bioform{display:grid;gap:6px;margin:4px 0 8px}.bioform textarea{min-height:56px;font-size:15px}
+.psheet{z-index:41}.pbody{padding:18px 16px 22px}
+.pcard{display:flex;gap:16px;align-items:flex-start}.pcard>div{min-width:0}
+.pname{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pname b{font-size:20px;color:var(--ink);word-break:break-all}
+.pbio{margin:8px 0;color:#d8d3cc;line-height:1.7;white-space:pre-wrap;word-break:break-word}.pbio.none{color:var(--muted)}
+.pcard small{color:var(--muted);font-size:12.5px}
+/* 作者主頁（12-19）*/
+.uhead{display:flex;gap:16px;align-items:center;margin:6px 0 16px}.uh-r{min-width:0}
+.uhead h2{margin:0;font-size:24px;line-height:1.3;word-break:break-all}
+.uhead small{color:var(--muted);font-size:13px}.uhead small a{color:var(--accent)}
+.tiles.t3{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles.t3 .tile{padding:12px 10px}.tiles.t3 .tile span{font-size:12.5px;white-space:nowrap}
+.ushare{margin:18px 0 0}
+.udone .ufrom{margin:6px 2px 0;font-size:13px;color:var(--muted)}
+.uidea{display:block;text-decoration:none;color:inherit}.uidea:hover{border-color:var(--accent)}
+.umine{margin:4px 0 10px}
+/* 作品介紹頁（12-19 第 4 段）*/
+.c-txt h3 a{color:var(--ink);text-decoration:none}.c-txt h3 a:hover{color:var(--accent)}
+.c-ico{text-decoration:none}
+.wback{display:inline-block;color:var(--muted);text-decoration:none;font-size:14px;padding:6px 0;margin-bottom:6px}
+.wd .c-ico{width:76px;height:76px;font-size:38px}.wd .c-top{grid-template-columns:76px 1fr}
+.wd h2{margin:0;font-size:24px;line-height:1.3}
+.wsec{margin-top:28px;padding:0;border:0}.wsec h3{font-size:17px;margin:0 0 10px}
+.wsec p{margin:0 0 8px;color:#d8d3cc;line-height:1.75}
+.wlog{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+.wlog li{padding:4px 0 10px 14px;position:relative;color:#d8d3cc;font-size:14.5px}
+.wlog li::before{content:"";position:absolute;left:-6px;top:10px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.wlog time{display:block;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.wcm{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 14px 12px}
+.wcm .cmt:last-of-type{border-bottom:0}
+.wbug{display:grid;gap:10px}.wbug textarea{min-height:96px}
+.wbug .msg{font-size:14px;margin:0}
+.wbug .msg.ok{color:var(--ok)}.wbug .msg.err{color:var(--warn)}
+/* 點子牆（12-19 第 5 段）*/
+.wsort{display:flex;gap:8px;margin:0 0 12px}
+.wsort button{background:var(--surface);color:#d8d3cc;border:1px solid var(--line);border-radius:999px;padding:0 14px;min-height:38px;font-size:14.5px;font-weight:600}
+.wsort button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.idea{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:start}
+.vote{display:grid;justify-items:center;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 0;color:var(--muted);font:inherit;font-size:12px;font-weight:600;cursor:pointer;min-height:0}
+.vote b{font-size:18px;color:var(--ink);font-family:var(--mono)}
+.vote svg{width:18px;height:18px;fill:currentColor}
+.vote.on{border-color:var(--accent);color:var(--accent)}.vote.on b{color:var(--accent)}
+.vote[disabled]{cursor:default;opacity:.7}
+.idea h3{margin:0;font-size:17px;line-height:1.4}
+.idea .meta{font-size:12.5px;color:var(--muted);margin:3px 0 6px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.idea .meta b{color:var(--accent);font-weight:600}
+.idea .body{margin:0;color:#d8d3cc;font-size:14.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.idea .body.clip{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.idea .ref{font-size:13px;color:var(--muted);margin:6px 0 0}
+.idea .more{margin-top:4px}
+/* 投稿附風格參考圖（12-19）*/
+.imgpick{display:grid;gap:8px}
+.imgpick label{display:block}
+.imgpick input[type=file]{font:inherit;font-size:14px;color:var(--muted)}
+.imgprev{display:flex;gap:10px;flex-wrap:wrap}
+.imgprev figure{margin:0;position:relative;width:110px}
+.imgprev img{width:110px;height:110px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}
+.imgprev figcaption{font-size:11.5px;color:var(--muted);text-align:center}
+.imgprev button{position:absolute;top:4px;right:4px;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;background:rgba(0,0,0,.75);color:#fff;border:1px solid var(--line);font-size:16px;line-height:1}
+@media (max-width:480px){.tabrow{gap:0}.tabs button{font-size:14.5px;padding:12px 4px 10px}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div>
+    <div class="tag">WUJIE STUDIO · 創意廣場</div>
+    <h1 id="brand">無界創業工作室<small>你說想法，我做網頁。</small></h1>
+  </div>
+  <div class="hbtns"><a href="#creator" id="cbtn" class="pill" aria-label="創作者中心"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg><span>創作者中心</span></a>
+  <button type="button" id="sbtn" class="icon" aria-label="搜尋作品" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5l5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+</div></header>
+
+<nav class="tabs" role="tablist" aria-label="廣場分頁"><div class="wrap tabrow">
+  <button type="button" role="tab" data-tab="hot" aria-selected="true">熱門作品</button>
+  <button type="button" role="tab" data-tab="new" aria-selected="false">最新發布</button>
+  <button type="button" role="tab" data-tab="wall" aria-selected="false">點子牆</button>
+  <button type="button" role="tab" data-tab="submit" aria-selected="false">創意投稿</button>
+  <button type="button" role="tab" data-tab="fav" aria-selected="false">我的收藏</button>
+</div></nav>
+<div class="wrap"><div id="cats" class="cats" role="group" aria-label="作品分類"></div></div>
+<div id="sbox" class="wrap" hidden><input type="search" id="q" placeholder="搜尋作品名稱、介紹、創意提供者…" aria-label="搜尋作品"></div>
+
+<main class="wrap">
+<div id="p-list" class="panel"><div id="cards" class="cards"></div></div>
+
+<div id="p-fav" class="panel" hidden>
+  <div class="codecard">
+    <div id="hasCode" hidden>你的收藏碼<div class="code" id="myCode"></div>
+      <button type="button" class="alt small" id="copyCode">複製收藏碼</button>
+      <p class="note">記下這組碼。換手機、換電腦，或清掉瀏覽器資料後，在下面輸入它就能找回收藏。</p></div>
+    <p id="noCode" class="note">在作品上點 ⭐ 就會開一個收藏庫，不用註冊。之後會給你一組收藏碼，用來在別的裝置找回收藏。</p>
+    <form id="codeForm" class="codeform"><input type="text" id="codeIn" maxlength="14" placeholder="輸入收藏碼 WJ-XXXX-XXXX" aria-label="輸入收藏碼" autocomplete="off" autocapitalize="characters"><button type="submit" class="small">找回</button></form>
+  </div>
+  <div id="favcards" class="cards"></div>
+</div>
+
+<div id="p-creator" class="panel" hidden>
+  <h2 class="ph">創作者中心</h2>
+  <p class="note">你的投稿進度、做出來的作品，還有大家給你的瀏覽和讚，都在這裡。</p>
+  <div class="codecard" id="idBox"></div>
+  <div id="crBody"></div>
+</div>
+
+<div id="p-work" class="panel" hidden></div>
+<div id="p-user" class="panel" hidden></div>
+
+<div id="p-wall" class="panel" hidden>
+  <p class="note">大家投稿、願意公開的點子。覺得「這個我想玩」就投一票，票數是工作室排順序的參考。</p>
+  <div class="wsort" role="group" aria-label="排序"><button type="button" data-ws="top" aria-pressed="true">票數最多</button><button type="button" data-ws="new" aria-pressed="false">最新</button></div>
+  <div id="wallList" class="cards"></div>
+</div>
+
+<div id="p-submit" class="panel" hidden>
+<p class="lead">你腦中有沒有一個「如果有人做出來就好了」的東西？2D 小遊戲、好用的小工具、只有你懂的奇怪網頁都可以。丟過來，我挑得動的就試著把它做成網頁，做好放上無界，作者欄寫你的名字。</p>
+<section>
+  <h2>怎麼運作</h2>
+  <ol class="steps">
+    <li><div><b>你投稿</b><span>寫下想法就好，不用會寫程式，也不用畫圖。</span></div></li>
+    <li><div><b>我挑選</b><span>每隔一陣子挑幾個做得到、做起來好玩的。挑中會在 Threads 和 X（Twitter）公布。</span></div></li>
+    <li><div><b>做出來</b><span>做好的會放在無界網站，免費玩、免費用，頁面標上「點子提供：你的暱稱」。</span></div></li>
+  </ol>
+</section>
+
+<section>
+  <h2>投一個想法</h2>
+  <form id="f" novalidate>
+    <fieldset class="types" id="types">
+      <legend>它比較像哪一種？</legend>
+      <label><input type="radio" name="type" value="game" checked><span>🎮 遊戲</span></label>
+      <label><input type="radio" name="type" value="tool"><span>🔧 小工具</span></label>
+      <label><input type="radio" name="type" value="toy"><span>✨ 好玩的網頁</span></label>
+      <label><input type="radio" name="type" value="story"><span>📖 故事／互動體驗</span></label>
+      <label><input type="radio" name="type" value="other"><span>🌀 其他</span></label>
+    </fieldset>
+    <label>一句話說說看<em>例：「一個會記得你上次說了什麼的電子寵物」</em>
+      <input type="text" name="title" maxlength="60" required data-count>
+      <span class="count"></span></label>
+    <label>詳細一點<em>玩法／用法、你想像的畫面、為什麼想要它。寫越清楚越容易被挑中。</em>
+      <textarea name="body" maxlength="1500" required data-count></textarea>
+      <span class="count"></span></label>
+    <label>有沒有參考的東西？<em>選填。像什麼就寫什麼，但我們不會照抄別人的作品，只會做原創的版本。</em>
+      <input type="text" name="ref" maxlength="200"></label>
+    <div class="imgpick">
+      <label for="imgIn">風格參考圖<em>選填，最多 2 張。放你喜歡的畫面風格、配色或版面（截圖、照片、手繪都可以）。我們會<b>盡可能照這個風格做</b>；真的做不到，會在創作者中心或用你留的聯絡方式說明原因。圖片只有工作室看得到，不會公開；請不要放有個資的圖（證件、別人的臉、地址）。</em></label>
+      <input type="file" id="imgIn" accept="image/*" multiple>
+      <div id="imgPrev" class="imgprev"></div>
+    </div>
+    <label>署名用的暱稱<em>做出來時會公開這個名字；不想署名可以留空。</em>
+      <input type="text" name="nick" maxlength="30"></label>
+    <label>怎麼通知你<em>選填，不公開。Threads、X（Twitter）帳號、Discord 或 email 都可以。</em>
+      <input type="text" name="contact" maxlength="100"></label>
+    <div class="hp" aria-hidden="true"><label>網站<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+    <label class="agree"><input type="checkbox" name="pub">
+      <span><b>願意公開到「點子牆」</b>，讓大家看到、投票。工作室看過才會放上去；聯絡方式不會公開。（不勾的話，只有你和工作室看得到）</span></label>
+    <label class="agree"><input type="checkbox" name="agree" required>
+      <span>我知道：投稿不保證會被做出來；被選中的話，我同意無界依這個想法做成作品並公開（作品署名我的暱稱）；我投的是自己的想法，沒有放別人的個資。也同意<a href="terms/" target="_blank" rel="noopener">規則與條款</a>。</span></label>
+    <p id="asWho" class="aswho"></p>
+    <button id="send" type="submit">送出想法</button>
+    <div id="msg" class="msg" role="status" aria-live="polite"></div>
+  </form>
+</section>
+
+<section id="sponsor">
+  <h2>贊助</h2>
+  <p class="note">想讓某個點子早點被做出來，或單純想支持，都很歡迎。贊助前先留個名字，我才知道是誰支持、該先看誰的投稿。<br>贊助的人投的點子會<b>優先看</b>，但這不是買服務：做不做得出來、多久做好，還是看實際情況。<br><b>贊助送出後一律不退款</b>，請確認金額再付款。</p>
+  <form id="sf" novalidate>
+    <label>署名<em>你希望我們怎麼稱呼你。</em>
+      <input type="text" name="name" maxlength="40" required></label>
+    <label>想支持哪個點子？<em>選填。寫投稿的一句話說明或投稿暱稱；沒有就留空＝單純支持。</em>
+      <input type="text" name="for" maxlength="80"></label>
+    <label>打算用什麼方式
+      <select name="via" id="via"></select></label>
+    <label>大概金額<em>選填，方便我對帳。</em>
+      <input type="text" name="amount" maxlength="30" placeholder="例：NT$200／5 USDT"></label>
+    <label>聯絡方式<em>選填，不公開。想收到進度通知再寫。</em>
+      <input type="text" name="contact" maxlength="100"></label>
+    <label class="agree"><input type="checkbox" name="pub"><span>做出來的作品頁可以把我列在「贊助者」名單上（不勾就不公開）。</span></label>
+    <div class="hp" aria-hidden="true"><label>網站<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+    <button type="submit">留名，然後看贊助方式</button>
+    <button type="button" class="link-btn" id="skip">不想留名，直接看贊助方式</button>
+    <div id="smsg" class="msg" role="status" aria-live="polite"></div>
+  </form>
+  <div id="payBox" hidden>
+    <div id="codeBox"></div>
+    <div class="pay" id="pay"></div>
+    <p class="warn">轉帳前請確認網路和幣種，選錯網路的款項可能無法找回。</p>
+  </div>
+</section>
+
+<section id="feedback">
+  <h2>意見回饋</h2>
+  <p class="note">對這個投稿站有什麼想法、哪裡怪怪的，或做出來的作品有 bug，都可以跟我說。</p>
+  <form id="ff" novalidate>
+    <label>類型
+      <select name="kind"><option value="idea">建議／新點子</option><option value="bug">壞掉了（bug）</option><option value="other">其他</option></select></label>
+    <label>內容<textarea name="msg" maxlength="2000" required></textarea></label>
+    <label>暱稱<em>選填</em><input type="text" name="name" maxlength="40"></label>
+    <label>聯絡方式<em>選填，想要回覆再寫。</em><input type="text" name="contact" maxlength="120"></label>
+    <div class="hp" aria-hidden="true"><label>網站<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+    <button type="submit">送出</button>
+    <div id="fmsg" class="msg" role="status" aria-live="polite"></div>
+  </form>
+</section>
+
+<section>
+  <h2>投稿前看一下</h2>
+  <ul class="rules">
+    <li><b>做得到的優先：</b>一個人加 AI 幾天內做得完的網頁最有機會。要伺服器大量運算、要收錢的服務先不接。</li>
+    <li><b>目前只做 2D：</b>平面的網頁、2D 遊戲和小工具都可以；3D 遊戲、3D 場景先不接。</li>
+    <li><b>原創：</b>可以說「像某某遊戲那種感覺」，但不會做某個現成作品的翻版，也不會用別人的角色、圖或音樂。</li>
+    <li><b>不接：</b>賭博、色情、騷擾或針對特定真人的東西、違法用途。</li>
+    <li><b>想法會被改：</b>做的時候會依實際情況調整，做出來可能跟你想像的不完全一樣。</li>
+  </ul>
+</section>
+
+<section>
+  <h2>常見問題</h2>
+  <details><summary>要錢嗎？</summary><p>不用。投稿免費，做出來的作品也免費放在網站上。</p></details>
+  <details><summary>多久會做好？</summary><p>不一定。會先挑、再排時間，被挑中的會在 Threads 和 X（Twitter）公布。沒被挑中不代表不好，可能只是現在做不到。</p></details>
+  <details><summary>可以投好幾個嗎？</summary><p>可以，一個想法投一次就好，重複的會合併。</p></details>
+  <details><summary>我的聯絡方式會被公開嗎？</summary><p>不會，只用來通知你被選中，不會給別人。</p></details>
+  <details><summary>收藏和按讚要註冊嗎？</summary><p>不用。按讚記在這台裝置；收藏會給你一組收藏碼，換裝置時輸入它就能找回。我們不會知道你是誰。</p></details>
+  <details><summary>留言要怎麼取名字？</summary><p>第一次留言時取一個名字就好，不用 email。名字全站唯一；會給你一組帳號碼，換裝置時用它登入。留言不能放網址、電話和聯絡方式，被 3 個人檢舉會先隱藏。</p></details>
+</section>
+</div>
+</main>
+<div id="shareMenu" class="sharemenu" role="dialog" aria-label="分享" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<div id="cSheet" class="sheet" hidden><div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+  <div class="sheet-h"><b id="cTitle">留言</b><button type="button" id="cClose" class="icon" aria-label="關閉留言">✕</button></div>
+  <div id="cList" class="clist"></div>
+  <div id="cForm" class="cform"></div>
+</div></div>
+<div id="pSheet" class="sheet psheet" hidden><div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <div class="sheet-h"><b id="pTitle">個人小卡</b><button type="button" id="pClose" class="icon" aria-label="關閉個人小卡">✕</button></div>
+  <div id="pBody" class="pbody"></div>
+</div></div>
+
+<footer><div class="wrap">無界 · wujiegames.com　｜　投稿內容只用在挑選和製作作品。　｜　<a href="terms/">規則與條款</a>・<a href="terms/#privacy">隱私政策</a></div></footer>
+
+<script src="studio.js?v=6"></script>
+<script src="plaza.js?v=14"></script>
+<script src="share.js?v=3" defer></script>
+</body>
+</html>

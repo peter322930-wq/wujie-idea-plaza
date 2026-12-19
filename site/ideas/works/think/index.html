@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>認真思考：拆解一個批評｜無界創業工作室</title>
+<meta name="description" content="被批評、被反對、被說「這樣不對」的時候，把那段話拆開：哪裡是真的問題，哪裡只是立場或情緒。最後得到一個能行動的判斷。">
+<meta name="theme-color" content="#0c0a08">
+<link rel="canonical" href="https://wujiegames.com/intro/ideas/works/think/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="無界創業工作室">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://wujiegames.com/intro/ideas/works/think/">
+<meta property="og:title" content="認真思考：拆解一個批評｜無界創業工作室">
+<meta property="og:description" content="被說「不算數」「是浪費」？把那段話拆開，看哪裡是真的問題、哪裡只是立場。">
+<meta property="og:image" content="https://wujiegames.com/intro/ideas/og/think.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="認真思考：拆解一個批評｜無界創業工作室">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="認真思考：拆解一個批評｜無界創業工作室">
+<meta name="twitter:description" content="被說「不算數」「是浪費」？把那段話拆開，看哪裡是真的問題、哪裡只是立場。">
+<meta name="twitter:image" content="https://wujiegames.com/intro/ideas/og/think.png?v=1">
+<link rel="stylesheet" href="../works.css">
+<style>
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{background:transparent;color:var(--muted);border:0;padding:10px 16px;min-height:44px;font-size:15px}
+.seg button.on{background:var(--accent);color:var(--accent-ink);font-weight:800}
+.tip{border-left:3px solid var(--accent);background:var(--surface2);padding:10px 12px;border-radius:0 8px 8px 0;font-size:14px;color:#d8d3cc;margin:10px 0 0}
+.tip.warn{border-color:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}
+.chips input{accent-color:var(--accent);width:16px;height:16px}
+.idea-note{color:var(--muted);font-size:13px;margin-top:6px}
+</style>
+</head>
+<body data-share-name="認真思考：拆解一個批評">
+<header><div class="wrap">
+  <div class="tag"><a href="../../">無界創業工作室</a> · 小工具</div>
+  <h1>認真思考：拆解一個批評</h1>
+  <p class="lead">有人說你的作品「不算數」、你的決定「是浪費」、你「不應該這樣做」？先別急著生氣或認錯。把那段話拆開，看哪裡是真的問題、哪裡只是立場或情緒，最後得到一個能行動的判斷。<b>目的是想清楚，不是吵贏。</b></p>
+</div></header>
+
+<main class="wrap">
+  <div class="bar" style="margin-top:8px">
+    <div class="seg" role="group" aria-label="模式"><button id="mQuick" class="on">簡單版</button><button id="mFull">完整版</button></div>
+    <button class="btn ghost" id="sample">看範例</button>
+    <span class="saved" id="saved"></span>
+  </div>
+  <div id="steps"></div>
+  <div class="bar"><button class="btn" id="make">產生結論</button><button class="btn ghost" id="clear">清空重來</button></div>
+  <div id="result" hidden>
+    <h2>結論</h2>
+    <div class="out" id="out"></div>
+    <div class="bar"><button class="btn alt" id="copy">複製文字</button></div>
+  </div>
+</main>
+
+<footer><div class="wrap">填的內容只存在你這台瀏覽器，不會上傳。<br>
+方法整理自 B 站影片〈Claude小姐銳評人類數學家協會〉（BV1B8yRzjEoh）的論證方式，也是無界的開源專案 <a href="https://github.com/peter322930-wq/serious-thinking-skill" target="_blank" rel="noopener">serious-thinking-skill</a>。同系列：<a href="../decide/">做決定前檢查表</a>。</div></footer>
+
+<script src="think.js"></script>
+<script src="../../share.js?v=3" defer></script>
+<script src="../bar.js?v=1" data-id="think"></script>
+</body>
+</html>

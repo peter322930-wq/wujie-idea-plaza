@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>邊框光束掃過（@property 動畫遮罩，自己重寫）</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; font: 15px/1.6 system-ui, "Microsoft JhengHei", sans-serif; background: #090a0f; color: #dde2ee;
+         display: grid; place-items: center; gap: 24px; padding: 24px; box-sizing: border-box; }
+  .row { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; }
+
+  /* 關鍵：把遮罩中心座標註冊成「有型別的」CSS 變數，瀏覽器才知道怎麼在關鍵影格之間補間 */
+  @property --mx { syntax: "<length-percentage>"; inherits: false; initial-value: 0%; }
+  @property --my { syntax: "<length-percentage>"; inherits: false; initial-value: 0%; }
+
+  .card { position: relative; width: 260px; height: 160px; border-radius: 16px; padding: 18px; box-sizing: border-box;
+          background: linear-gradient(#171a24, #11131a); border: 1px solid #ffffff14; }
+  .card h3 { margin: 0 0 6px; }
+  .card p { margin: 0; color: #9aa3bb; font-size: 13px; }
+
+  /* 光束層：只有一圈亮邊框，再用「跟著 --mx/--my 移動的放射狀遮罩」只露出一小段 */
+  .shine { position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+           border: 1.5px solid var(--glow, #9fb4ff);
+           --beam: 140px;
+           -webkit-mask-image: radial-gradient(ellipse var(--beam) var(--beam) at var(--mx) var(--my), #000 0%, #0009 30%, #0003 50%, #0000 70%);
+                   mask-image: radial-gradient(ellipse var(--beam) var(--beam) at var(--mx) var(--my), #000 0%, #0009 30%, #0003 50%, #0000 70%); }
+
+  /* A：進場時光從左上角掃一下就停（原站用法） */
+  .intro .shine { animation: sweepIn 1.4s cubic-bezier(.45,.03,.52,.96) both, flash 1.4s ease both; }
+  @keyframes sweepIn { 0% { --mx: 0%; --my: 30%; } 50% { --mx: 30%; --my: 0%; } 100% { --mx: 70%; --my: 0%; } }
+  @keyframes flash { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: .55; } }
+
+  /* B：繞著邊框一直跑（給稀有道具／選中卡片） */
+  .orbit .shine { --glow: #ffcf6b; animation: orbit 3s linear infinite; }
+  @keyframes orbit {
+    0%   { --mx: 0%;   --my: 0%; }
+    25%  { --mx: 100%; --my: 0%; }
+    50%  { --mx: 100%; --my: 100%; }
+    75%  { --mx: 0%;   --my: 100%; }
+    100% { --mx: 0%;   --my: 0%; }
+  }
+
+  /* C：跟著滑鼠（JS 只寫兩個變數，畫面交給 CSS） */
+  .follow .shine { --glow: #7dffc4; --beam: 120px; opacity: 0; transition: opacity .25s; }
+  .follow:hover .shine { opacity: 1; }
+
+  button { background: #262b3d; color: #dde; border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  .note { max-width: 620px; color: #8d95ad; font-size: 13px; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { .shine { animation: none !important; } }
+</style>
+</head>
+<body>
+  <div class="row">
+    <div class="card intro" id="intro"><div class="shine"></div><h3>A．進場掃光</h3><p>出現時光從左上角掃過邊框一次。</p></div>
+    <div class="card orbit"><div class="shine"></div><h3>B．繞框光束</h3><p>光點沿四個角繞圈，適合稀有道具。</p></div>
+    <div class="card follow" id="follow"><div class="shine"></div><h3>C．跟著滑鼠</h3><p>把滑鼠移進來，邊框亮的位置跟著你。</p></div>
+  </div>
+  <button id="replay">重播 A</button>
+  <p class="note">如果拿掉上面兩行 <code>@property</code>，--mx／--my 只是字串，動畫會「跳」而不是「滑」：註冊型別是這招能動的原因。整個效果沒有 canvas、沒有每幀 JS。</p>
+<script>
+"use strict";
+document.getElementById('replay').onclick = () => {
+  const c = document.getElementById('intro');
+  c.classList.remove('intro'); void c.offsetWidth; c.classList.add('intro');   // 強制重排來重播動畫
+};
+const follow = document.getElementById('follow'), shine = follow.querySelector('.shine');
+follow.addEventListener('pointermove', e => {
+  const r = follow.getBoundingClientRect();
+  shine.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+  shine.style.setProperty('--my', (e.clientY - r.top) + 'px');
+});
+console.log('@property 支援：', 'registerProperty' in CSS);
+</script>
+</body>
+</html>

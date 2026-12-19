@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>輸入動作分情境（input-action-contexts）</title>
+<style>
+  html,body{margin:0;height:100%;background:#15171c;color:#e8e8e8;font-family:system-ui,"Microsoft JhengHei",sans-serif;overflow:hidden;user-select:none}
+  canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+  .panel{position:fixed;left:12px;top:12px;background:rgba(0,0,0,.6);border-radius:10px;padding:10px 14px;font-size:14px;line-height:1.7;max-width:360px}
+  .panel b{color:#7fd1ff}
+  #log{position:fixed;right:12px;top:12px;background:rgba(0,0,0,.6);border-radius:10px;padding:8px 12px;font:12px/1.6 Consolas,monospace;width:280px;height:200px;overflow:hidden;white-space:pre}
+  #menu{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.5)}
+  #menu div{background:#232733;padding:22px 30px;border-radius:12px;font-size:18px;text-align:center}
+  html.ctx-menu #menu{display:flex}
+  /* 依目前輸入裝置切換提示：整頁只靠 <html> 上的 class */
+  .hint{display:none}
+  html.mode-kbm .hint.kbm, html.mode-pad .hint.pad, html.mode-touch .hint.touch{display:inline}
+  #pad{position:fixed;left:24px;bottom:24px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.08);display:none}
+  html.mode-touch #pad{display:block}
+  #esc{position:fixed;right:24px;bottom:24px;padding:12px 16px;border-radius:10px;background:rgba(255,255,255,.12);display:none}
+  html.mode-touch #esc{display:block}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="panel">
+  <div>目前裝置：<b id="mode">鍵盤滑鼠</b>　情境：<b id="ctx">-</b></div>
+  <div>移動：<span class="hint kbm">WASD 或方向鍵</span><span class="hint pad">左搖桿</span><span class="hint touch">左下虛擬搖桿</span></div>
+  <div>衝刺：<span class="hint kbm">Shift 或 空白鍵</span><span class="hint pad">A 鈕</span><span class="hint touch">（觸控版沒有）</span></div>
+  <div>選單：<span class="hint kbm">Esc 或 M</span><span class="hint pad">Start</span><span class="hint touch">右下按鈕</span></div>
+  <div style="font-size:12px;opacity:.75">試試：同時按 Shift＋空白，放開其中一個衝刺不會斷；開選單時移動鍵失效。</div>
+</div>
+<div id="log"></div>
+<div id="menu"><div>選單開著<br><span style="font-size:14px;opacity:.8">移動和衝刺被情境擋掉了<br>再按一次選單鍵關閉</span></div></div>
+<div id="pad"></div><div id="esc">選單</div>
+<script>
+'use strict';
+// ================= 核心：Input 動作系統（自己重寫） =================
+class Input {
+  static MODES = { kbm: '鍵盤滑鼠', pad: '手把', touch: '觸控' };
+  constructor() {
+    this.actions = new Map();   // 名稱 → 動作
+    this.contexts = new Set();  // 目前開著的情境；空集合＝全部允許
+    this.listeners = {};
+    this.mode = null;
+    this.setMode('kbm');
+    addEventListener('keydown', e => { if (e.repeat) return; this.setMode('kbm'); this.press('Key.' + e.code); });
+    addEventListener('keyup', e => this.release('Key.' + e.code));
+    addEventListener('blur', () => { for (const a of this.actions.values()) for (const k of [...a.held]) this.release(k); });
+  }
+  on(n, f) { (this.listeners[n] ||= []).push(f); }
+  emit(n, ...a) { (this.listeners[n] || []).forEach(f => f(...a)); }
+  /** {name, keys:[...], contexts:[...]}：同一個動作綁多個鍵，跨裝置也一樣 */
+  add(...defs) { for (const d of defs) this.actions.set(d.name, { contexts: [], ...d, active: false, value: 0, held: new Set() }); }
+  allowed(a) { if (!this.contexts.size || !a.contexts.length) return true; return a.contexts.some(c => this.contexts.has(c)); }
+  setContexts(...c) {
+    // 換情境時，被擋掉的動作要「放開」，不然角色會一直往前走（原站沒做這一步）
+    this.contexts = new Set(c);
+    for (const a of this.actions.values()) if (a.active && !this.allowed(a)) { a.held.clear(); a.active = false; a.value = 0; this.emit(a.name, a, 'end'); }
+    document.documentElement.className = document.documentElement.className.replace(/\bctx-\S+/g, '').trim() + ' ' + c.map(x => 'ctx-' + x).join(' ');
+    this.emit('contexts', c);
+  }
+  setMode(m) {
+    if (m === this.mode) return;
+    const h = document.documentElement;
+    if (this.mode) h.classList.remove('mode-' + this.mode);
+    this.mode = m; h.classList.add('mode-' + m);
+    this.emit('mode', m);
+  }
+  find(key) { return [...this.actions.values()].filter(a => a.keys.includes(key)); }
+  press(key, value = 1) {
+    for (const a of this.find(key)) {
+      if (!this.allowed(a)) continue;
+      a.held.add(key); a.value = value;
+      if (!a.active) { a.active = true; this.emit(a.name, a, 'start'); }
+    }
+  }
+  release(key) {
+    for (const a of this.find(key)) {
+      if (!a.held.delete(key)) continue;
+      if (a.held.size === 0) { a.active = false; a.value = 0; this.emit(a.name, a, 'end'); }  // 全部鍵都放開才算結束
+    }
+  }
+  change(key, value) {  // 類比輸入（搖桿）：值有變才通知
+    for (const a of this.find(key)) {
+      if (!this.allowed(a)) continue;
+      const same = typeof value === 'object' ? Object.keys(value).every(k => a.value?.[k] === value[k]) : a.value === value;
+      if (!same) { a.value = value; this.emit(a.name, a, 'change'); }
+    }
+  }
+  pollGamepad() {
+    const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(Boolean) : null;
+    if (!gp) return;
+    this.prevPad ||= [];
+    gp.buttons.forEach((b, i) => {
+      if (b.pressed && !this.prevPad[i]) { this.setMode('pad'); this.press('Pad.' + i); }
+      if (!b.pressed && this.prevPad[i]) this.release('Pad.' + i);
+      this.prevPad[i] = b.pressed;
+    });
+    const [x, y] = [gp.axes[0] || 0, gp.axes[1] || 0];
+    const dead = Math.hypot(x, y) < .15;
+    if (!dead) this.setMode('pad');
+    this.change('Pad.stickL', { x: dead ? 0 : x, y: dead ? 0 : y });
+  }
+}
+
+// ================= 遊戲端只認「動作名稱」，不管是哪個鍵 =================
+const input = new Input();
+input.add(
+  { name: 'up',    keys: ['Key.KeyW', 'Key.ArrowUp'],    contexts: ['play'] },
+  { name: 'down',  keys: ['Key.KeyS', 'Key.ArrowDown'],  contexts: ['play'] },
+  { name: 'left',  keys: ['Key.KeyA', 'Key.ArrowLeft'],  contexts: ['play'] },
+  { name: 'right', keys: ['Key.KeyD', 'Key.ArrowRight'], contexts: ['play'] },
+  { name: 'stick', keys: ['Pad.stickL', 'Touch.stick'],  contexts: ['play'] },
+  { name: 'dash',  keys: ['Key.ShiftLeft', 'Key.ShiftRight', 'Key.Space', 'Pad.0'], contexts: ['play'] },
+  { name: 'menu',  keys: ['Key.Escape', 'Key.KeyM', 'Pad.9', 'Touch.menu'], contexts: ['play', 'menu'] },
+);
+input.setContexts('play');
+
+const logEl = document.getElementById('log'), lines = [];
+const log = s => { lines.push(s); if (lines.length > 12) lines.shift(); logEl.textContent = lines.join('\n'); };
+for (const n of ['dash', 'menu', 'up', 'left']) input.on(n, (a, ev) => log(`${n.padEnd(5)} ${ev.padEnd(6)} 按著:${[...a.held].join(',') || '-'}`));
+input.on('mode', m => { document.getElementById('mode').textContent = Input.MODES[m]; log('裝置切換 → ' + Input.MODES[m]); });
+input.on('contexts', c => { document.getElementById('ctx').textContent = c.join(','); log('情境 → ' + c.join(',')); });
+document.getElementById('ctx').textContent = 'play';
+input.on('menu', (a, ev) => { if (ev === 'start') input.setContexts(input.contexts.has('menu') ? 'play' : 'menu'); });
+
+// 觸控：虛擬搖桿與選單按鈕也只是「另一種鍵」
+const pad = document.getElementById('pad');
+let touchId = null;
+addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch') { if (e.pointerType === 'mouse') input.setMode('kbm'); return; }
+  input.setMode('touch');
+  if (e.target.id === 'esc') { input.press('Touch.menu'); input.release('Touch.menu'); return; }
+  if (e.clientX < innerWidth / 2) touchId = e.pointerId;
+});
+addEventListener('pointermove', e => {
+  if (e.pointerId !== touchId) return;
+  const r = pad.getBoundingClientRect();
+  const x = (e.clientX - (r.left + r.width / 2)) / (r.width / 2), y = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+  const l = Math.max(1, Math.hypot(x, y));
+  input.change('Touch.stick', { x: x / l, y: y / l });
+});
+addEventListener('pointerup', e => { if (e.pointerId === touchId) { touchId = null; input.change('Touch.stick', { x: 0, y: 0 }); } });
+
+// ================= 小場景 =================
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const me = { x: innerWidth / 2, y: innerHeight / 2, trail: [] };
+const A = n => input.actions.get(n);
+function resize(){ cv.width = innerWidth; cv.height = innerHeight; } addEventListener('resize', resize); resize();
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  input.pollGamepad();
+  let dx = (A('right').active - A('left').active), dy = (A('down').active - A('up').active);
+  const st = A('stick').value; if (st && (st.x || st.y)) { dx = st.x; dy = st.y; }
+  const len = Math.hypot(dx, dy); if (len > 1) { dx /= len; dy /= len; }
+  const speed = A('dash').active ? 520 : 220;
+  me.x = Math.min(cv.width - 20, Math.max(20, me.x + dx * speed * dt));
+  me.y = Math.min(cv.height - 20, Math.max(20, me.y + dy * speed * dt));
+  me.trail.push([me.x, me.y]); if (me.trail.length > 30) me.trail.shift();
+  g.fillStyle = '#15171c'; g.fillRect(0, 0, cv.width, cv.height);
+  g.strokeStyle = 'rgba(255,255,255,.05)';
+  for (let x = 0; x < cv.width; x += 40) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, cv.height); g.stroke(); }
+  for (let y = 0; y < cv.height; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(cv.width, y); g.stroke(); }
+  me.trail.forEach(([x, y], i) => { g.fillStyle = `rgba(127,209,255,${i / 60})`; g.beginPath(); g.arc(x, y, 6 + i / 3, 0, 7); g.fill(); });
+  g.fillStyle = A('dash').active ? '#ffd86b' : '#7fd1ff';
+  g.beginPath(); g.arc(me.x, me.y, 16, 0, 7); g.fill();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

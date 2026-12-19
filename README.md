@@ -1,0 +1,93 @@
+# 無界創業工作室・創意廣場（wujie-idea-plaza）
+
+![創意廣場](site/ideas/og/home.png)
+
+線上版：[wujiegames.com/intro/ideas](https://wujiegames.com/intro/ideas/)
+
+這是我自己網站上的「創意廣場」。想法很簡單：大家把想做的網頁、小遊戲、小工具丟進來，我挑喜歡的做出來，做好就放在廣場上給大家玩。
+
+我不會寫程式，整個網站是用 vibe coding 做的（我講要什麼、AI 寫，我自己測、自己改方向）。功能都是一點一點加上去的，有朋友說想要什麼就加什麼，所以有些地方寫法不一定漂亮，但它現在每天真的在跑。
+
+## 裡面有什麼
+
+- 作品廣場：熱門／最新排序、分類、搜尋、瀏覽數、按讚、收藏（不用註冊，用收藏碼換裝置）、分享到 Threads 和 X
+- 作品介紹頁：介紹、更新紀錄、留言、問題回報、相關作品
+- 創意投稿：可以附 1～2 張風格參考圖（伺服器會清掉照片裡的 GPS 等資訊、圖片不公開）
+- 點子牆：投稿人願意公開＋站長核准才上牆，有名字的帳號一則一票
+- 帳號：只要取一個名字，不用 email；給你一組帳號碼當鑰匙
+- 創作者中心：自己的投稿進度、被做出來的作品、累計瀏覽和讚
+- 頭像、個人簡介、作者主頁（可以分享，有自己的預覽卡片）
+- 管理後台：審投稿、上下點子牆、處理留言檢舉、封鎖、清掉不妥的頭像
+- 規則與條款、隱私政策頁（台灣的個資法寫法）
+
+前端是純 HTML／CSS／JavaScript，沒有框架。後端是一支 Python 小伺服器，只用標準函式庫，資料存成 JSON 檔。
+
+## 資料夾
+
+```
+site/ideas/     網站前端（直接放到靜態網站的 /intro/ideas/ 底下）
+  admin/        管理後台
+  terms/        規則與條款
+  works/        作品（做決定前檢查表、認真思考、網頁拆解實驗室）
+  og/           分享預覽圖
+server/         後端 API
+  studio_api.py       所有功能都在這
+  studio_server.py    只聽 127.0.0.1:8793 的小伺服器
+  studio.service      systemd 設定範例
+  studio_items.json   作品白名單（新作品要加進來）
+  studio_filter.json  不雅字、聯絡方式過濾規則
+  tg.env.example      Telegram 通知設定範例
+```
+
+## 自己架起來
+
+1. 把 `site/ideas` 放到你的網站。
+2. 把 `server/` 放到主機，`python3 studio_server.py` 就會跑起來（只聽本機 8793）。
+3. 用 nginx 之類的把 `POST /api/studio` 轉過去，並用 `X-WJ-IP` 帶使用者真正的 IP：
+
+```nginx
+location = /api/studio {
+    proxy_pass http://127.0.0.1:8793/api/studio;
+    proxy_set_header X-WJ-IP $remote_addr;
+    client_max_body_size 2m;
+}
+```
+
+4. 上線前一定要設環境變數 `STUDIO_SALT`（隨便一串很長的亂數）。IP、裝置代碼都只存雜湊，鹽不換的話別人算得出來。
+5. 想收通知就把 `tg.env.example` 複製成 `tg.env` 填好。
+6. 開管理員帳號：`python3 studio_api.py mkowner 你的名字`（帳號碼會傳到你的 Telegram）。其他指令跑 `python3 studio_api.py` 會列出來。
+
+幾個要自己改的地方：
+
+- `server/studio_api.py` 的 `SITE`（分享卡片用的網址）、`AV_DIR`／`UPAGE_DIR`（頭像和作者主頁要寫到網站的哪個資料夾）
+- `site/ideas/studio.js` 的 `PAY`（贊助方式，現在是範例）
+- 贊助登記和意見回饋表單是送到另一支 `/api/feedback`，那支不在這個 repo 裡，要自己接或拿掉
+
+## 授權
+
+**這個專案不能商用。** 用的是 [PolyForm Noncommercial 1.0.0](LICENSE)：
+
+- 可以：自己看、自己學、改來用在個人專案、學校作業、非營利團體
+- 不行：拿去賺錢，例如做成收費服務、接案交給客戶、放進公司產品
+
+想商用的話開個 issue 找我談。
+
+因為有限制商用，嚴格說這不算 OSI 定義的「開源」，比較準確的說法是公開原始碼。
+
+例外：`site/ideas/works/lab/` 裡的示範本來就用 MIT 發布在 [reverse-engineering-web](https://github.com/peter322930-wq/reverse-engineering-web)，那個資料夾照 MIT（見裡面的 `LICENSE-MIT.txt`）。
+
+## 參與貢獻
+
+有 bug 或想法都可以開 issue。也可以直接到 [創意廣場](https://wujiegames.com/intro/ideas/) 投稿，說不定下一個做的就是你的點子。
+
+## 贊助
+
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-贊助-ff5e5b?logo=ko-fi&logoColor=white)](https://ko-fi.com/peter322930)
+
+---
+
+## English
+
+The "Idea Plaza" of Wujie Studio: people submit ideas for small web games and tools, I build the ones I like and put them on the plaza. Works list with views, likes, favorites and sharing to Threads / X; idea submissions with reference images; a public idea wall with voting; name-only accounts; avatars, bios and shareable author pages; an admin panel. Plain HTML/CSS/JS front end, a small Python (standard library only) back end storing JSON files. I can't code; it was vibe coded. The UI is Traditional Chinese.
+
+License: [PolyForm Noncommercial 1.0.0](LICENSE). Personal, educational and non-profit use is fine; commercial use is not allowed without asking me first (open an issue). The demos in `site/ideas/works/lab/` are MIT.

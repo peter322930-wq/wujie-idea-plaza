@@ -1,0 +1,10 @@
+# 執行時產生的資料（含使用者資料，不要上傳）
+server/studio_*.json
+!server/studio_items.json
+!server/studio_filter.json
+server/studio_imgs/
+server/tg.env
+server/*.log
+__pycache__/
+*.pyc
+site/ideas/u/

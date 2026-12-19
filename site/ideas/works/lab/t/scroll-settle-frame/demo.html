@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>捲動收合畫框（純 CSS 捲動驅動動畫，自己重寫）</title>
+<style>
+  :root { color-scheme: dark; --hero-h: 70vh; --inset: 28px; --radius: 28px; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.6 system-ui, "Microsoft JhengHei", sans-serif; background: #08090c; color: #dfe3ee; }
+
+  /* 上方「預告區」：固定在背後，被下面的畫框慢慢蓋住 */
+  .hero { position: fixed; inset: 0 0 auto 0; height: var(--hero-h); display: grid; place-items: center; text-align: center;
+          background: radial-gradient(circle at 50% 120%, #4b3bff 0%, #1b1440 45%, #08090c 75%); }
+  .hero h1 { margin: 0; font-size: clamp(28px, 6vw, 64px); letter-spacing: -.02em; }
+  .hero p { margin: 4px 0 0; color: #a9b0c8; }
+
+  /* 主畫框：一開始是內縮＋圓角的「卡片」，捲到 hero 高度時變成滿版直角 */
+  .frame { position: relative; margin-top: var(--hero-h); min-height: 200vh; padding: 40px clamp(16px, 6vw, 80px);
+           background: #14161d; border-top: 1px solid #ffffff14; }
+  .frame h2 { margin-top: 0; }
+  .card { background: #1d2030; border-radius: 14px; padding: 16px 18px; margin: 16px 0; max-width: 720px; }
+  .badge { position: fixed; right: 12px; bottom: 12px; z-index: 5; font-size: 12px; background: #000a; padding: 6px 10px; border-radius: 8px; }
+
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .frame {
+        /* 一個元素疊兩條動畫：第一條跟著捲軸走，第二條是普通的時間動畫（進場淡入） */
+        animation: frameSettle linear backwards, frameIntro .8s cubic-bezier(.22,1,.36,1) backwards;
+        animation-timeline: scroll(root), auto;
+        animation-range: 0 var(--hero-h), normal;
+      }
+      .hero h1 {
+        animation: heroAway linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 var(--hero-h);
+      }
+    }
+  }
+  @keyframes frameSettle {
+    from { clip-path: inset(0 var(--inset) 0 var(--inset) round var(--radius) var(--radius) 0 0); }
+    to   { clip-path: inset(0 0 0 0 round 0); }
+  }
+  @keyframes frameIntro { from { opacity: 0; translate: 0 40px; } }
+  @keyframes heroAway { to { opacity: 0; scale: .9; filter: blur(6px); } }
+
+  /* 不支援捲動時間軸的瀏覽器：用 JS 算進度、寫進變數 */
+  .frame.js-fallback { clip-path: inset(0 calc(var(--inset) * (1 - var(--p))) 0 calc(var(--inset) * (1 - var(--p))) round calc(var(--radius) * (1 - var(--p))) calc(var(--radius) * (1 - var(--p))) 0 0); }
+</style>
+</head>
+<body>
+  <section class="hero">
+    <div>
+      <h1>往下捲動</h1>
+      <p>下面的畫框會從「卡片」慢慢攤開成滿版</p>
+    </div>
+  </section>
+
+  <main class="frame" id="frame">
+    <h2>畫框已經攤開</h2>
+    <div class="card">這個效果<b>沒有任何捲動事件監聽</b>：瀏覽器把「捲了多少」直接當成動畫的時間，<code>animation-timeline: scroll(root)</code>＋<code>animation-range: 0 70vh</code> 代表「捲 0～70vh 對應動畫 0%～100%」。</div>
+    <div class="card">畫框用 <code>clip-path: inset(... round ...)</code> 裁切：左右內縮和上方圓角一起縮到 0。裁切不會觸發重新排版，比改 margin／width 順很多。</div>
+    <div class="card">同一個元素還疊了第二條動畫（進場淡入），它的時間軸是 <code>auto</code>＝一般時間。多條動畫用逗號分開，各自有自己的時間軸和範圍。</div>
+    <div class="card">使用者設定「減少動態效果」時整段不啟用；舊瀏覽器走右下角顯示的 JS 備援。</div>
+    <div class="card" style="height:60vh;display:grid;place-items:center;color:#8890a8">（留白，讓你繼續捲）</div>
+  </main>
+  <div class="badge" id="badge"></div>
+
+<script>
+"use strict";
+const badge = document.getElementById('badge');
+if (CSS.supports('animation-timeline: scroll()')) {
+  badge.textContent = '使用：純 CSS 捲動時間軸';
+} else {
+  badge.textContent = '使用：JS 備援（瀏覽器不支援 scroll()）';
+  const frame = document.getElementById('frame');
+  frame.classList.add('js-fallback');
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const p = Math.min(1, Math.max(0, scrollY / (innerHeight * 0.7)));
+    frame.style.setProperty('--p', p.toFixed(4));
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
+}
+</script>
+</body>
+</html>

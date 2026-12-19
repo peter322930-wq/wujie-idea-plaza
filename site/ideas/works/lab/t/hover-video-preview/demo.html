@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>滑過才建立的影片預覽（自己重寫）</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; font: 14px/1.5 system-ui, "Microsoft JhengHei", sans-serif; background: #10131b; color: #dde; }
+  header { padding: 12px 16px; border-bottom: 1px solid #2a2d3a; }
+  header b { color: #7fd1ff; }
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, 100px); grid-auto-rows: 100px; grid-auto-flow: dense; gap: 10px; padding: 16px; }
+  .tile { position: relative; border-radius: 14px; overflow: hidden; display: block; background: #222; }
+  .tile.s2 { grid-column: span 2; grid-row: span 2; }
+  .tile.s3 { grid-column: span 3; grid-row: span 3; }
+  .tile canvas.poster, .tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .tile video { opacity: 0; transition: opacity .2s; }      /* 開始播放才淡入，避免黑一下 */
+  .tile video.playing { opacity: 1; }
+  .tile span { position: absolute; left: 8px; bottom: 6px; font-size: 12px; font-weight: 700; text-shadow: 0 1px 3px #000; z-index: 1; }
+  #info { margin: 0 16px 16px; background: #1a1d28; border-radius: 10px; padding: 10px 12px; font-size: 12px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<header>滑鼠移到格子上：<b>這時候才建立 &lt;video&gt;</b>，依格子大小挑 1x1／2x2／3x3 版本，依瀏覽器支援挑編碼；移開就把影片刪掉。手機（不能 hover）完全不載影片。</header>
+<div id="grid"></div>
+<div id="info">準備預覽影片中…</div>
+<script>
+"use strict";
+const info = document.getElementById('info');
+const log = s => { info.textContent += '\n' + s; };
+
+// ---- 1. 先在瀏覽器裡「錄」幾支假的預覽影片（真的網站是 CDN 上的檔案）----
+// 每款遊戲錄 3 種大小：小格用小檔，大格才用大檔
+const SIZES = { '1x1': 100, '2x2': 210, '3x3': 320 };
+function drawFrame(ctx, w, hue, t) {
+  ctx.fillStyle = `hsl(${hue} 50% 18%)`; ctx.fillRect(0, 0, w, w);
+  for (let i = 0; i < 6; i++) {
+    const a = t * 2 + i * 1.05, r = w * (0.18 + 0.12 * Math.sin(t * 3 + i));
+    ctx.fillStyle = `hsl(${(hue + i * 25) % 360} 80% 60%)`;
+    ctx.beginPath(); ctx.arc(w / 2 + Math.cos(a) * w * 0.28, w / 2 + Math.sin(a) * w * 0.28, r * 0.35, 0, 7); ctx.fill();
+  }
+}
+function recordClip(hue, w) {
+  return new Promise(resolve => {
+    const c = document.createElement('canvas'); c.width = c.height = w;
+    const ctx = c.getContext('2d');
+    const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m));
+    const rec = new MediaRecorder(c.captureStream(30), { mimeType: mime });
+    const chunks = []; rec.ondataavailable = e => chunks.push(e.data);
+    rec.onstop = () => resolve({ url: URL.createObjectURL(new Blob(chunks, { type: 'video/webm' })), mime });
+    const t0 = performance.now();
+    (function loop() {
+      const t = (performance.now() - t0) / 1000;
+      drawFrame(ctx, w, hue, t);
+      if (t < 1.2) requestAnimationFrame(loop); else rec.stop();
+    })();
+    rec.start();
+  });
+}
+
+// ---- 2. 產生格子：一開始只有靜態縮圖，沒有任何 <video> ----
+const grid = document.getElementById('grid');
+const GAMES = [3, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1].map((span, i) => ({ id: i + 1, span, hue: (i * 53) % 360 }));
+const clips = {}; // clips[id][size] = { url, mime }
+for (const g of GAMES) {
+  const a = document.createElement('a');
+  a.className = 'tile' + (g.span > 1 ? ' s' + g.span : '');
+  a.href = '#'; a.dataset.previewId = g.id;
+  const poster = document.createElement('canvas'); poster.className = 'poster'; poster.width = poster.height = 100;
+  drawFrame(poster.getContext('2d'), 100, g.hue, 0);
+  const label = document.createElement('span'); label.textContent = '遊戲 ' + g.id;
+  a.append(poster, label);
+  grid.appendChild(a);
+}
+
+// ---- 3. 預覽邏輯 ----
+// 編碼候選（由好到差）：真站是 vp9 → h265 → h264 三個 <source>，瀏覽器自己挑第一個能播的
+const CODECS = [
+  { ext: 'vp9',  type: 'video/webm; codecs="vp9"' },
+  { ext: 'vp8',  type: 'video/webm; codecs="vp8"' },
+  { ext: 'h265', type: 'video/mp4; codecs="hvc1.1.6.L63.90"' },
+  { ext: 'h264', type: 'video/mp4; codecs="avc1.42E01E"' },
+];
+const active = new WeakSet();
+function bucketFor(el) {
+  const w = el.getBoundingClientRect().width;
+  return w > 250 ? '3x3' : w > 150 ? '2x2' : '1x1';
+}
+function startPreview(tile) {
+  const set = clips[tile.dataset.previewId]; if (!set) return;
+  const size = bucketFor(tile);
+  const v = document.createElement('video');
+  v.muted = true; v.autoplay = true; v.loop = true; v.playsInline = true;   // 靜音＋playsInline 才能自動播放
+  // 示範只有自己錄的 webm，所以只放能播的那個；真站會一次放三個 <source>
+  for (const c of CODECS) {
+    if (!set[size].mime.includes(c.ext) && !(c.ext === 'vp8' && set[size].mime === 'video/webm')) continue;
+    const s = document.createElement('source'); s.src = set[size].url; s.type = c.type; v.appendChild(s);
+  }
+  v.addEventListener('playing', () => v.classList.add('playing'), { once: true });
+  tile.appendChild(v); active.add(tile);
+  log(`遊戲 ${tile.dataset.previewId}：建立 <video>，版本 ${size}`);
+}
+function stopPreview(tile) {
+  const v = tile.querySelector('video');
+  if (v) { v.pause(); v.removeAttribute('src'); v.remove(); }   // 刪掉 → 解碼器和記憶體馬上釋放
+  active.delete(tile);
+}
+
+const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+if (canHover) {
+  // 事件委派：整頁只掛一個監聽器，新加的格子也自動有效
+  document.addEventListener('mouseover', e => {
+    const tile = e.target.closest('[data-preview-id]'); if (!tile) return;
+    if (active.has(tile)) { const v = tile.querySelector('video'); if (v && e.relatedTarget && !tile.contains(e.relatedTarget)) v.currentTime = 0; return; }
+    startPreview(tile);
+  }, true);
+  document.addEventListener('mouseout', e => {
+    const tile = e.target.closest('[data-preview-id]'); if (!tile) return;
+    if (e.relatedTarget && tile.contains(e.relatedTarget)) return;   // 還在格子裡面
+    stopPreview(tile);
+  }, true);
+}
+
+(async () => {
+  info.textContent = '這台瀏覽器的編碼支援（canPlayType）：\n' + CODECS.map(c => `  ${c.ext.padEnd(5)} ${document.createElement('video').canPlayType(c.type) || '不支援'}`).join('\n');
+  if (!canHover) log('偵測到觸控裝置：不載入影片預覽。');
+  // 全部同時錄（約 1.2 秒）
+  await Promise.all(GAMES.map(async g => {
+    clips[g.id] = {};
+    const sizes = g.span === 1 ? ['1x1'] : Object.keys(SIZES);
+    await Promise.all(sizes.map(async k => { clips[g.id][k] = await recordClip(g.hue, SIZES[k]); }));
+    for (const k of Object.keys(SIZES)) clips[g.id][k] = clips[g.id][k] || clips[g.id]['1x1'];
+  }));
+  log('預覽影片準備好了，滑過去試試。');
+})();
+</script>
+</body>
+</html>

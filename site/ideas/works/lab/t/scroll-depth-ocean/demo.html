@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>捲動深度海洋（scroll-depth-ocean）</title>
+<style>
+  html,body{margin:0;background:#000;color:#fff;font-family:system-ui,"Microsoft JhengHei",sans-serif}
+  #gl{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block}
+  .hero{position:relative;z-index:2;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#24304f}
+  .hero h1{font-size:56px;margin:0}
+  .hero p{font-size:18px;opacity:.75}
+  /* 一列 = 50px = 20 公尺，物件用 grid-row 直接寫「在第幾列」，等於寫深度 */
+  .ocean{position:relative;z-index:2;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(550,50px);max-width:1100px;margin:0 auto;padding:0 16px}
+  .tag{grid-column:var(--c) / span 3;grid-row:var(--r);align-self:start;font-size:15px;line-height:1.5}
+  .tag b{display:block;font-size:19px}
+  .zone{grid-column:1 / span 8;grid-row:var(--r);border-top:1px dashed rgba(255,255,255,.35);font-size:13px;opacity:.7;padding-top:4px;text-align:right;padding-right:140px}
+  #depth{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:3;font:700 20px/1 Consolas,monospace;text-shadow:0 1px 3px #000;transition:opacity .4s}
+  .bottom{position:relative;z-index:2;height:60vh;background:linear-gradient(#3a3428,#1b1812);display:flex;align-items:center;justify-content:center;font-size:28px}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="depth" style="opacity:0">0 公尺</div>
+<section class="hero"><h1>往下捲</h1><p>水面、光線、海雪都跟著捲動深度變化</p></section>
+<main class="ocean" id="ocean"></main>
+<section class="bottom">海底 11,000 公尺</section>
+<script>
+'use strict';
+// ===== 1. 版面：深度 → grid 列號 =====
+const M_PER_ROW = 20;              // 一列 50px 代表 20 公尺
+const rowOf = m => Math.max(1, Math.round(m / M_PER_ROW) + 1);
+const zones = [[0,'陽光層（0 m）'],[200,'微光層（200 m）'],[1000,'午夜層（1,000 m）'],[4000,'深淵層（4,000 m）'],[6000,'超深淵層（6,000 m）']];
+const items = [
+  [5,1,'水母群','漂在表層，跟著海流走'],[60,5,'海龜','可以潛到 290 公尺'],[180,2,'鬼頭刀','表層的高速掠食者'],
+  [450,6,'抹香鯨','追魷魚可以潛到 2,000 公尺'],[700,1,'燈籠魚','身上的發光器用來反隱形'],[1300,4,'吸血鬼魷','把自己翻過來當防禦'],
+  [2400,1,'鮟鱇魚','頭上的釣竿會發光'],[3800,5,'深海狗母魚','用長鰭站在海床上'],[5000,2,'海參','深淵海床的主要居民'],
+  [7600,5,'獅子魚','目前紀錄最深的魚之一'],[9500,1,'鉤蝦','在海溝底部清理殘骸'],[10900,4,'抵達海溝底部','水壓約 1,100 大氣壓']
+];
+const oc = document.getElementById('ocean');
+for (const [m, t] of zones) oc.insertAdjacentHTML('beforeend', `<div class="zone" style="--r:${rowOf(m)}">${t}</div>`);
+for (const [m, c, name, desc] of items) oc.insertAdjacentHTML('beforeend', `<div class="tag" style="--r:${rowOf(m)};--c:${c}"><b>${name}</b>${m.toLocaleString()} 公尺・${desc}</div>`);
+
+// ===== 2. WebGL：全螢幕背景 shader + 海雪粒子 =====
+const cv = document.getElementById('gl');
+const gl = cv.getContext('webgl', { premultipliedAlpha: true, antialias: false });
+function sh(type, src){ const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+function prog(vs, fs){ const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; }
+
+// 兩個 shader 共用的「水面線」：同一條函式算出波浪起伏，背景和粒子才會對齊
+const SURFACE = `
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.-2.*f);
+  return mix(mix(hash(i), hash(i+vec2(1,0)), u.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), u.x), u.y); }
+float fbm(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 5; i++){ v += a * vnoise(p); p *= 2.03; a *= .6; } return v; }
+// st.y 往上是 1；scroll = 捲了幾個螢幕高。水面一開始在畫面 22% 高度，往下捲就往上跑出畫面
+float surfaceDiff(vec2 st, float t){ return st.y - .03 * fbm(st * 3. + t * .05) - .015 * sin(st.x * 14. + t * .6); }
+`;
+
+const bg = prog(`attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`, `
+precision highp float;
+uniform vec2 res; uniform float t; uniform float scroll; uniform float meters;
+${SURFACE}
+vec3 hsv(vec3 c){ vec3 k = clamp(abs(mod(c.x*6.+vec3(0,4,2),6.)-3.)-1.,0.,1.); return c.z * mix(vec3(1.), k*k*(3.-2.*k), c.y); }
+void main(){
+  vec2 st = gl_FragCoord.xy / res;
+  float d = surfaceDiff(st, t) - scroll;      // > .22 表示在水面以上
+  if (d > .22) { gl_FragColor = vec4(mix(vec3(1.,.93,.70), vec3(.62,.88,1.), st.y), 1.); return; }
+  float light = exp(-meters / 350.);          // 光照隨真實深度指數衰減
+  float beams = .05 * sin(st.x * 13. + t * .5) * smoothstep(.0, 1., st.y) * light;
+  float edge = -.25 * (smoothstep(0., .5, st.x - .8) + smoothstep(0., .5, .2 - st.x));
+  float foam = .25 * smoothstep(.20, .22, d); // 水面那條亮邊
+  float hue = .55 + .01 * (fbm(vec2(st.x, st.y - scroll) * 4. + t * .03) - .5);
+  vec3 col = hsv(vec3(hue, .85, clamp(.12 + .78 * light + beams + edge * light, 0., 1.)));
+  gl_FragColor = vec4(col + foam, 1.);
+}`);
+
+// 粒子：每顆記住「出生時的捲動位置」，之後依視差係數跟著捲動移動 → 有遠近感
+const pt = prog(`
+precision highp float;
+attribute vec2 pos; attribute float size; attribute float phase; attribute float born; attribute float bornScroll; attribute float para;
+uniform float t; uniform float scrollPx; uniform float viewH; uniform float dpr;
+varying float vA;
+void main(){
+  float age = t - born;
+  gl_PointSize = dpr * max(2., size * sin(age * .7));
+  float off = para * 2. * (scrollPx - bornScroll) / viewH;
+  vA = para * smoothstep(0., 1.5, age);
+  gl_Position = vec4(pos.x + .01 * sin(phase + t * .6), pos.y + off, 0., 1.);
+}`, `
+precision highp float;
+uniform vec2 res; uniform float t; uniform float scroll;
+varying float vA;
+${SURFACE}
+void main(){
+  vec2 st = gl_FragCoord.xy / res;
+  if (surfaceDiff(st, t) - scroll > .2) discard;  // 水面以上不畫
+  float a = (.5 - length(gl_PointCoord - .5)) * vA;
+  if (a <= 0.) discard;
+  gl_FragColor = vec4(vec3(.85) * a, a);
+}`);
+
+const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+
+// 環狀緩衝：固定 240 顆，每 10 幀把最舊的 10 顆換成新的（原站用陣列 shift/push，這裡改成不配置記憶體）
+const N = 240, STRIDE = 7;   // pos.xy, size, phase, born, bornScroll, para
+const data = new Float32Array(N * STRIDE);
+const pbuf = gl.createBuffer();
+let head = 0;
+function spawn(i, now){
+  const o = i * STRIDE;
+  data[o] = Math.random()*2-1; data[o+1] = Math.random()*2-1;
+  data[o+2] = Math.random()*10; data[o+3] = Math.random()*100;
+  data[o+4] = now; data[o+5] = scrollY; data[o+6] = Math.random()*.8 + .2;
+}
+for (let i = 0; i < N; i++) spawn(i, -Math.random()*5);
+gl.bindBuffer(gl.ARRAY_BUFFER, pbuf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+
+const U = (p, n) => gl.getUniformLocation(p, n);
+const bgU = { res: U(bg,'res'), t: U(bg,'t'), scroll: U(bg,'scroll'), meters: U(bg,'meters') };
+const ptU = { res: U(pt,'res'), t: U(pt,'t'), scroll: U(pt,'scroll'), scrollPx: U(pt,'scrollPx'), viewH: U(pt,'viewH'), dpr: U(pt,'dpr') };
+const ptA = ['pos','size','phase','born','bornScroll','para'].map(n => gl.getAttribLocation(pt, n));
+const ptSz = [2,1,1,1,1,1];
+
+function resize(){
+  const dpr = Math.min(devicePixelRatio, 2);
+  cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
+  gl.viewport(0, 0, cv.width, cv.height);
+}
+addEventListener('resize', resize); resize();
+
+// ===== 3. 深度數字：同一個捲動值換算成公尺 =====
+const depthEl = document.getElementById('depth');
+const heroH = () => innerHeight;
+function metersNow(){ return Math.max(0, Math.min(11000, (scrollY - heroH() * .5) / 50 * M_PER_ROW)); }
+addEventListener('scroll', () => {
+  const m = Math.round(metersNow());
+  depthEl.textContent = m.toLocaleString() + ' 公尺';
+  depthEl.style.opacity = m > 0 ? 1 : 0;
+}, { passive: true });
+
+let frame = 0;
+const t0 = performance.now();
+function loop(){
+  const t = (performance.now() - t0) / 1000;
+  const scroll = scrollY / innerHeight;
+  if (++frame % 10 === 0) {
+    for (let k = 0; k < 10; k++) { spawn(head, t); head = (head + 1) % N; }
+    gl.bindBuffer(gl.ARRAY_BUFFER, pbuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);
+  }
+  gl.disable(gl.BLEND);
+  gl.useProgram(bg);
+  gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+  const pl = gl.getAttribLocation(bg, 'p');
+  gl.enableVertexAttribArray(pl); gl.vertexAttribPointer(pl, 2, gl.FLOAT, false, 0, 0);
+  gl.uniform2f(bgU.res, cv.width, cv.height); gl.uniform1f(bgU.t, t);
+  gl.uniform1f(bgU.scroll, scroll); gl.uniform1f(bgU.meters, metersNow());
+  gl.drawArrays(gl.TRIANGLES, 0, 6);
+  gl.disableVertexAttribArray(pl);
+
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.useProgram(pt);
+  gl.bindBuffer(gl.ARRAY_BUFFER, pbuf);
+  let off = 0;
+  ptA.forEach((loc, i) => { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, ptSz[i], gl.FLOAT, false, STRIDE*4, off*4); off += ptSz[i]; });
+  gl.uniform2f(ptU.res, cv.width, cv.height); gl.uniform1f(ptU.t, t); gl.uniform1f(ptU.scroll, scroll);
+  gl.uniform1f(ptU.scrollPx, scrollY); gl.uniform1f(ptU.viewH, innerHeight); gl.uniform1f(ptU.dpr, Math.min(devicePixelRatio, 2));
+  gl.drawArrays(gl.POINTS, 0, N);
+  ptA.forEach(loc => gl.disableVertexAttribArray(loc));
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

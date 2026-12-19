@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>扭轉絲帶 Shader（重寫示範）</title>
+<style>
+  html,body{margin:0;height:100%;background:#0a0b14;color:#cfd3ff;font:14px system-ui,sans-serif;overflow:hidden}
+  canvas{display:block;width:100%;height:100%}
+  #ui{position:fixed;left:12px;top:12px;background:#0008;padding:10px 12px;border-radius:8px;line-height:1.9}
+  #ui input{vertical-align:middle;width:140px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  扭轉 X <input id="tx" type="range" min="0" max="6" step="0.01" value="2.2"><br>
+  扭轉 Y <input id="ty" type="range" min="0" max="6" step="0.01" value="1.1"><br>
+  起伏 <input id="dp" type="range" min="0" max="1" step="0.01" value="0.35"><br>
+  線條數 <input id="ln" type="range" min="20" max="400" step="1" value="160"><br>
+  速度 <input id="sp" type="range" min="0" max="2" step="0.01" value="0.35">
+</div>
+<script>
+// 自己重寫的版本：觀察 stripe.com 首頁的效果與 shader 結構後，用原生 WebGL2 從零寫（沒有沿用原始碼）。
+// 原理：一張細長的格子平面 → 頂點著色器依 uv 做「越往末端越強」的三軸旋轉＋雜訊起伏 → 片段著色器畫條紋，
+//       條紋粗細用螢幕空間導數（fwidth）補償，絲帶轉到側面時線條不會糊掉或斷掉；越遠越淡入背景色。
+const cv = document.getElementById('c');
+const gl = cv.getContext('webgl2', { antialias: true, alpha: false });
+if (!gl) document.body.innerHTML = '<p style="padding:20px">這個瀏覽器不支援 WebGL2</p>';
+
+const VS = `#version 300 es
+in vec3 position; in vec2 uv;
+uniform mat4 proj, view;
+uniform float t, twistX, twistY, disp;
+out vec2 vUv; out float vDepth;
+
+// 自己寫的 2D 數值雜訊（hash＋雙線性＋smoothstep），夠用就好
+float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p){
+  vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+  return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y) * 2.0 - 1.0;
+}
+// 繞任意軸旋轉（Rodrigues）
+mat3 rot(vec3 a, float ang){
+  a = normalize(a); float s = sin(ang), c = cos(ang), oc = 1.0 - c;
+  return mat3(oc*a.x*a.x+c, oc*a.x*a.y+a.z*s, oc*a.z*a.x-a.y*s,
+              oc*a.x*a.y-a.z*s, oc*a.y*a.y+c, oc*a.y*a.z+a.x*s,
+              oc*a.z*a.x+a.y*s, oc*a.y*a.z-a.x*s, oc*a.z*a.z+c);
+}
+// 「越往末端越強」的權重：x 的 n 次方，n 越大前段越直、尾端越捲
+float ramp(float x, float n){ return pow(clamp(x, 0.0, 1.0), n); }
+
+void main(){
+  vUv = uv;
+  vec3 p = position;
+  // 起伏：沿著長邊的雜訊位移
+  p.z += noise(vec2(uv.x * 3.0, t)) * disp + noise(vec2(uv.y * 2.0 + 7.0, t * 0.7)) * disp * 0.5;
+  // 三次旋轉疊起來：沿 uv.x 扭、沿 uv.y 再扭一次，雜訊讓扭轉量隨時間呼吸
+  float wob = noise(vec2(uv.y * 2.0, t)) * 0.15;
+  p = rot(vec3(0.5, 0.0, 0.5), twistY * ramp(uv.x, 1.6)) * p;
+  p = rot(vec3(0.0, 0.5, 0.5), (twistX - wob) * ramp(uv.y, 2.0)) * p;
+  p = rot(vec3(0.5, 0.0, 0.5), 0.6 * ramp(uv.y, 3.0)) * p;
+  vec4 v = view * vec4(p, 1.0);
+  vDepth = -v.z;
+  gl_Position = proj * v;
+}`;
+
+const FS = `#version 300 es
+precision highp float;
+in vec2 vUv; in float vDepth;
+uniform float lines; uniform vec3 bg;
+out vec4 o;
+// 餘弦調色盤（取代原站的調色盤貼圖，省一張圖）
+vec3 pal(float x){ return 0.5 + 0.5 * cos(6.2831 * (vec3(1.0) * x + vec3(0.00, 0.15, 0.35))); }
+void main(){
+  vec3 col = pal(vUv.x * 0.8 + vUv.y * 0.3);
+  // 條紋：|sin| 接近 0 的地方畫線；寬度乘上 fwidth，讓線在螢幕上大約固定幾個像素寬
+  float s = abs(sin(vUv.x * lines));
+  float w = fwidth(vUv.x * lines) * 1.2;
+  float line = 1.0 - smoothstep(0.0, w, s);
+  float fade = clamp((vDepth - 2.0) / 4.0, 0.0, 1.0);   // 遠的淡掉
+  o = vec4(mix(bg, col, line * (1.0 - fade)), 1.0);
+}`;
+
+function sh(type, src){ const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+const prog = gl.createProgram();
+gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+gl.linkProgram(prog); gl.useProgram(prog);
+
+// 細長格子平面：寬 4、高 1.2，切成 300×60 格（頂點夠密，扭起來才平滑）
+const NX = 300, NY = 60, W = 4, H = 1.2, pos = [], uvs = [], idx = [];
+for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
+  const u = i / NX, v = j / NY; pos.push((u - 0.5) * W, (v - 0.5) * H, 0); uvs.push(u, v);
+}
+for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+  const a = j * (NX + 1) + i, b = a + 1, c = a + NX + 1, d = c + 1; idx.push(a, c, b, b, c, d);
+}
+function buf(data, loc, n){ const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 0, 0); }
+buf(pos, gl.getAttribLocation(prog, 'position'), 3);
+buf(uvs, gl.getAttribLocation(prog, 'uv'), 2);
+const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
+
+const U = n => gl.getUniformLocation(prog, n);
+const $ = id => document.getElementById(id);
+function persp(fov, asp, n, f){ const t = 1 / Math.tan(fov / 2);
+  return [t/asp,0,0,0, 0,t,0,0, 0,0,(f+n)/(n-f),-1, 0,0,2*f*n/(n-f),0]; }
+const view = [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,-3.2,1];
+const BG = [0.04, 0.043, 0.08];
+gl.enable(gl.DEPTH_TEST);
+
+function resize(){
+  const dpr = Math.min(devicePixelRatio || 1, 2);   // 跟原站一樣：像素比最多 2，高解析度手機不會爆效能
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; gl.viewport(0, 0, cv.width, cv.height);
+}
+addEventListener('resize', resize); resize();
+
+let t = 0, last = performance.now();
+function frame(now){
+  requestAnimationFrame(frame);
+  if (document.hidden) { last = now; return; }      // 分頁看不到就不畫、時間也不往前跑
+  t += (now - last) / 1000 * +$('sp').value; last = now;
+  gl.clearColor(...BG, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.uniformMatrix4fv(U('proj'), false, persp(0.8, cv.width / cv.height, 0.1, 50));
+  gl.uniformMatrix4fv(U('view'), false, view);
+  gl.uniform1f(U('t'), t); gl.uniform1f(U('twistX'), +$('tx').value); gl.uniform1f(U('twistY'), +$('ty').value);
+  gl.uniform1f(U('disp'), +$('dp').value); gl.uniform1f(U('lines'), +$('ln').value); gl.uniform3fv(U('bg'), BG);
+  gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_INT, 0);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

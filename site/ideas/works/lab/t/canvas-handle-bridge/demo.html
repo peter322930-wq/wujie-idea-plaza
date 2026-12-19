@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Canvas 編號橋接＋文字快取（agar.io 拆解示範）</title>
+<style>
+  body{margin:0;background:#f2f4f7;color:#223;font:14px/1.5 system-ui,"Microsoft JhengHei",sans-serif}
+  header{padding:10px 16px}
+  h1{font-size:17px;margin:0 0 4px}
+  .bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:0 16px 8px}
+  canvas{display:block;margin:0 auto;max-width:100%;background:#fff;border-top:1px solid #ccd;border-bottom:1px solid #ccd}
+  .stats{display:flex;flex-wrap:wrap;gap:4px 22px;max-width:960px;margin:6px auto;padding:0 16px;font-variant-numeric:tabular-nums}
+  .stats b{color:#1764c0}
+  small{color:#667}
+</style>
+</head>
+<body>
+<header>
+  <h1>Canvas 編號橋接（handle table）＋名字文字快取</h1>
+  <small>「遊戲引擎」只拿到整數編號、不碰任何 DOM 物件；JS 橋接層用編號表管理畫布，空位重複利用。名字先畫進小畫布，之後每幀只貼圖。</small>
+</header>
+<div class="bar">
+  <label>細胞數 <input id="num" type="range" min="100" max="4000" step="100" value="600"> <span id="numv">600</span></label>
+  <label><input id="cache" type="checkbox" checked> 名字用快取畫布（關掉＝每幀 fillText＋strokeText）</label>
+  <label><input id="churn" type="checkbox" checked> 細胞會被吃掉重生（測試編號回收）</label>
+</div>
+<canvas id="c" width="960" height="540"></canvas>
+<div class="stats">
+  <span>FPS <b id="fps">0</b></span>
+  <span>JS 送繪圖指令耗時 <b id="ms">0</b> ms（不含 GPU 點陣化，看 FPS 比較準）</span>
+  <span>編號表大小 <b id="slots">0</b></span>
+  <span>使用中 <b id="used">0</b></span>
+  <span>累計配置 <b id="allocs">0</b>（其中回收空位 <b id="reuse">0</b>）</span>
+</div>
+<script>
+'use strict';
+// =====================================================================
+// 1) JS 橋接層：所有瀏覽器物件都放在陣列裡，對外只給「編號」
+//    （agar.io 的 C++/WASM 引擎就是透過這種編號呼叫 Canvas 2D）
+// =====================================================================
+const bridge = (() => {
+  const contexts = [];             // 編號 → CanvasRenderingContext2D
+  let allocs = 0, reused = 0;
+  function put(ctx){
+    allocs++;
+    for (let i = 0; i < contexts.length; i++){
+      if (contexts[i] == null){ contexts[i] = ctx; reused++; return i; }   // 先找空位
+    }
+    contexts.push(ctx); return contexts.length - 1;
+  }
+  return {
+    // 引擎可以呼叫的「匯入函式」：參數只有數字（WASM 也只能傳數字）
+    attachCanvas(id){ return put(document.getElementById(id).getContext('2d')); },
+    createCanvas(w, h){ const c = document.createElement('canvas'); c.width = w; c.height = h; return put(c.getContext('2d')); },
+    freeCanvas(h){ contexts[h] = null; },          // 放掉參照，讓 GC 回收；編號留給下一個人
+    clear(h){ const c = contexts[h]; c.clearRect(0, 0, c.canvas.width, c.canvas.height); },
+    fillRGB(h, r, g, b){ contexts[h].fillStyle = `rgb(${r},${g},${b})`; },
+    strokeRGB(h, r, g, b){ contexts[h].strokeStyle = `rgb(${r},${g},${b})`; },
+    lineWidth(h, w){ contexts[h].lineWidth = w; },
+    circle(h, x, y, r){ const c = contexts[h]; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); c.stroke(); },
+    font(h, px){ const c = contexts[h]; c.font = `bold ${px|0}px system-ui,"Microsoft JhengHei"`; c.textAlign = 'center'; c.textBaseline = 'middle'; },
+    // WASM 版是傳記憶體位址再 UTF8ToString；這裡用字串表的編號模擬
+    text(h, strId, x, y){ const c = contexts[h], s = strings[strId]; c.strokeText(s, x, y); c.fillText(s, x, y); },
+    measure(h, strId){ return contexts[h].measureText(strings[strId]).width; },
+    blit(dst, src, x, y, w, hh){ const s = contexts[src].canvas; contexts[dst].drawImage(s, 0, 0, s.width, s.height, x, y, w, hh); },
+    stats(){ return {slots: contexts.length, used: contexts.filter(Boolean).length, allocs, reused}; },
+  };
+})();
+const strings = ['小明','大肥魚','深淵','無界','Agar','夜夜','Cell','布丁','Nova','Kiwi','龍蝦','Pixel','月亮','Bob','阿貓','Zed'];
+
+// =====================================================================
+// 2) 「引擎」：只知道編號和數字，不知道 DOM（換成 WASM 也一樣能跑）
+// =====================================================================
+const engine = (() => {
+  const W = 960, H = 540, LABEL_PX = 48;
+  const screen = bridge.attachCanvas('c');
+  let cells = [];
+  function makeLabel(cell){
+    // 名字只畫一次：量字寬 → 開一張剛好大的小畫布 → 描邊＋填字
+    bridge.font(screen, LABEL_PX);
+    const w = Math.ceil(bridge.measure(screen, cell.name)) + 12, h = LABEL_PX + 12;
+    const lab = bridge.createCanvas(w, h);
+    bridge.font(lab, LABEL_PX); bridge.lineWidth(lab, 6);
+    bridge.strokeRGB(lab, 0, 0, 0); bridge.fillRGB(lab, 255, 255, 255);
+    bridge.text(lab, cell.name, w/2, h/2);
+    cell.label = lab; cell.lw = w; cell.lh = h;
+  }
+  function spawn(){
+    const c = {x: Math.random()*W, y: Math.random()*H, r: 8 + Math.random()**3*42,
+      vx: (Math.random()-0.5)*60, vy: (Math.random()-0.5)*60,
+      col: [80 + Math.random()*175|0, 80 + Math.random()*175|0, 80 + Math.random()*175|0],
+      name: Math.random()*strings.length|0, label: -1, lw: 0, lh: 0};
+    makeLabel(c);
+    return c;
+  }
+  function kill(c){ if (c.label >= 0) bridge.freeCanvas(c.label); c.label = -1; }
+  function setCount(n){
+    while (cells.length > n) kill(cells.pop());
+    while (cells.length < n) cells.push(spawn());
+  }
+  function tick(dt, useCache, churn){
+    if (churn){                       // 每幀有一些細胞被吃掉、重生 → 編號一直在釋放和回收
+      for (let k = 0; k < 5; k++){ const i = Math.random()*cells.length|0; kill(cells[i]); cells[i] = spawn(); }
+    }
+    for (const c of cells){
+      c.x += c.vx*dt; c.y += c.vy*dt;
+      if (c.x < 0 || c.x > W) c.vx *= -1;
+      if (c.y < 0 || c.y > H) c.vy *= -1;
+    }
+    bridge.clear(screen);
+    bridge.font(screen, 1);
+    for (const c of cells){
+      bridge.fillRGB(screen, c.col[0], c.col[1], c.col[2]);
+      bridge.strokeRGB(screen, c.col[0]*0.7|0, c.col[1]*0.7|0, c.col[2]*0.7|0);
+      bridge.lineWidth(screen, 2);
+      bridge.circle(screen, c.x, c.y, c.r);
+    }
+    for (const c of cells){
+      if (c.r < 12) continue;          // 太小的不畫名字（agar.io 也是這樣）
+      const scale = c.r*0.55 / LABEL_PX;
+      if (useCache){
+        const w = c.lw*scale, h = c.lh*scale;
+        bridge.blit(screen, c.label, c.x - w/2, c.y - h/2, w, h);
+      } else {
+        bridge.font(screen, LABEL_PX*scale); bridge.lineWidth(screen, 6*scale);
+        bridge.strokeRGB(screen, 0, 0, 0); bridge.fillRGB(screen, 255, 255, 255);
+        bridge.text(screen, c.name, c.x, c.y);
+      }
+    }
+  }
+  return {setCount, tick};
+})();
+
+// =====================================================================
+// 3) 主迴圈與數據
+// =====================================================================
+const $ = id => document.getElementById(id);
+engine.setCount(+$('num').value);
+$('num').oninput = e => { $('numv').textContent = e.target.value; engine.setCount(+e.target.value); };
+let last = performance.now(), frames = 0, fpsT = last, msAvg = 0;
+function loop(t){
+  const dt = Math.min(0.05, (t - last)/1000); last = t;
+  const t0 = performance.now();
+  engine.tick(dt, $('cache').checked, $('churn').checked);
+  msAvg = msAvg*0.9 + (performance.now() - t0)*0.1;
+  frames++;
+  if (t - fpsT > 500){
+    $('fps').textContent = Math.round(frames*1000/(t - fpsT)); frames = 0; fpsT = t;
+    $('ms').textContent = msAvg.toFixed(2);
+    const s = bridge.stats();
+    $('slots').textContent = s.slots; $('used').textContent = s.used;
+    $('allocs').textContent = s.allocs; $('reuse').textContent = s.reused;
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

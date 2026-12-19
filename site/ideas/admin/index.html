@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>管理後台｜無界創業工作室</title>
+<style>
+:root{--bg:#0c0a08;--surface:#181512;--line:#2a2520;--ink:#fff;--muted:#8f8a84;--accent:#c9a45a;--accent-ink:#0c0a08;--ok:#7fbf8a;--warn:#e08a6a;
+--font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.6;font-size:15px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+header{padding:24px 0 12px;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:22px}header p{margin:4px 0 0;color:var(--muted);font-size:13px}
+a{color:var(--accent)}
+.tabs{position:sticky;top:0;z-index:5;background:rgba(12,10,8,.95);border-bottom:1px solid var(--line);display:flex;gap:4px}
+.tabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);font:inherit;font-weight:700;padding:12px 4px;min-height:48px;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}
+.tabs i{font-style:normal;font-family:var(--mono);font-size:12px;background:var(--warn);color:#000;border-radius:999px;padding:0 6px;margin-left:4px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.filters button{background:var(--surface);color:#d8d3cc;border:1px solid var(--line);border-radius:999px;padding:0 12px;min-height:36px;font:inherit;font-size:14px;cursor:pointer}
+.filters button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.row{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.row.dim{opacity:.6}
+.row h3{margin:0;font-size:16px;line-height:1.4}
+.meta{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 10px;margin:4px 0 8px}
+.meta b{color:var(--accent);font-weight:600}
+.body{white-space:pre-wrap;word-break:break-word;color:#e8e3dc;margin:0 0 8px}
+.priv{font-size:13px;color:#f0c9b8;background:#1d1412;border-left:3px solid var(--warn);padding:6px 10px;margin:0 0 10px;word-break:break-all}
+.pill{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:0 8px;white-space:nowrap}
+.pill.red{border-color:var(--warn);color:var(--warn)}.pill.gold{border-color:var(--accent);color:var(--accent)}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.ctl label{display:grid;gap:2px;font-size:12px;color:var(--muted);min-width:0}
+body{overflow-x:hidden}.row{min-width:0;overflow-wrap:anywhere}
+.ctl .full{grid-column:1/-1}
+select,input{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:16px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+button.b{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:0 14px;min-height:40px;font:inherit;font-weight:700;cursor:pointer}
+button.b.alt{background:none;color:var(--ink);border:1px solid var(--line)}
+button.b.red{background:none;color:var(--warn);border:1px solid var(--warn)}
+button.b:disabled{opacity:.5}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:24px;text-align:center;color:var(--muted)}
+.refimgs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.refimgs img{max-width:100%;max-height:320px;border-radius:10px;border:1px solid var(--line);display:block}
+.gate{max-width:420px;margin:40px auto;display:grid;gap:10px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--surface);border:1px solid var(--accent);border-radius:10px;padding:10px 16px;z-index:20;max-width:90vw}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>管理後台</h1><p>無界創業工作室・只有管理員帳號能用　｜　<a href="../">回創意廣場</a></p></div></header>
+<div id="app" class="wrap"><p class="empty">載入中…</p></div>
+<div id="toast" role="status" hidden></div>
+<script src="admin.js?v=6"></script>
+</body>
+</html>

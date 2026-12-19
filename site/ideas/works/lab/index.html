@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>網頁拆解實驗室｜無界創業工作室</title>
+<meta name="description" content="知名網站那些很酷的效果是怎麼做的？我們把原理看懂、自己重寫成可以直接玩的小示範，附白話說明。">
+<meta name="theme-color" content="#0c0a08">
+<link rel="canonical" href="https://wujiegames.com/intro/ideas/works/lab/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="無界創業工作室">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://wujiegames.com/intro/ideas/works/lab/">
+<meta property="og:title" content="網頁拆解實驗室｜無界創業工作室">
+<meta property="og:description" content="知名網站那些很酷的效果怎麼做的？11 個自己重寫、可以直接玩的小示範。">
+<meta property="og:image" content="https://wujiegames.com/intro/ideas/og/lab.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="網頁拆解實驗室｜無界創業工作室">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="網頁拆解實驗室｜無界創業工作室">
+<meta name="twitter:description" content="知名網站那些很酷的效果怎麼做的？11 個自己重寫、可以直接玩的小示範。">
+<meta name="twitter:image" content="https://wujiegames.com/intro/ideas/og/lab.png?v=1">
+<link rel="stylesheet" href="../works.css">
+<style>
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}
+.filters button{background:var(--surface);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;min-height:38px}
+.filters button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.tech{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.tech .pic{aspect-ratio:16/9;background:#05070c center/cover no-repeat;display:grid;place-items:center;font-size:44px;border-bottom:1px solid var(--line)}
+.tech .body{padding:14px 16px 16px;display:grid;gap:6px;flex:1}
+.tech b{font-size:17px}
+.tech .meta{font-family:var(--mono);font-size:12px;color:var(--accent)}
+.tech p{margin:0;color:#d8d3cc;font-size:15px;line-height:1.65}
+.tech .acts{display:flex;gap:10px;margin-top:auto;padding-top:8px;align-items:center}
+.tech .acts a.btn{text-decoration:none;font-size:15px;padding:10px 14px;min-height:42px;display:inline-flex;align-items:center}
+.tech .acts a.src{color:var(--muted);font-size:14px}
+.rules{color:#d8d3cc;padding-left:1.2em;margin:0}
+.rules li{margin-bottom:6px}
+</style>
+</head>
+<body data-share-name="網頁拆解實驗室">
+<header><div class="wrap">
+  <div class="tag"><a href="../../">無界創業工作室</a> · 實驗室</div>
+  <h1>網頁拆解實驗室</h1>
+  <p class="lead">知名網站上那些很酷的效果，到底是怎麼做的？我們打開瀏覽器看懂原理，再用自己的程式重寫成可以直接玩的小示範。每個都附白話說明，想學的人可以拿去用。</p>
+</div></header>
+
+<main class="wrap">
+  <div class="filters" id="filters"></div>
+  <div class="grid" id="grid"></div>
+
+  <h2>我們怎麼拆</h2>
+  <ul class="rules">
+    <li>只看任何人用瀏覽器都看得到的公開前端，不碰伺服器、不繞過登入或付費。</li>
+    <li>示範都是看懂原理後<b>自己重寫</b>的，不放原網站的程式碼和美術。</li>
+    <li>原始碼和完整筆記都公開在 <a href="https://github.com/peter322930-wq/reverse-engineering-web" target="_blank" rel="noopener">GitHub：reverse-engineering-web</a>。</li>
+  </ul>
+</main>
+
+<footer><div class="wrap">網站名稱只用來說明「從哪裡學到的」，跟那些網站沒有合作關係。同系列：<a href="../decide/">做決定前檢查表</a>、<a href="../think/">認真思考</a>。</div></footer>
+
+<script>
+(() => {
+  const GH = 'https://github.com/peter322930-wq/reverse-engineering-web/tree/main/techniques/';
+  const T = [
+    { id: 'twisted-ribbon-shader', name: '扭轉絲帶', cat: '3D 特效', from: 'stripe.com', txt: '首頁那條會扭、會呼吸的彩色絲帶，其實只是一張平的長方形，所有彎曲都交給顯示卡算。' },
+    { id: 'scroll-depth-ocean', name: '捲動深度海洋', cat: '3D 特效', from: 'neal.fun', txt: '往下捲就像潛水：水面退出畫面、海越來越暗，白色的「海雪」有遠近地飄過。' },
+    { id: 'keyframe-day-cycle', name: '一個數字控制日夜', cat: '遊戲系統', from: 'bruno-simon.com', txt: '天色、光、霧、星星全由一個 0 到 1 的進度值決定，白天到黃昏到夜晚自然循環。' },
+    { id: 'input-action-contexts', name: '按鍵分情境', cat: '遊戲系統', from: 'bruno-simon.com', txt: '程式不直接聽「按了 W」，而是聽「往前走」。開車、走路、選單，同一顆鍵做不同的事。' },
+    { id: 'correction-offset-buffer', name: '連線不卡頓的修正', cat: '多人連線', from: 'slither.io', txt: '先猜角色往哪走，等伺服器的正確位置來了再慢慢修過去，畫面不會一頓一頓地跳。' },
+    { id: 'canvas-handle-bridge', name: '遊戲引擎和畫布的橋', cat: '多人連線', from: 'agar.io', txt: 'C++ 寫的遊戲核心不能直接碰網頁，只能傳數字。看它怎麼用「編號」指揮畫布畫圖。' },
+    { id: 'border-shine-sweep', name: '邊框光束', cat: '介面特效', from: 'linear.app', txt: '卡片邊框上有一小段光沿著邊跑，只用 CSS，不用任何圖片。' },
+    { id: 'scroll-settle-frame', name: '捲動收合畫框', cat: '介面特效', from: 'linear.app', txt: '主內容一開始像一張內縮的卡片，往下捲慢慢攤成滿版。整段沒有寫任何捲動事件。' },
+    { id: 'hover-video-preview', name: '滑過才播的預覽', cat: '效能', from: 'poki.com', txt: '上百格遊戲各放一支影片會讓手機爆掉。做法是滑過去才建立影片，離開就丟掉。' },
+    { id: 'tile-viewability-tracker', name: '看了幾秒才算看到', cat: '效能', from: 'poki.com', txt: '入口網站怎麼知道哪款遊戲被看見、有人想點卻沒點？一支 4KB 的小腳本就做得到。' },
+    { id: 'adaptive-frame-skip', name: '手機卡就自動降速', cat: '效能', from: 'stripe.com', txt: '動畫在舊手機上卡頓時，自動改成每 2、3、4 幀才畫一次，讓捲動和點擊維持順暢。', icon: '📉' },
+  ];
+  const cats = ['全部', ...new Set(T.map((t) => t.cat))]; let cur = '全部';
+  const fl = document.getElementById('filters'), grid = document.getElementById('grid');
+  const draw = () => {
+    fl.innerHTML = cats.map((c) => `<button class="${c === cur ? 'on' : ''}" data-c="${c}">${c}</button>`).join('');
+    grid.innerHTML = T.filter((t) => cur === '全部' || t.cat === cur).map((t) => `<article class="tech">
+      <div class="pic" ${t.icon ? '' : `style="background-image:url('t/${t.id}/preview.jpg')"`}>${t.icon || ''}</div>
+      <div class="body"><span class="meta">${t.cat} · 學自 ${t.from}</span><b>${t.name}</b><p>${t.txt}</p>
+      <div class="acts"><a class="btn" href="t/${t.id}/demo.html" target="_blank" rel="noopener">打開示範</a><a class="src" href="${GH}${t.id}" target="_blank" rel="noopener">看原理 ↗</a></div></div></article>`).join('');
+  };
+  fl.addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b) { cur = b.dataset.c; draw(); } });
+  draw();
+})();
+</script>
+<script src="../../share.js?v=3" defer></script>
+<script src="../bar.js?v=1" data-id="lab"></script>
+</body>
+</html>
