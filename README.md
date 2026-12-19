@@ -19,6 +19,7 @@
 - 頭像、個人簡介、作者主頁（可以分享，有自己的預覽卡片）
 - 管理後台：審投稿、上下點子牆、處理留言檢舉、封鎖、清掉不妥的頭像
 - 規則與條款、隱私政策頁（台灣的個資法寫法）
+- 五種語言：繁中、簡中、英文、日文、韓文，右上角切換（v1.1 加的，下面有說明）
 
 前端是純 HTML／CSS／JavaScript，沒有框架。後端是一支 Python 小伺服器，只用標準函式庫，資料存成 JSON 檔。
 
@@ -30,6 +31,8 @@ site/ideas/     網站前端（直接放到靜態網站的 /intro/ideas/ 底下�
   terms/        規則與條款
   works/        作品（做決定前檢查表、認真思考、網頁拆解實驗室）
   og/           分享預覽圖
+  i18n.js       切換語言的程式
+  lang/         各語言的字典（工具產生的，不要手改）
 server/         後端 API
   studio_api.py       所有功能都在這
   studio_server.py    只聽 127.0.0.1:8793 的小伺服器
@@ -37,6 +40,7 @@ server/         後端 API
   studio_items.json   作品白名單（新作品要加進來）
   studio_filter.json  不雅字、聯絡方式過濾規則
   tg.env.example      Telegram 通知設定範例
+i18n/           翻譯工具（抽字串、簡體轉換、DeepSeek 翻英日韓）
 ```
 
 ## 自己架起來
@@ -63,6 +67,22 @@ location = /api/studio {
 - `site/ideas/studio.js` 的 `PAY`（贊助方式，現在是範例）
 - 贊助登記和意見回饋表單是送到另一支 `/api/feedback`，那支不在這個 repo 裡，要自己接或拿掉
 
+## 多語（v1.1）
+
+網頁上寫的都是繁中，切到別的語言時，`i18n.js` 照字典把字換掉。投稿、留言、名字、簡介這些大家自己寫的東西不會被翻。
+
+改了網頁上的中文之後，照這個順序跑一次：
+
+```
+python i18n/extract.py            抽出所有要翻的中文 → keys.json、packs.json
+python i18n/build_zhs.py          簡體中文（OpenCC，要先 pip install opencc）
+python i18n/translate.py en       英文（ja、ko 一樣），只翻新加的句子
+```
+
+`translate.py` 用 DeepSeek，要先設環境變數 `DEEPSEEK_API_KEY`。翻好的句子存在 `i18n/<語言>.json`，覺得哪句怪就直接改那個檔再跑一次。跑完記得把 `i18n.js` 裡的 `V` 加一，不然瀏覽器會拿到舊字典。
+
+每一頁有自己的字典：首頁是 `lang/en.js`，其他頁在 `<script src="i18n.js" data-pack="terms">` 指定，就會讀 `lang/terms.en.js`。
+
 ## 授權
 
 **這個專案不能商用。** 用的是 [PolyForm Noncommercial 1.0.0](LICENSE)：
@@ -88,6 +108,6 @@ location = /api/studio {
 
 ## English
 
-The "Idea Plaza" of Wujie Studio: people submit ideas for small web games and tools, I build the ones I like and put them on the plaza. Works list with views, likes, favorites and sharing to Threads / X; idea submissions with reference images; a public idea wall with voting; name-only accounts; avatars, bios and shareable author pages; an admin panel. Plain HTML/CSS/JS front end, a small Python (standard library only) back end storing JSON files. I can't code; it was vibe coded. The UI is Traditional Chinese.
+The "Idea Plaza" of Wujie Studio: people submit ideas for small web games and tools, I build the ones I like and put them on the plaza. Works list with views, likes, favorites and sharing to Threads / X; idea submissions with reference images; a public idea wall with voting; name-only accounts; avatars, bios and shareable author pages; an admin panel. Plain HTML/CSS/JS front end, a small Python (standard library only) back end storing JSON files. I can't code; it was vibe coded. Since v1.1 the UI comes in Traditional Chinese, Simplified Chinese, English, Japanese and Korean (`i18n.js` + dictionaries in `site/ideas/lang/`; translation tools in `i18n/`, using OpenCC and DeepSeek).
 
 License: [PolyForm Noncommercial 1.0.0](LICENSE). Personal, educational and non-profit use is fine; commercial use is not allowed without asking me first (open an issue). The demos in `site/ideas/works/lab/` are MIT.

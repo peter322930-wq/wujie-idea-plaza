@@ -43,6 +43,12 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const KEY = 'think_v1';
+  // 12-20 多語：選項的值一律存中文原文（<option value>），畫面由 i18n.js 換；結論文字用 T／R 翻好再放進 #out（translate="no"）
+  const T = window.wjT || ((k, ...a) => k.replace(/\{(\d+)\}/g, (_, i) => (a[i] === undefined ? '' : String(a[i])))), R = window.wjTr || ((s) => s);
+  const W = /^(en|ko)/.test(window.WJ_LANG || ''), P = W ? { c: ', ', s: '; ', k: ': ', o: ' (', e: ') ' } : { c: '、', s: '；', k: '：', o: '（', e: '）' };   // 英韓用半形標點
+  const sp = (l) => l + (/:$/.test(l) ? ' ' : '');   // 英文冒號後面補空格
+  const OPTS = new Set(STEPS.flatMap((st) => [...(st.opts || []), ...(st.cols || []).flatMap((c) => c.opts || [])]));
+  const tSample = (v) => (typeof v === 'string' ? (OPTS.has(v) ? v : R(v)) : Array.isArray(v) ? v.map(tSample) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, tSample(x)])) : v);
   let data = {};
   try { data = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { data = {}; }
   const blankRow = (st) => Object.fromEntries(st.cols.map((c) => [c.k, c.opts ? c.opts[0] : '']));
@@ -53,11 +59,11 @@
   function field(st) {
     if (st.t === 'raw') return `<textarea data-k="raw" style="min-height:110px" placeholder="${esc(st.ph)}">${esc(data.raw || '')}</textarea><div class="bar" style="margin:10px 0 0"><button class="btn alt" data-split>拆成一條一條 ↓</button></div>`;
     if (st.t === 'text') return `<textarea data-k="${st.k}" placeholder="${esc(st.ph || '')}">${esc(data[st.k] || '')}</textarea>`;
-    if (st.t === 'select') return `<select data-k="${st.k}"><option value="">請選擇</option>${st.opts.map((o) => `<option${data[st.k] === o ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+    if (st.t === 'select') return `<select data-k="${st.k}"><option value="">請選擇</option>${st.opts.map((o) => `<option value="${esc(o)}"${data[st.k] === o ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
     if (st.t === 'chips') return `<div class="chips">${st.opts.map((o) => `<label><input type="checkbox" data-chip="${esc(o)}"${data.mix.includes(o) ? ' checked' : ''}>${esc(o)}</label>`).join('')}</div>`;
     return data[st.k].map((r, i) => `<div class="row cols" style="--c:${Math.min(st.cols.length, 2)}"><span class="n">${st.label ? st.label(i) : '#' + (i + 1)}</span>` +
       st.cols.map((c) => `<label>${st.cols.length > 1 ? esc(c.l) : ''}${c.opts
-        ? `<select data-k="${st.k}" data-i="${i}" data-c="${c.k}">${c.opts.map((o) => `<option${r[c.k] === o ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`
+        ? `<select data-k="${st.k}" data-i="${i}" data-c="${c.k}">${c.opts.map((o) => `<option value="${esc(o)}"${r[c.k] === o ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`
         : `<input type="text" data-k="${st.k}" data-i="${i}" data-c="${c.k}" value="${esc(r[c.k])}" placeholder="${st.cols.length > 1 ? '' : esc(c.l)}">`}</label>`).join('') +
       `<button class="del" title="刪掉這一列" data-del="${st.k}" data-i="${i}">×</button></div>`).join('') + `<button class="add" data-add="${st.k}">＋ 再加一列</button>`;
   }
@@ -113,7 +119,7 @@
   $('mFull').onclick = () => { data.full = true; render(); save(); };
   $('sample').onclick = () => {
     if ((data.raw || '').trim() && !confirm('會用範例蓋掉你目前填的內容，確定嗎？')) return;
-    const full = data.full; data = JSON.parse(JSON.stringify(SAMPLE)); data.full = full; ensure();
+    const full = data.full; data = tSample(JSON.parse(JSON.stringify(SAMPLE))); data.full = full; ensure();
     data.claims.push(blankRow(STEPS[1])); render(); save(); $('result').hidden = true; window.scrollTo({ top: $('steps').offsetTop - 20, behavior: 'smooth' });
   };
   $('clear').onclick = () => { if (!confirm('確定全部清空？')) return; const full = data.full; data = { full }; ensure(); render(); save(); $('result').hidden = true; };
@@ -121,30 +127,30 @@
   const filled = (rows, keys) => (rows || []).filter((r) => keys.some((k) => String(r[k] || '').trim()));
   $('make').onclick = () => {
     const D = data, out = [];
-    const add = (t, v) => { if (v && String(v).trim()) out.push(`${t}${String(v).trim()}`); };
-    add('結論：', D.verdict);
+    const add = (t, v) => { if (v && String(v).trim()) { const l = R(t); out.push(l + (/:$/.test(l) ? ' ' : '') + String(v).trim()); } };
+    add('結論：', R(D.verdict || ''));
     const cl = filled(D.claims, ['t']);
-    if (cl.length) out.push('拆解：\n' + cl.map((c, i) => `${i + 1}. ${c.t} →（${c.kind.replace(/（.*/, '')}）→ ${c.hold}${c.why ? '：' + c.why : ''}`).join('\n'));
-    if (cl.length >= 2 && cl.every((c) => c.kind !== KIND[0])) out.push('（每一條都沒談到東西本身，真正的意思可能只是「沒有經過我」。）');
+    if (cl.length) out.push(R('拆解：') + '\n' + cl.map((c, i) => `${i + 1}. ${c.t} →${P.o}${R(c.kind).replace(/\s*[（(].*/, '')}${P.e}→ ${R(c.hold)}${c.why ? P.k + c.why : ''}`).join('\n'));
+    if (cl.length >= 2 && cl.every((c) => c.kind !== KIND[0])) out.push(R('（每一條都沒談到東西本身，真正的意思可能只是「沒有經過我」。）'));
     if (D.full) {
       const mx = [...(D.mix || []), D.mixo].filter((x) => x && String(x).trim());
-      if (mx.length) out.push('混在一起的概念：' + mx.join('、'));
+      if (mx.length) out.push(sp(R('混在一起的概念：')) + mx.map(R).join(P.c));
       add('關鍵詞：', D.kw);
     }
     const pr = filled(D.prem, ['p']);
-    if (pr.length) out.push('隱藏前提：\n' + pr.map((p) => `・${p.type}：${p.p}（${p.ok}）`).join('\n'));
+    if (pr.length) out.push(sp(R('隱藏前提：')) + '\n' + pr.map((p) => T('・{0}：{1}（{2}）', R(p.type), p.p, R(p.ok))).join('\n'));
     if (D.full) {
       const fc = filled(D.facts, ['f']);
-      if (fc.length) out.push('事實核對：\n' + fc.map((f) => `・${f.f} → ${f.real || '—'}（${f.st}）`).join('\n'));
+      if (fc.length) out.push(sp(R('事實核對：')) + '\n' + fc.map((f) => T('・{0} → {1}（{2}）', f.f, f.real || '—', R(f.st))).join('\n'));
       add('歸謬測試：', D.absurd); add('自相矛盾：', D.contra); add('對方的動機（理解用）：', D.motive);
     }
     const rt = filled(D.right, ['a']);
-    if (rt.length) out.push('對方說對的：' + rt.map((r) => r.a).join('；'));
+    if (rt.length) out.push(sp(R('對方說對的：')) + rt.map((r) => r.a).join(P.s));
     if (D.full) { add('歷史類比：', D.hist); add('真正的損失：', D.loss); }
     add('我們該做的：', D.todo);
     if (D.full) add('可以放下的：', D.ignore);
     add('可以怎麼回：', D.reply);
-    $('out').textContent = out.length ? '【認真思考：拆解一個批評】\n\n' + (D.raw ? `原話：「${D.raw.trim()}」\n\n` : '') + out.join('\n\n') : '還沒有填任何東西喔。';
+    $('out').textContent = out.length ? R('【認真思考：拆解一個批評】') + '\n\n' + (D.raw ? T('原話：「{0}」', D.raw.trim()) + '\n\n' : '') + out.join('\n\n') : R('還沒有填任何東西喔。');
     $('result').hidden = false; $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   $('copy').onclick = () => navigator.clipboard.writeText($('out').textContent).then(() => { $('copy').textContent = '已複製'; setTimeout(() => { $('copy').textContent = '複製文字'; }, 1500); }).catch(() => {});

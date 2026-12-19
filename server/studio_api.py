@@ -189,6 +189,8 @@ def _account(h, d):
         return h.json_out(200, {"ok": 1, "acct": code, "name": n, "nameNext": A["acct"][code]["nn"], "pid": A["acct"][code].get("pid", "")})
     if op == "aview":
         return _aview(h, d, ip)
+    if op == "areport":
+        return _areport(h, d, ip)
     acct, name, owner = _who(d.get("acct"))
     if not acct:
         if _limited(("bad", ip), 20, 600):
@@ -197,11 +199,14 @@ def _account(h, d):
     a = A["acct"][acct]
     if op == "ame":
         if name: _upage(A, acct)
+        unread = sum(1 for x in _iload()["list"] if x.get("acct") == acct and x.get("nu"))
         return h.json_out(200, {"ok": 1, "name": name, "nameNext": a.get("nn", 0), "owner": owner, "av": a.get("av", ""), "bio": a.get("bio", ""),
-                                "pid": a.get("pid", "")},
+                                "pid": a.get("pid", ""), "unread": unread},
                           [("Cache-Control", "no-store")])
     if op == "aprof":
         return _aprof(h, d, ip, acct, a, name, owner)
+    if op == "aquit":
+        return _aquit(h, d, acct, a, name, owner)
     # aname
     if a.get("nn", 0) > now and not owner:
         return h.json_out(400, {"error": "改名要等 %d 天後。" % max(1, -(-(a["nn"] - now) // 86400))})
@@ -385,6 +390,57 @@ def _upage(A, k):
         os.replace(f + ".tmp", f)
     except OSError:
         pass
+
+
+AREP_WHY = {"nsfw": "不雅／色情", "ip": "侵權", "hate": "歧視／霸凌", "spam": "廣告／洗版", "fake": "冒充別人", "other": "其他"}
+
+
+def _areport(h, d, ip):
+    """12-19 檢舉頭像／簡介／作者主頁：3 個不同網路檢舉就自動清掉頭像和簡介（名字不動），每次都通知主人 TG"""
+    if _limited(("arep", ip), 10, 3600):
+        return h.json_out(429, {"error": "檢舉太多次了，等一下再試。"})
+    A = _aload(); k = _by_pid(A, str(d.get("pid") or ""))
+    a = A["acct"].get(k) if k else None
+    if not a or not a.get("name"):
+        return h.json_out(404, {"error": "找不到這個人。"})
+    why = d.get("why") if d.get("why") in AREP_WHY else "other"
+    rep = a.setdefault("rep", []); hip = _h(ip)
+    if hip in rep:
+        return h.json_out(200, {"ok": 1})
+    rep.append(hip)
+    cleared = len(rep) >= HIDE_AT and bool(a.get("av") or a.get("bio"))
+    if cleared:
+        _aclr(a); a["rep"] = []
+    _asave(); _upage(A, k)
+    _notify("【創意廣場：有人檢舉作者】%s（%s）第 %d 次%s\n作者主頁 %s/intro/ideas/u/%s/\n處理：後台 → 封鎖名單 → 清掉頭像和簡介；要封鎖就到他的投稿或留言按封鎖" % (
+        a["name"], AREP_WHY[why], len(rep) if not cleared else HIDE_AT, "（已自動清掉頭像和簡介）" if cleared else "", SITE, a.get("pid", "")))
+    return h.json_out(200, {"ok": 1})
+
+
+def _aquit(h, d, acct, a, name, owner):
+    """12-19 自己刪帳號：名字、頭像、簡介、作者主頁、留言、投稿（含參考圖）、投過的票全部刪掉。名字保留 30 天不讓別人拿去冒充。"""
+    if owner:
+        return h.json_out(400, {"error": "管理員帳號不能從這裡刪。"})
+    if _nkey(d.get("confirm") or "") != _nkey(name or "") or not name:
+        return h.json_out(400, {"error": "要刪除請輸入你的名字確認。"})
+    A = _aload(); now = int(time.time()); ha = _h(acct)
+    cm = _cload(); n_c = 0
+    for lst in cm["items"].values():
+        for x in [x for x in lst if x["acct"] == acct]:
+            lst.remove(x); n_c += 1
+    if n_c: _csave()
+    db = _iload(); mine = [x for x in db["list"] if x.get("acct") == acct]
+    for x in mine: _img_del(x)
+    db["list"] = [x for x in db["list"] if x.get("acct") != acct]
+    for x in db["list"]:
+        if ha in x.get("vt", []): x["vt"].remove(ha)
+    _isave()
+    _aclr(a); _urm(a)
+    A["acct"].pop(acct, None); A["names"].pop(_nkey(name), None)
+    A["hold"][_nkey(name)] = ["(deleted)", now + HOLD_DAYS * 86400]
+    _asave()
+    _notify("【創意廣場】%s 自己刪除了帳號（刪掉 %d 則留言、%d 則投稿）" % (name, n_c, len(mine)))
+    return h.json_out(200, {"ok": 1})
 
 
 def _urm(a):
@@ -732,6 +788,16 @@ def _onwall(x):
     return bool(x.get("pub") and x.get("ok"))
 
 
+def _iview(x):
+    """投稿人看得到的進度（狀態、工作室的話、作品、上牆）；變了就亮紅點"""
+    return (x.get("st", "new"), x.get("note", ""), x.get("work", ""), _onwall(x))
+
+
+def _bump(x, before):
+    if x.get("acct") and _iview(x) != before:
+        x["nu"] = 1
+
+
 def _wall(h, d, db):
     """12-19 第 5 段 點子牆：投稿人勾「願意公開」＋主人核准（ipub）才會出現；有名字的帳號一則一票（可收回）。
     回傳一律不含聯絡方式、IP、帳號碼。"""
@@ -787,10 +853,14 @@ def _ideas(h, d):
                 return h.json_out(429, {"error": "帳號碼錯太多次了，10 分鐘後再試。"})
             return h.json_out(404, {"error": "找不到這個帳號碼。"})
         rows = [x for x in db["list"] if x.get("acct") == acct][::-1]
-        return h.json_out(200, {"ok": 1, "name": name, "owner": owner, "list": [{"sid": x["sid"], "t": x["t"], "type": x["type"], "title": x["title"], "st": x.get("st", "new"),
+        out = {"ok": 1, "name": name, "owner": owner, "list": [{"sid": x["sid"], "t": x["t"], "type": x["type"], "title": x["title"], "st": x.get("st", "new"),
                                                                  "note": x.get("note", ""), "work": x.get("work", ""), "pub": bool(x.get("pub")),
-                                                                 "wall": _onwall(x), "votes": len(x.get("vt", [])), "imgs": x.get("imgs", 0)} for x in rows]},
-                          [("Cache-Control", "no-store")])
+                                                                 "wall": _onwall(x), "votes": len(x.get("vt", [])), "imgs": x.get("imgs", 0),
+                                                                 "nu": bool(x.get("nu"))} for x in rows]}
+        if d.get("seen") and any(x.get("nu") for x in rows):   # 12-19 通知：打開創作者中心看過就清掉紅點
+            for x in rows: x.pop("nu", None)
+            _isave()
+        return h.json_out(200, out, [("Cache-Control", "no-store")])
     # submit
     if _plain(d.get("hp"), 50):
         return h.json_out(200, {"ok": 1})
@@ -912,6 +982,7 @@ def _admin(h, d, items):
             return h.json_out(400, {"error": "作品 id 不在清單裡（studio_items.json）。"})
         if d.get("wall") and not x.get("pub"):
             return h.json_out(400, {"error": "投稿人沒有勾「願意公開」，不能上牆。"})
+        before = _iview(x)
         if d.get("st") is not None:
             x["st"] = d["st"]
         if d.get("note") is not None:
@@ -927,6 +998,7 @@ def _admin(h, d, items):
                 if x.get("st", "new") == "new": x["st"] = "seen"
             else:
                 x.pop("ok", None)
+        _bump(x, before)
         _isave()
         return h.json_out(200, {"ok": 1, "st": x.get("st", "new"), "wall": _onwall(x)})
     if act == "cmts":
@@ -1041,7 +1113,7 @@ def _handle(h, path):
             return _ideas(h, d)
         if op == "adm":
             return _admin(h, d, items)
-        if op in ("areg", "ame", "aname", "aprof", "aview"):
+        if op in ("areg", "ame", "aname", "aprof", "aview", "areport", "aquit"):
             return _account(h, d)
         if op in ("clist", "cpost", "cdel", "creport"):
             return _comment(h, d, items)
@@ -1155,13 +1227,13 @@ if __name__ == "__main__":   # 主人管理留言：python3 studio_api.py clist 
         if not x:
             print("找不到 " + a[1])
         elif len(a) > 2 and a[2] == "off":
-            x.pop("ok", None); _isave(); print("ok 已從點子牆拿下", x["sid"])
+            b = _iview(x); x.pop("ok", None); _bump(x, b); _isave(); print("ok 已從點子牆拿下", x["sid"])
         elif not x.get("pub"):
             print("投稿人沒有勾「願意公開」，不能上牆：" + x["sid"])
         else:
-            x["ok"] = 1
+            b = _iview(x); x["ok"] = 1
             if x.get("st", "new") == "new": x["st"] = "seen"
-            _isave(); print("ok 已上點子牆", x["sid"], x["title"])
+            _bump(x, b); _isave(); print("ok 已上點子牆", x["sid"], x["title"])
     elif a[0] in ("istatus", "ilink") and len(a) > 2:
         db = _iload(); x = next((x for x in db["list"] if x["sid"] == a[1]), None)
         if not x:
@@ -1169,11 +1241,12 @@ if __name__ == "__main__":   # 主人管理留言：python3 studio_api.py clist 
         elif a[0] == "istatus" and a[2] not in ISTATES:
             print("狀態只能是：" + "、".join("%s（%s）" % kv for kv in ISTATES.items()))
         else:
+            b = _iview(x)
             if a[0] == "istatus":
                 x["st"] = a[2]
                 if len(a) > 3: x["note"] = " ".join(a[3:])[:200]
             else:
                 x["work"] = a[2]; x["st"] = "done"
-            _isave(); print("ok", x["sid"], ISTATES[x["st"]], x.get("note", ""), x.get("work", ""))
+            _bump(x, b); _isave(); print("ok", x["sid"], ISTATES[x["st"]], x.get("note", ""), x.get("work", ""))
     else:
         print("用法：python3 studio_api.py clist | chide/cshow/cdel <編號> | ilist | istatus <編號> <new/seen/picked/making/done/pass> [一句話] | ilink <編號> <作品id> | ipub <編號> [off] | idel <編號> | mkowner <名字> | owners | adel <名字> | aclr <名字>")

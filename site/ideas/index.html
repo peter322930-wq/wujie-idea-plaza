@@ -211,6 +211,11 @@ body.noscroll{overflow:hidden}
 .udone .ufrom{margin:6px 2px 0;font-size:13px;color:var(--muted)}
 .uidea{display:block;text-decoration:none;color:inherit}.uidea:hover{border-color:var(--accent)}
 .umine{margin:4px 0 10px}
+/* 通知紅點、檢舉作者、刪帳號（12-19）*/
+#cbtn{position:relative}.ndot{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#e5484d;color:#fff;font-size:11px;line-height:18px;text-align:center;font-weight:700;box-sizing:border-box}
+.nu{flex:none;font-size:11.5px;border-radius:999px;padding:1px 8px;background:#e5484d;color:#fff;white-space:nowrap}.sub.hasnu{border-color:#e5484d}
+.urep{margin-top:6px}.urep summary{font-size:13px;color:var(--muted);cursor:pointer}.urep form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.urep select{font:inherit;font-size:14px;padding:6px;border-radius:8px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.quit{margin-top:14px}.quit summary{font-size:13px;color:var(--muted)}.quit .codeform{margin-top:8px}.quit .note{margin:6px 0}.sub-h .nu{margin-left:auto}.sub-h .nu+.st{margin-left:0}button.small.red{background:#e5484d;border-color:#e5484d;color:#fff}
 /* 作品介紹頁（12-19 第 4 段）*/
 .c-txt h3 a{color:var(--ink);text-decoration:none}.c-txt h3 a:hover{color:var(--accent)}
 .c-ico{text-decoration:none}
@@ -256,6 +261,8 @@ body.noscroll{overflow:hidden}
 .imgprev button{position:absolute;top:4px;right:4px;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;background:rgba(0,0,0,.75);color:#fff;border:1px solid var(--line);font-size:16px;line-height:1}
 @media (max-width:480px){.tabrow{gap:0}.tabs button{font-size:14.5px;padding:12px 4px 10px}}
 </style>
+<style>.langsel{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;font:inherit;font-size:14px;padding:0 10px;height:46px;cursor:pointer}.hbtns>*{flex:none}@media (max-width:420px){.langsel{font-size:13px;padding:0 2px 0 8px;width:64px;max-width:64px}.hbtns{gap:5px}.bar>:first-child{min-width:0}}</style>
+<script src="i18n.js?v=7"></script>
 </head>
 <body>
 <header><div class="wrap bar">
@@ -263,7 +270,7 @@ body.noscroll{overflow:hidden}
     <div class="tag">WUJIE STUDIO · 創意廣場</div>
     <h1 id="brand">無界創業工作室<small>你說想法，我做網頁。</small></h1>
   </div>
-  <div class="hbtns"><a href="#creator" id="cbtn" class="pill" aria-label="創作者中心"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg><span>創作者中心</span></a>
+  <div class="hbtns"><a href="#creator" id="cbtn" class="pill" aria-label="創作者中心"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg><span>創作者中心</span><b class="ndot" id="cDot" hidden></b></a>
   <button type="button" id="sbtn" class="icon" aria-label="搜尋作品" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5l5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
 </div></header>
 
@@ -436,7 +443,7 @@ body.noscroll{overflow:hidden}
 <footer><div class="wrap">無界 · wujiegames.com　｜　投稿內容只用在挑選和製作作品。　｜　<a href="terms/">規則與條款</a>・<a href="terms/#privacy">隱私政策</a></div></footer>
 
 <script src="studio.js?v=6"></script>
-<script src="plaza.js?v=14"></script>
-<script src="share.js?v=3" defer></script>
+<script src="plaza.js?v=17"></script>
+<script src="share.js?v=4" defer></script>
 </body>
 </html>

@@ -22,9 +22,10 @@
 <meta name="twitter:description" content="要推出新東西、問題一直重複、A 和 B 選不下去？照步驟填，得到一份可以複製的結論。">
 <meta name="twitter:image" content="https://wujiegames.com/intro/ideas/og/decide.png?v=1">
 <link rel="stylesheet" href="../works.css">
+<script src="../../i18n.js?v=7" data-pack="decide"></script>
 </head>
 <body data-share-name="做決定前檢查表">
-<header><div class="wrap">
+<header><div class="wrap"><div data-langbox></div>
   <div class="tag"><a href="../../">無界創業工作室</a> · 小工具</div>
   <h1>做決定前檢查表</h1>
   <p class="lead">衝動做決定之前，花十分鐘把事情想一遍。選一個最像你現在處境的情境，照步驟填，最後得到一份可以直接複製、貼給夥伴的結論。</p>
@@ -44,17 +45,17 @@
     <div class="bar"><button class="btn" id="make">產生結論</button><button class="btn ghost" id="clear">清空重來</button></div>
     <div id="result" hidden>
       <h2>結論</h2>
-      <div class="out" id="out"></div>
+      <div class="out" id="out" translate="no"></div>
       <div class="bar"><button class="btn alt" id="copy">複製文字</button></div>
     </div>
   </section>
 </main>
 
-<footer><div class="wrap">填的內容只存在你這台瀏覽器，不會上傳。<br>
+<footer><div class="wrap" data-tb>填的內容只存在你這台瀏覽器，不會上傳。<br>
 方法來源：事前驗屍（Gary Klein）、五個為什麼（豐田生產方式）、MoSCoW 優先順序、第一性原理、機會成本、正反方辯論。整理自無界的開源專案 <a href="https://github.com/peter322930-wq/claude-skill-wujie-thinking" target="_blank" rel="noopener">claude-skill-wujie-thinking</a>。</div></footer>
 
-<script src="decide.js"></script>
-<script src="../../share.js?v=3" defer></script>
+<script src="decide.js?v=2"></script>
+<script src="../../share.js?v=4" defer></script>
 <script src="../bar.js?v=1" data-id="decide"></script>
 </body>
 </html>

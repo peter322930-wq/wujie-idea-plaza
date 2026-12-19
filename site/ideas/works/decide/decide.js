@@ -16,8 +16,8 @@
         { k: 'watch', t: 'text', title: '做了之後要盯哪些數字或跡象？', ph: '例：退訂率、客服抱怨數' },
         { k: 'concl', t: 'text', title: '所以，動手前要先改什麼？', hint: '這會是結論的第一句。' },
       ],
-      out: (d, L) => [L.head('結論', d.concl), L.head('要做的事', d.what), L.list('可能出包的原因', d.fail, (r) => `${r.why}${r.odds ? `（機率${r.odds}）` : ''}${r.guard ? ` → 防：${r.guard}` : ''}`),
-        L.list('可能被鑽的漏洞', d.abuse, (r) => `${r.how}${r.stop ? ` → 擋：${r.stop}` : ''}`), L.head('一週後', d.week), L.head('一個月後', d.month), L.head('之後要盯', d.watch)],
+      out: (d, L) => [L.head('結論', d.concl), L.head('要做的事', d.what), L.list('可能出包的原因', d.fail, (r) => r.why + (r.odds ? (W ? ' ' : '') + T('（機率{0}）', R(r.odds)) : '') + (r.guard ? ' ' + T('→ 防：{0}', r.guard) : '')),
+        L.list('可能被鑽的漏洞', d.abuse, (r) => r.how + (r.stop ? ' ' + T('→ 擋：{0}', r.stop) : '')), L.head('一週後', d.week), L.head('一個月後', d.month), L.head('之後要盯', d.watch)],
     },
     why: {
       icon: '🔁', name: '問題一直發生，找不到原因', short: '修好了又壞、同樣的錯一直犯，找出真正能動手改的那個原因。',
@@ -29,7 +29,7 @@
         { k: 'fix', t: 'text', title: '要怎麼改？', ph: '例：設定自動扣款' },
         { k: 'lesson', t: 'text', title: '學到什麼，下次怎麼避免同類的事？' },
       ],
-      out: (d, L) => [L.head('問題', d.prob), L.list('往下問', d.whys, (r, i) => `為什麼${i + 1}：${r.a}`), L.head('根本原因', d.root), L.head('修法', d.fix), L.head('教訓', d.lesson)],
+      out: (d, L) => [L.head('問題', d.prob), L.list('往下問', d.whys, (r, i) => T('為什麼{0}：{1}', i + 1, r.a)), L.head('根本原因', d.root), L.head('修法', d.fix), L.head('教訓', d.lesson)],
     },
     first: {
       icon: '🧱', name: '卡住了，越想越複雜', short: '回到最基本：什麼一定要成立？其他都可以拿掉重想。',
@@ -51,7 +51,7 @@
           cols: [{ k: 'a', l: '事情' }, { k: 'c', l: '分類', opts: ['一定要', '應該要', '可以做', '這次不做'] }, { k: 'r', l: '理由（選填）' }] },
       ],
       out: (d, L) => [L.head('目標', d.goal), ...['一定要', '應該要', '可以做', '這次不做'].map((c) =>
-        L.list(c, (d.items || []).filter((r) => (r.c || '一定要') === c), (r) => r.a + (r.r ? `（${r.r}）` : '')))],
+        L.list(c, (d.items || []).filter((r) => (r.c || '一定要') === c), (r) => r.a + (r.r ? (W ? ' (' + r.r + ')' : '（' + r.r + '）') : '')))],
     },
     ab: {
       icon: '⚖️', name: '要在 A 和 B 之間選', short: '選了一個，就等於放棄另一個。把代價攤開來比。',
@@ -64,8 +64,8 @@
         { k: 'pick', t: 'select', title: '你選哪個？', opts: ['A', 'B', '兩個都不選，改做別的'] },
         { k: 'reason', t: 'text', title: '一句話理由' },
       ],
-      out: (d, L) => [L.head('結論', d.pick ? `選 ${d.pick === 'A' ? 'A：' + (d.a || '') : d.pick === 'B' ? 'B：' + (d.b || '') : d.pick}` : ''), L.head('理由', d.reason),
-        L.head('A', d.a), L.head('B', d.b), L.list('比較', d.cmp, (r) => `${r.x}｜A：${r.pa || '—'}｜B：${r.pb || '—'}`)],
+      out: (d, L) => [L.head('結論', d.pick ? T('選 {0}', d.pick === 'A' ? 'A' + (W ? ': ' : '：') + (d.a || '') : d.pick === 'B' ? 'B' + (W ? ': ' : '：') + (d.b || '') : R(d.pick)) : ''), L.head('理由', d.reason),
+        L.head('A', d.a), L.head('B', d.b), L.list('比較', d.cmp, (r) => W ? `${r.x} | A: ${r.pa || '—'} | B: ${r.pb || '—'}` : `${r.x}｜A：${r.pa || '—'}｜B：${r.pb || '—'}`)],
     },
     idea: {
       icon: '💡', name: '有個點子，要不要做', short: '先替它講最好的話，再找最狠的反對，最後一定要下結論。',
@@ -77,7 +77,7 @@
         { k: 'pick', t: 'select', title: '結論', opts: ['做', '不做', '改成別的樣子再做', '先小規模試試'] },
         { k: 'reason', t: 'text', title: '為什麼？（改成什麼樣子／怎麼試）' },
       ],
-      out: (d, L) => [L.head('結論', d.pick), L.head('理由', d.reason), L.head('點子', d.idea), L.list('支持', d.pro, (r) => r.a), L.list('反對', d.con, (r) => r.a)],
+      out: (d, L) => [L.head('結論', R(d.pick)), L.head('理由', d.reason), L.head('點子', d.idea), L.list('支持', d.pro, (r) => r.a), L.list('反對', d.con, (r) => r.a)],
     },
   };
 
@@ -85,12 +85,15 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let mode = null, data = {};
   const KEY = (m) => 'decide_' + m;
+  // 12-20 多語：選項的值一律存中文原文（<option value>），畫面由 i18n.js 換；結論文字用 T／R 翻好再放進 #out（translate="no"）
+  const T = window.wjT || ((k, ...a) => k.replace(/\{(\d+)\}/g, (_, i) => (a[i] === undefined ? '' : String(a[i])))), R = window.wjTr || ((s) => s);
+  const W = /^(en|ko)/.test(window.WJ_LANG || '');   // 英韓用半形標點
 
   $('cards').innerHTML = Object.entries(MODES).map(([k, m]) => `<button class="card" data-mode="${k}"><i>${m.icon}</i><b>${m.name}</b><span>${m.short}</span></button>`).join('');
   $('cards').addEventListener('click', (e) => { const b = e.target.closest('[data-mode]'); if (b) open(b.dataset.mode); });
   $('back').onclick = () => { flush(); $('saved').textContent = ''; $('work').hidden = true; $('pick').hidden = false; history.replaceState(null, '', location.pathname); window.scrollTo(0, 0); };
 
-  function blankRow(st, i) { const r = {}; st.cols.forEach((c) => { r[c.k] = (st.preset && st.preset[i] && st.preset[i][c.k]) || (c.opts ? c.opts[0] : ''); }); return r; }
+  function blankRow(st, i) { const r = {}; st.cols.forEach((c) => { r[c.k] = (st.preset && st.preset[i] && st.preset[i][c.k] && R(st.preset[i][c.k])) || (c.opts ? c.opts[0] : ''); }); return r; }
   function open(m) {
     mode = m; const M = MODES[m];
     try { data = JSON.parse(localStorage.getItem(KEY(m)) || '{}'); } catch (e) { data = {}; }
@@ -101,10 +104,10 @@
   }
   function field(st) {
     if (st.t === 'text') return `<textarea data-k="${st.k}" placeholder="${esc(st.ph || '')}">${esc(data[st.k] || '')}</textarea>`;
-    if (st.t === 'select') return `<select data-k="${st.k}"><option value="">請選擇</option>${st.opts.map((o) => `<option${data[st.k] === o ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+    if (st.t === 'select') return `<select data-k="${st.k}"><option value="">請選擇</option>${st.opts.map((o) => `<option value="${esc(o)}"${data[st.k] === o ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
     const rows = data[st.k].map((r, i) => `<div class="row cols" style="--c:${st.cols.length}"><span class="n">${st.label ? st.label(i) : '#' + (i + 1)}</span>` +
       st.cols.map((c) => `<label>${st.cols.length > 1 ? esc(c.l) : ''}${c.opts
-        ? `<select data-k="${st.k}" data-i="${i}" data-c="${c.k}">${c.opts.map((o) => `<option${r[c.k] === o ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`
+        ? `<select data-k="${st.k}" data-i="${i}" data-c="${c.k}">${c.opts.map((o) => `<option value="${esc(o)}"${r[c.k] === o ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`
         : `<input type="text" data-k="${st.k}" data-i="${i}" data-c="${c.k}" value="${esc(r[c.k])}" placeholder="${st.cols.length > 1 ? '' : esc(c.l)}">`}</label>`).join('') +
       `<button class="del" title="刪掉這一列" data-del="${st.k}" data-i="${i}">×</button></div>`).join('');
     return rows + `<button class="add" data-add="${st.k}">＋ 再加一列</button>`;
@@ -134,13 +137,13 @@
   });
 
   const L = {
-    head: (t, v) => (v && String(v).trim() ? `■ ${t}\n${String(v).trim()}` : ''),
+    head: (t, v) => (v && String(v).trim() ? `■ ${R(t)}\n${String(v).trim()}` : ''),
     list: (t, rows, fmt) => { const ok = (rows || []).filter((r) => Object.entries(r).some(([k, v]) => k !== 'x' && k !== 'c' && k !== 'odds' && String(v || '').trim()));
-      return ok.length ? `■ ${t}\n` + ok.map((r, i) => `${i + 1}. ${fmt(r, i)}`).join('\n') : ''; },
+      return ok.length ? `■ ${R(t)}\n` + ok.map((r, i) => `${i + 1}. ${fmt(r, i)}`).join('\n') : ''; },
   };
   $('make').onclick = () => {
     const parts = MODES[mode].out(data, L).filter(Boolean);
-    $('out').textContent = parts.length ? `【做決定前檢查表｜${MODES[mode].name}】\n\n` + parts.join('\n\n') : '還沒有填任何東西喔。';
+    $('out').textContent = parts.length ? T('【做決定前檢查表｜{0}】', R(MODES[mode].name)) + '\n\n' + parts.join('\n\n') : R('還沒有填任何東西喔。');
     $('result').hidden = false; $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   $('copy').onclick = () => navigator.clipboard.writeText($('out').textContent).then(() => { $('copy').textContent = '已複製'; setTimeout(() => { $('copy').textContent = '複製文字'; }, 1500); }).catch(() => {});

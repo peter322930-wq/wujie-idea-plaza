@@ -3,11 +3,11 @@
  * 預設插在 <footer> 前面，或放一個 <div id="share"></div> 指定位置。不用任何 API 金鑰。 */
 (() => {
   'use strict';
-  const T = { // 之後做英文版時在這裡加 en
-    zh: { title: '喜歡的話，分享給朋友', th: '分享到 Threads', x: '分享到 X', copy: '複製連結', copied: '已複製！', more: '其他…',
-      text: (n) => n ? `我在「無界創業工作室」發現了「${n}」，你也來試試看 👉` : '「無界創業工作室」：你說想法，我做網頁。有想做的東西可以來投稿 👉' },
-  };
-  const L = T.zh;
+  // 12-20 多語：畫面上的字由 i18n.js 換；分享出去的那句話（放在網址裡）用 wjT 翻
+  const tt = window.wjT || ((k, ...a) => k.replace(/\{(\d+)\}/g, (_, i) => (a[i] === undefined ? '' : String(a[i]))));
+  const tr = window.wjTr || ((s) => s);
+  const L = { title: '喜歡的話，分享給朋友', th: '分享到 Threads', x: '分享到 X', copy: '複製連結', copied: '已複製！', more: '其他…',
+    text: (n) => n ? tt('我在「無界創業工作室」發現了「{0}」，你也來試試看 👉', tr(n)) : tr('「無界創業工作室」：你說想法，我做網頁。有想做的東西可以來投稿 👉') };
   const css = `.wj-share{margin:36px 0 0;padding:18px;border:1px solid var(--line,#2a2520);border-radius:14px;background:var(--surface,#181512)}
 .wj-share h2{font-size:17px;margin:0 0 12px}
 .wj-share .wj-row{display:flex;flex-wrap:wrap;gap:10px}

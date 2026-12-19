@@ -2,6 +2,9 @@
  * 伺服器：POST /api/studio（server/studio_api.py）。新作品：加進下面 WORKS，再把 id 加到 server/studio_items.json。 */
 (() => {
   'use strict';
+  // 多語（i18n.js）沒載到時照原文
+  const wjT = window.wjT || ((k, ...a) => k.replace(/\{(\d+)\}/g, (_, i) => (a[i] === undefined ? '' : String(a[i]))));
+  const wjTr = window.wjTr || ((s) => s);
   const SITE = 'https://wujiegames.com/intro/ideas/';
   const WORKS = [
     { id: 'abyss', icon: '⚔️', title: '深淵房間', by: '無界', date: '2026-11-28', cat: 'game',
@@ -188,15 +191,15 @@
     }
     L.innerHTML = rows.map((x) => `<article class="card idea" data-sid="${esc(x.sid)}">
         <button type="button" class="vote${x.voted ? ' on' : ''}" data-vote aria-pressed="${x.voted}"${x.mine ? ' disabled' : ''} aria-label="${x.mine ? '自己的點子' : '想玩，投一票'}（目前 ${x.votes} 票）">${I.up}<b>${fmt(x.votes)}</b>${x.mine ? '我的' : x.voted ? '已投' : '想玩'}</button>
-        <div><h3></h3><div class="meta">${pnHTML(x.who, x.av, false, x.named)}<span class="c-tag">${TY_NAME[x.type] || '其他'}</span><span>${ymd(x.t)}</span>${x.st !== 'new' && x.st !== 'seen' ? `<span class="st ${esc(x.st)}">${ST_NAME[x.st] || ''}</span>` : ''}</div>
-        <p class="body${wl.open.has(x.sid) ? '' : ' clip'}"></p>${x.ref ? '<p class="ref"></p>' : ''}
+        <div><h3 translate="no"></h3><div class="meta">${pnHTML(x.who, x.av, false, x.named)}<span class="c-tag">${TY_NAME[x.type] || '其他'}</span><span>${ymd(x.t)}</span>${x.st !== 'new' && x.st !== 'seen' ? `<span class="st ${esc(x.st)}">${ST_NAME[x.st] || ''}</span>` : ''}</div>
+        <p class="body${wl.open.has(x.sid) ? '' : ' clip'}" translate="no"></p>${x.ref ? '<p class="ref" translate="no"></p>' : ''}
         <div class="more">${x.body.length > 90 ? `<button type="button" class="link-btn" data-more>${wl.open.has(x.sid) ? '收起' : '展開全文'}</button>` : ''}${x.work ? ` <a class="link-btn" href="#w/${esc(x.work)}">已經做出來了 → 去看作品</a>` : ''}</div></div></article>`).join('');
     L.querySelectorAll('.idea').forEach((el, i) => {
       const x = rows[i];
       el.querySelector('h3').textContent = x.title;
       el.querySelector('.meta b').textContent = x.named ? '@' + x.who : x.who;
       el.querySelector('.body').textContent = x.body;
-      const r = el.querySelector('.ref'); if (r) r.textContent = '參考：' + x.ref;
+      const r = el.querySelector('.ref'); if (r) r.textContent = wjTr('參考：') + x.ref;
     });
   }
   async function onWallClick(e) {
@@ -259,7 +262,7 @@
     const B = $('#wCm'); if (!B) return;
     if (!wk.cm) { B.innerHTML = '<p class="note cempty">載入中…</p>'; return; }
     const n = cnt(wk.id).m || 0;
-    B.innerHTML = (wk.cm.length ? wk.cm.map((x) => `<div class="cmt"><div class="cmt-h">${pnHTML(x.name, x.av, x.owner)}${x.owner ? '<span class="badge">開發者</span>' : ''}<span class="t">${ago(x.t)}</span></div><p></p></div>`).join('')
+    B.innerHTML = (wk.cm.length ? wk.cm.map((x) => `<div class="cmt"><div class="cmt-h">${pnHTML(x.name, x.av, x.owner)}${x.owner ? '<span class="badge">開發者</span>' : ''}<span class="t">${ago(x.t)}</span></div><p translate="no"></p></div>`).join('')
       : '<p class="note cempty">還沒有人留言，來當第一個吧！</p>')
       + `<button type="button" class="small alt" data-cmt>${n > wk.cm.length ? `看全部 ${fmt(n)} 則留言・我要留言` : '我要留言'}</button>`;
     B.querySelectorAll('.cmt p').forEach((p, i) => { p.textContent = wk.cm[i].text; });
@@ -293,7 +296,7 @@
 
   // ---- 分享選單 ----
   function shareMenu(w, btn) {
-    const text = `我在「無界創業工作室」發現了「${w.title}」，你也來試試看 👉`;
+    const text = wjT('我在「無界創業工作室」發現了「{0}」，你也來試試看 👉', wjTr(w.title));
     const u = (s) => w.url + (w.url.includes('?') ? '&' : '?') + 's=' + s;
     const m = $('#shareMenu');
     m.innerHTML = `<b>分享「${esc(w.title)}」</b>
@@ -354,7 +357,8 @@
   // 帳號碼存在 localStorage「wj_acct」。伺服器：/api/studio 的 areg（取名字＝開帳號）／ame（帳號碼登入）／aname（改名）。
   const NAME_RE = /^[0-9A-Za-z_一-鿿㐀-䶿]{1,12}$/;
   const id8 = { acct: ls.get('wj_acct'), name: '', nameNext: 0, showAcct: false, av: '', bio: '' };
-  const meSet = (r) => { id8.name = r.name || ''; id8.nameNext = r.nameNext || 0; id8.av = r.av || ''; id8.bio = r.bio || ''; id8.pid = r.pid || ''; };
+  const meSet = (r) => { id8.name = r.name || ''; id8.nameNext = r.nameNext || 0; id8.av = r.av || ''; id8.bio = r.bio || ''; id8.pid = r.pid || ''; id8.unread = r.unread || 0; if (id8.unread) cr.list = null; };
+  function drawDot() { const d = $('#cDot'); if (!d) return; d.hidden = !id8.unread; d.textContent = id8.unread > 9 ? '9+' : String(id8.unread || ''); }
   const fmtAcct = (a) => a ? a.match(/.{1,4}/g).join('-') : '';
   async function acctApi(op, body) {
     if (PREVIEW) throw new Error('本機預覽沒有連伺服器。');
@@ -378,7 +382,7 @@
     if (inSheet) return '';
     const wait = id8.nameNext && id8.nameNext * 1000 > Date.now() ? Math.ceil((id8.nameNext * 1000 - Date.now()) / 86400000) : 0;
     return `<div class="idform"><div class="prof">${avHTML(id8.name, id8.av, 'lg')}<div class="prof-r">
-        <div class="me">你的名字<b>${esc(id8.name)}</b></div>
+        <div class="me">你的名字<b translate="no">${esc(id8.name)}</b></div>
         <div class="acctrow"><button type="button" class="small alt" data-a="avpick">${id8.av ? '換頭像' : '上傳頭像'}</button>${id8.av ? '<button type="button" class="link-btn" data-a="avdel">拿掉頭像</button>' : ''}
           <input type="file" id="avIn" accept="image/*" hidden></div></div></div>
       ${id8.pid ? `<a class="empty umine" href="#u/${esc(id8.pid)}"><b>我的作者主頁</b>大家看得到你被實現的投稿和點子牆上的點子，可以一鍵分享到 Threads、X →</a>` : ''}
@@ -390,15 +394,19 @@
         : '<button type="button" class="small alt" data-a="showacct">顯示帳號碼</button>'}</div>
       <details class="idlogin"><summary>改名字${wait ? `（還要 ${wait} 天才能改）` : '（7 天能改一次）'}</summary>
         <form data-f="rename" class="codeform"><input name="n" maxlength="12" placeholder="新名字" aria-label="新名字"><button type="submit" class="small alt">改名</button></form></details>
-      <button type="button" class="link-btn" data-a="logout">登出這台裝置</button></div>`;
+      <button type="button" class="link-btn" data-a="logout">登出這台裝置</button>
+      <details class="quit"><summary>刪除我的帳號</summary>
+        <p class="note">會刪掉你的名字、頭像、簡介、作者主頁、留言、投稿（含參考圖）和投過的票，刪了就找不回來。已經做出來的作品會留著。名字會保留 30 天不讓別人拿去用。</p>
+        <form data-f="quit" class="codeform"><input name="c" maxlength="12" placeholder="輸入你的名字確認" aria-label="輸入你的名字確認刪除" autocomplete="off"><button type="submit" class="small red">永久刪除</button></form></details></div>`;
   }
   function renderId() {
+    drawDot();
     const box = $('#idBox'); if (box) box.innerHTML = idHTML(false);
     const bt = box && box.querySelector('textarea[name=b]');
     if (bt) { bt.value = id8.bio || ''; const n = () => { $('#bioCount').textContent = bt.value.length + '/80'; }; n(); bt.addEventListener('input', n); }
     if (cs.w) renderCForm();
     const aw = $('#asWho');
-    if (aw) aw.innerHTML = id8.name ? `以 <b>${esc(id8.name)}</b> 的名義投稿，進度可以在<a href="#creator">創作者中心</a>看到。`
+    if (aw) aw.innerHTML = id8.name ? `以 <b translate="no">${esc(id8.name)}</b> 的名義投稿，進度可以在<a href="#creator">創作者中心</a>看到。`
       : '還沒取名字也可以投，但投稿不會出現在你的創作者中心。<a href="#creator">先去取名字</a>';
     if (st.tab === 'creator') renderCreator();
     if (st.tab === 'user') renderUser();
@@ -415,7 +423,7 @@
     if (cr.acct !== id8.acct) { cr.list = null; cr.acct = id8.acct; }
     if (!cr.list) {
       B.innerHTML = '<p class="note">載入中…</p>';
-      try { const r = await call({ op: 'mine', acct: id8.acct }); cr.list = r.list || []; cr.owner = !!r.owner; } catch (e) { cr.list = []; cr.owner = false; }
+      try { const r = await call({ op: 'mine', acct: id8.acct, seen: true }); cr.list = r.list || []; cr.owner = !!r.owner; id8.unread = 0; drawDot(); } catch (e) { cr.list = []; cr.owner = false; }
       if (st.tab !== 'creator') return;
     }
     const linked = new Set(cr.list.map((x) => x.work).filter(Boolean));
@@ -430,12 +438,12 @@
       <h3 class="crh">已經做出來的作品（${mine.length}）</h3>
       <div class="cards">${mine.length ? mine.map((x) => card(x)).join('') : '<div class="empty"><b>還沒有上線的作品</b>你的投稿被做出來後，會出現在這裡，瀏覽和讚也會算進上面的數字。</div>'}</div>
       <h3 class="crh">我的投稿（${cr.list.length}）</h3>
-      ${cr.list.length ? cr.list.map((x) => `<div class="sub"><div class="sub-h"><b></b><span class="st ${esc(x.st)}">${ST_NAME[x.st] || x.st}</span></div>
-        <small>${TY_NAME[x.type] || ''}・${date(x.t)}・編號 ${esc(x.sid)}${x.imgs ? `・附 ${x.imgs} 張參考圖` : ''}${x.wall ? `・<a href="#wall">在點子牆上（${fmt(x.votes || 0)} 票）</a>` : x.pub ? '・想公開，等工作室看過' : ''}</small>${x.note ? '<p class="snote"></p>' : ''}</div>`).join('')
+      ${cr.list.length ? cr.list.map((x) => `<div class="sub${x.nu ? ' hasnu' : ''}"><div class="sub-h"><b translate="no"></b>${x.nu ? '<span class="nu">有新進度</span>' : ''}<span class="st ${esc(x.st)}">${ST_NAME[x.st] || x.st}</span></div>
+        <small>${TY_NAME[x.type] || ''}・${date(x.t)}・編號 ${esc(x.sid)}${x.imgs ? `・附 ${x.imgs} 張參考圖` : ''}${x.wall ? `・<a href="#wall">在點子牆上（${fmt(x.votes || 0)} 票）</a>` : x.pub ? '・想公開，等工作室看過' : ''}</small>${x.note ? '<p class="snote" translate="no"></p>' : ''}</div>`).join('')
         : '<a class="empty" href="#submit"><b>還沒有投稿</b>有想做的東西？去「創意投稿」寫下來 →</a>'}`;
     B.querySelectorAll('.sub').forEach((el, i) => {
       el.querySelector('.sub-h b').textContent = cr.list[i].title;
-      const n = el.querySelector('.snote'); if (n) n.textContent = '工作室：' + cr.list[i].note;
+      const n = el.querySelector('.snote'); if (n) n.textContent = wjTr('工作室：') + cr.list[i].note;
     });
   }
   window.addEventListener('wj:submitted', () => { cr.list = null; });
@@ -456,6 +464,14 @@
         const r = await acctApi('ame', { acct: a });
         id8.acct = a; ls.set('wj_acct', a); meSet(r);
         toast(id8.name ? `歡迎回來，${esc(id8.name)}！` : '登入了，接著取個名字吧。');
+      } else if (f.dataset.f === 'quit') {
+        const c = f.c.value.normalize('NFKC').trim();
+        if (c !== id8.name) throw new Error('名字不對，要輸入你現在的名字。');
+        if (!confirm(`真的要永久刪除「${id8.name}」這個帳號嗎？`)) { btn.disabled = false; return; }
+        await acctApi('aquit', { acct: id8.acct, confirm: c });
+        id8.acct = ''; id8.name = ''; id8.av = ''; id8.bio = ''; id8.pid = ''; id8.unread = 0; ls.set('wj_acct', '');
+        cr.list = null; wl.list = null; up.d = null;
+        toast('帳號已經刪除了。謝謝你來過。', 5000);
       } else if (f.dataset.f === 'bio') {
         const r = await acctApi('aprof', { acct: id8.acct, bio: f.b.value.trim() });
         id8.bio = r.bio || ''; up.d = null; toast(id8.bio ? '簡介存好了。' : '簡介清掉了。');
@@ -488,8 +504,8 @@
   const AV_URL = '/intro/studio_av/';
   const AVF = /^a_[0-9a-f]{16}\.jpg$/;
   function avHTML(name, av, cls) {
-    return AVF.test(av || '') ? `<img class="av ${cls || ''}" src="${AV_URL}${av}" alt="" loading="lazy" decoding="async">`
-      : `<span class="av ${cls || ''}" aria-hidden="true">${esc(Array.from(String(name || '?'))[0] || '?')}</span>`;
+    return AVF.test(av || '') ? `<img class="av ${cls || ''}" translate="no" src="${AV_URL}${av}" alt="" loading="lazy" decoding="async">`
+      : `<span class="av ${cls || ''}" aria-hidden="true" translate="no">${esc(Array.from(String(name || '?'))[0] || '?')}</span>`;
   }
   function avCrop(file) {
     return new Promise((ok, no) => {
@@ -529,11 +545,11 @@
     try {
       const r = await call({ op: 'aview', name });
       const d = new Date(r.t * 1000);
-      B.innerHTML = `<div class="pcard">${avHTML(r.name, r.av, 'xl')}<div><div class="pname"><b></b>${r.owner ? '<span class="badge">開發者</span>' : ''}</div>
-        <p class="pbio"></p><small>${r.t ? `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} 加入` : ''}${r.done.length ? `・${r.done.length} 個投稿被實現` : ''}${r.wall ? `・點子牆上有 ${r.wall} 個點子` : ''}</small>
+      B.innerHTML = `<div class="pcard">${avHTML(r.name, r.av, 'xl')}<div><div class="pname"><b translate="no"></b>${r.owner ? '<span class="badge">開發者</span>' : ''}</div>
+        <p class="pbio" translate="no"></p><small>${r.t ? `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} 加入` : ''}${r.done.length ? `・${r.done.length} 個投稿被實現` : ''}${r.wall ? `・點子牆上有 ${r.wall} 個點子` : ''}</small>
         <p style="margin:12px 0 0"><a class="small" href="#u/${esc(r.pid)}" data-pgo>看作者主頁・分享 →</a></p></div></div>`;
       B.querySelector('.pname b').textContent = r.name;
-      const p = B.querySelector('.pbio'); p.textContent = r.bio || '（還沒寫簡介）'; if (!r.bio) p.classList.add('none');
+      const p = B.querySelector('.pbio'); p.textContent = r.bio || wjTr('（還沒寫簡介）'); if (!r.bio) p.classList.add('none');
     } catch (er) { B.innerHTML = `<p class="note cempty">${esc(er.message === 'preview' ? '本機預覽沒有連伺服器。' : er.message)}</p>`; }
   }
   function closeProfile() {
@@ -545,8 +561,8 @@
   const up = { pid: '', d: null };
   const SH_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
   const uUrl = (s) => `${location.origin}/intro/ideas/u/${up.pid}/?s=${s}`;
-  const uText = () => id8.pid && id8.pid === up.pid ? '這是我在「無界創業工作室」的作者主頁，來看看我被實現的點子 👉'
-    : `來看看「${up.d.name}」在「無界創業工作室」被實現的點子 👉`;
+  const uText = () => id8.pid && id8.pid === up.pid ? wjTr('這是我在「無界創業工作室」的作者主頁，來看看我被實現的點子 👉')
+    : wjT('來看看「{0}」在「無界創業工作室」被實現的點子 👉', up.d.name);
   async function renderUser() {
     const P = $('#p-user'), pid = st.upid, back = `<a class="wback" href="#${lastTab}">← 回創意廣場</a>`;
     if (up.pid !== pid || !up.d) {
@@ -563,8 +579,11 @@
     const from = (id) => (r.done.find((x) => x.work === id && x.title) || {}).title || '';
     const txt = uText();
     P.innerHTML = `${back}
-      <div class="uhead">${avHTML(r.name, r.av, 'xl')}<div class="uh-r"><div class="pname"><h2></h2>${r.owner ? '<span class="badge">開發者</span>' : ''}</div>
-        <p class="pbio"></p><small>${r.t ? `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} 加入` : ''}${mine ? '・<a href="#creator">改頭像和簡介</a>' : ''}</small></div></div>
+      <div class="uhead">${avHTML(r.name, r.av, 'xl')}<div class="uh-r"><div class="pname"><h2 translate="no"></h2>${r.owner ? '<span class="badge">開發者</span>' : ''}</div>
+        <p class="pbio" translate="no"></p><small>${r.t ? `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} 加入` : ''}${mine ? '・<a href="#creator">改頭像和簡介</a>' : ''}</small>
+        ${mine ? '' : `<details class="urep"><summary>檢舉這位作者的頭像或簡介</summary><form data-urep>
+          <select name="why" aria-label="檢舉原因"><option value="nsfw">不雅／色情</option><option value="hate">歧視／霸凌</option><option value="fake">冒充別人</option><option value="ip">侵權</option><option value="spam">廣告／洗版</option><option value="other">其他</option></select>
+          <button type="submit" class="small alt">送出檢舉</button></form></details>`}</div></div>
       <div class="tiles t3"><div class="tile"><b>${fmt(done.length)}</b><span>被實現的投稿</span></div>
         <div class="tile"><b>${fmt(r.wall)}</b><span>牆上的點子</span></div><div class="tile"><b>${fmt(r.votes)}</b><span>得到的票</span></div></div>
       <section class="wj-share ushare"><h2>${mine ? '分享我的作者主頁' : '分享這個作者主頁'}</h2><div class="wj-row">
@@ -573,15 +592,15 @@
         <button type="button" data-ucopy><span aria-hidden="true">🔗</span><span>複製連結</span></button>
         ${navigator.share ? '<button type="button" data-unative>其他…</button>' : ''}</div></section>
       <section class="wsec"><h3>被實現的投稿（${done.length}）</h3>
-        ${done.length ? `<div class="cards">${done.map((w) => `<div class="udone">${card(w)}${from(w.id) ? '<p class="ufrom"></p>' : ''}</div>`).join('')}</div>`
+        ${done.length ? `<div class="cards">${done.map((w) => `<div class="udone">${card(w)}${from(w.id) ? '<p class="ufrom" translate="no"></p>' : ''}</div>`).join('')}</div>`
           : `<div class="empty"><b>還沒有被實現的投稿</b>${mine ? '投稿被工作室做成作品後，會出現在這裡。' : '這位作者的點子被做出來後，會出現在這裡。'}</div>`}</section>
       <section class="wsec"><h3>點子牆上的點子（${r.wall}）</h3>
-        ${r.ideas.length ? r.ideas.map((x) => `<a class="sub uidea" href="${x.work ? '#w/' + esc(x.work) : '#wall'}"><div class="sub-h"><b></b><span class="st ${esc(x.st)}">${ST_NAME[x.st] || ''}</span></div>
+        ${r.ideas.length ? r.ideas.map((x) => `<a class="sub uidea" href="${x.work ? '#w/' + esc(x.work) : '#wall'}"><div class="sub-h"><b translate="no"></b><span class="st ${esc(x.st)}">${ST_NAME[x.st] || ''}</span></div>
           <small>${TY_NAME[x.type] || ''}・${fmt(x.votes)} 票・${ymd(x.t)}</small></a>`).join('')
           : '<div class="empty"><b>點子牆上還沒有他的點子</b>投稿時勾「願意公開到點子牆」，工作室看過就會出現。</div>'}</section>`;
     P.querySelector('.uhead h2').textContent = r.name;
-    const b = P.querySelector('.uhead .pbio'); b.textContent = r.bio || '（還沒寫簡介）'; if (!r.bio) b.classList.add('none');
-    P.querySelectorAll('.udone').forEach((el, i) => { const f = el.querySelector('.ufrom'); if (f) f.textContent = `來自投稿「${from(done[i].id)}」`; });
+    const b = P.querySelector('.uhead .pbio'); b.textContent = r.bio || wjTr('（還沒寫簡介）'); if (!r.bio) b.classList.add('none');
+    P.querySelectorAll('.udone').forEach((el, i) => { const f = el.querySelector('.ufrom'); if (f) f.textContent = wjT('來自投稿「{0}」', from(done[i].id)); });
     P.querySelectorAll('.uidea').forEach((el, i) => { el.querySelector('b').textContent = r.ideas[i].title; });
   }
   function onUserClick(e) {
@@ -594,8 +613,8 @@
     if (e.target.closest('[data-unative]')) return navigator.share({ title: document.title, text: uText(), url: uUrl('share_native') }).catch(() => {});
     onCardClick(e);
   }
-  const pnHTML = (name, av, owner, named) => named === false ? '<b></b>'
-    : `<button type="button" class="pn" data-pn="${esc(name)}" aria-label="看 ${esc(name)} 的個人小卡">${avHTML(name, av, 'sm')}<b class="${owner ? 'dev' : ''}">${esc(name)}</b></button>`;
+  const pnHTML = (name, av, owner, named) => named === false ? '<b translate="no"></b>'
+    : `<button type="button" class="pn" data-pn="${esc(name)}" aria-label="看 ${esc(name)} 的個人小卡">${avHTML(name, av, 'sm')}<b class="${owner ? 'dev' : ''}" translate="no">${esc(name)}</b></button>`;
 
   // ================= 留言 =================
   const cs = { w: null, list: [], back: null };
@@ -606,13 +625,13 @@
     L.innerHTML = cs.list.length ? cs.list.map((x) => `<div class="cmt" data-cid="${esc(x.cid)}">
         <div class="cmt-h">${pnHTML(x.name, x.av, x.owner)}${x.owner ? '<span class="badge">開發者</span>' : ''}<span class="t">${ago(x.t)}</span>
         <button type="button" class="link-btn" data-c="${x.mine ? 'del' : 'rep'}">${x.mine ? '刪除' : '檢舉'}</button></div>
-        <p></p></div>`).join('') : '<p class="note cempty">還沒有人留言，來當第一個吧！</p>';
+        <p translate="no"></p></div>`).join('') : '<p class="note cempty">還沒有人留言，來當第一個吧！</p>';
     L.querySelectorAll('.cmt p').forEach((p, i) => { p.textContent = cs.list[i].text; });
   }
   function renderCForm() {
     const F = $('#cForm');
     const idh = idHTML(true);
-    F.innerHTML = idh || `<form id="cPost" class="cpost"><div class="as">以 <b>${esc(id8.name)}</b> 的身分留言</div>
+    F.innerHTML = idh || `<form id="cPost" class="cpost"><div class="as">以 <b translate="no">${esc(id8.name)}</b> 的身分留言</div>
       <textarea name="t" maxlength="300" placeholder="說說你的想法…（不能放網址、電話、聯絡方式）" aria-label="留言內容" required></textarea>
       <div class="cpost-r"><span class="count" id="cCount">0/300</span><button type="submit" class="small">送出</button></div></form>`;
     const ta = F.querySelector('textarea');
@@ -724,6 +743,12 @@
     $('#pSheet').addEventListener('click', (e) => { if (e.target.id === 'pSheet' || e.target.closest('#pClose')) closeProfile();
       else if (e.target.closest('[data-pgo]')) { closeProfile(); if (!$('#cSheet').hidden) closeComments(); } });
     $('#p-user').addEventListener('click', onUserClick);
+    $('#p-user').addEventListener('submit', async (e) => {   // 檢舉作者（3 個不同網路檢舉會自動清掉頭像和簡介）
+      const f = e.target.closest('[data-urep]'); if (!f) return;
+      e.preventDefault(); const b = f.querySelector('button'); b.disabled = true;
+      try { await call({ op: 'areport', pid: up.pid, why: f.why.value }); f.closest('details').outerHTML = '<p class="note urep">已經收到檢舉，工作室會看。謝謝你。</p>'; }
+      catch (er) { toast(esc(er.message), 4000); b.disabled = false; }
+    });
     $('#cForm').addEventListener('submit', onCSubmit);
     $('#cSheet').addEventListener('click', (e) => { if (e.target.id === 'cSheet' || e.target.closest('#cClose')) closeComments(); else onCClick(e); });
     fromHash(); load(); loadId();
