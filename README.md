@@ -10,7 +10,7 @@
 
 ## 裡面有什麼
 
-- 作品廣場：熱門／最新排序、分類、搜尋、瀏覽數、按讚、收藏（不用註冊，用收藏碼換裝置）、分享到 Threads 和 X
+- 作品廣場：熱門／最新排序、分類、搜尋、瀏覽數、按讚、收藏（不用註冊，用收藏碼換裝置）、分享到 Threads、X、LINE、IG、Discord
 - 作品介紹頁：介紹、更新紀錄、留言、問題回報、相關作品
 - 創意投稿：可以附 1～2 張風格參考圖（伺服器會清掉照片裡的 GPS 等資訊、圖片不公開）
 - 點子牆：投稿人願意公開＋站長核准才上牆，有名字的帳號一則一票
@@ -119,7 +119,7 @@ python i18n/translate.py en       英文（ja、ko 一樣），只翻新加的�
 
 ## English
 
-The "Idea Plaza" of Wujie Studio: people submit ideas for small web games and tools, I build the ones I like and put them on the plaza. Works list with views, likes, favorites and sharing to Threads / X; idea submissions with reference images; a public idea wall with voting; name-only accounts; avatars, bios and shareable author pages; an admin panel. Plain HTML/CSS/JS front end, a small Python (standard library only) back end storing JSON files. I can't code; it was vibe coded. Since v1.1 the UI comes in Traditional Chinese, Simplified Chinese, English, Japanese and Korean (`i18n.js` + dictionaries in `site/ideas/lang/`; translation tools in `i18n/`, using OpenCC and DeepSeek).
+The "Idea Plaza" of Wujie Studio: people submit ideas for small web games and tools, I build the ones I like and put them on the plaza. Works list with views, likes, favorites and sharing to Threads / X / LINE / IG / Discord; idea submissions with reference images; a public idea wall with voting; name-only accounts; avatars, bios and shareable author pages; an admin panel. Plain HTML/CSS/JS front end, a small Python (standard library only) back end storing JSON files. I can't code; it was vibe coded. Since v1.1 the UI comes in Traditional Chinese, Simplified Chinese, English, Japanese and Korean (`i18n.js` + dictionaries in `site/ideas/lang/`; translation tools in `i18n/`, using OpenCC and DeepSeek).
 
 v1.2 adds a free toolbox (13 small tools that run entirely in the browser, nothing is uploaded) and two new works: Zaohua (artificial life that evolves on its own) and a Winter Solstice tangyuan mini-game.
 

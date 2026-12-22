@@ -318,6 +318,7 @@
     m.innerHTML = `<b>分享「${esc(w.title)}」</b>
       <a href="https://www.threads.net/intent/post?text=${encodeURIComponent(text + ' ' + u('share_th'))}" target="_blank" rel="noopener">分享到 Threads</a>
       <a href="https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(u('share_x'))}" target="_blank" rel="noopener">分享到 X（Twitter）</a>
+      ${window.wjShareExtra ? wjShareExtra(text, u, true) : ''}
       <button type="button" data-copy>複製連結</button>
       ${navigator.share ? '<button type="button" data-native>其他…</button>' : ''}
       <button type="button" class="x" data-close>關閉</button>`;
@@ -330,6 +331,8 @@
     if (nb) nb.onclick = () => { navigator.share({ title: w.title, text, url: u('share_native') }).catch(() => {}); m.hidden = true; };
     m.querySelector('[data-close]').onclick = () => { m.hidden = true; btn.focus(); };
     m.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { m.hidden = true; }));
+    // IG／Discord：share.js 負責複製，這裡關選單並用 toast 提示（選單關了看不到按鈕上的字）
+    m.querySelectorAll('[data-sx]').forEach((b) => b.addEventListener('click', () => { toast(b.dataset.sx === 'ig' ? '已複製，貼到 IG 就能分享' : '已複製，貼到 Discord 就能分享', 3500); m.hidden = true; }));
     m.querySelector('a').focus();
   }
 
@@ -605,6 +608,7 @@
       <section class="wj-share ushare"><h2>${mine ? '分享我的作者主頁' : '分享這個作者主頁'}</h2><div class="wj-row">
         <a href="https://www.threads.net/intent/post?text=${encodeURIComponent(txt + ' ' + uUrl('share_th'))}" target="_blank" rel="noopener"><b style="font-size:18px;line-height:1" aria-hidden="true">@</b>分享到 Threads</a>
         <a href="https://x.com/intent/post?text=${encodeURIComponent(txt)}&url=${encodeURIComponent(uUrl('share_x'))}" target="_blank" rel="noopener">${SH_X}分享到 X</a>
+        ${window.wjShareExtra ? wjShareExtra(txt, uUrl) : ''}
         <button type="button" data-ucopy>${wjIcon('link')}<span>複製連結</span></button>
         ${navigator.share ? '<button type="button" data-unative>其他…</button>' : ''}</div></section>
       <section class="wsec"><h3>被實現的投稿（${done.length}）</h3>

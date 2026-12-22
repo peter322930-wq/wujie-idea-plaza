@@ -1594,5 +1594,10 @@
 "夾到這裡吃": "Pick it up and eat here",
 "{0} 秒": "{0} sec",
 "滑掉 {0} 次": "Slipped {0} times",
-"這個小遊戲全部在你的瀏覽器裡跑，不會上傳任何資料。畫面全部用程式畫，沒有用圖檔。": "This little game runs entirely in your browser and doesn't upload any data. Everything on screen is drawn with code, with no image files."
+"這個小遊戲全部在你的瀏覽器裡跑，不會上傳任何資料。畫面全部用程式畫，沒有用圖檔。": "This little game runs entirely in your browser and doesn't upload any data. Everything on screen is drawn with code, with no image files.",
+"已複製，貼到 IG 就能分享": "Copied. Paste it into IG to share",
+"已複製，貼到 Discord 就能分享": "Copied. Paste it into Discord to share",
+"分享到 LINE": "Share to LINE",
+"分享到 IG": "Share to IG",
+"分享到 Discord": "Share to Discord"
 }
