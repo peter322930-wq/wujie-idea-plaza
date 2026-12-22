@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>if(location.hostname==="wujiegames.com"&&location.pathname.indexOf("/intro/ideas/works/tangyuan")===0)location.replace("/tangyuan/"+location.search+location.hash)</script>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>夾湯圓｜無界創業工作室</title>
 <meta name="description" content="冬至小遊戲：碗裡三顆湯圓在湯裡浮浮沉沉，用筷子夾起來送到嘴邊。很滑、很難夾，咬一口只吃得到一半，另一半會掉回湯裡。三顆都吃完才算過關。">
 <meta name="theme-color" content="#0c0a08">
@@ -23,9 +23,12 @@
 <meta name="twitter:description" content="冬至小遊戲：用筷子夾起滑溜溜的湯圓，咬一口另一半會掉回湯裡。三顆吃完才過關。">
 <meta name="twitter:image" content="https://wujiegames.com/intro/ideas/og/tangyuan.png?v=1">
 <link rel="stylesheet" href="/intro/ideas/works/works.css">
-<script src="/intro/ideas/i18n.js?v=30" data-pack="tangyuan"></script>
+<script src="/intro/ideas/i18n.js?v=31" data-pack="tangyuan"></script>
 <link rel="icon" href="/intro/ideas/icon/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/intro/ideas/icon/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/intro/ideas/icon/apple-touch-icon.png">
 <style>
+  /* 手機玩的時候是一指拖筷子、一指按「夾」：整頁只准上下捲、不准兩指縮放和雙擊放大；遊戲區（含按鈕之間的空隙）完全不交給瀏覽器 */
+  html, body { touch-action: pan-y; }
+  .ty-play { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; padding: 6px 0 10px; }
   .ty-stage { position: relative; max-width: 440px; margin: 0 auto; width: fit-content; }
   .ty-kai { font-family: 'Kaiti TC', 'BiauKai', 'DFKai-SB', '標楷體', 'Noto Serif TC', 'Songti TC', serif; }
   #game { display: block; border-radius: 18px; touch-action: none; cursor: none; user-select: none; -webkit-user-select: none; background: #e4bf97; box-shadow: 0 6px 24px rgba(0, 0, 0, .35); }
@@ -33,6 +36,12 @@
   .ty-ctrl button { flex: 1; min-height: 58px; font-size: 24px; font-weight: 700; letter-spacing: .08em; border-radius: 999px; border: 2px solid #e0b677; background: linear-gradient(#fff6e2, #f3d6a6); color: #7a3b22; box-shadow: 0 3px 0 #c99a56, 0 6px 14px rgba(0, 0, 0, .3); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
   .ty-ctrl button.on, .ty-ctrl button:active { background: linear-gradient(#f3d6a6, #e8bd7c); transform: translateY(2px); box-shadow: 0 1px 0 #c99a56, 0 3px 8px rgba(0, 0, 0, .3); }
   .ty-ctrl button small { font-size: 14px; font-weight: 400; letter-spacing: 0; opacity: .75; }
+  .ty-soup { max-width: 440px; margin: 18px auto 0; }
+  .ty-soup h2 { margin: 0 0 8px; font-size: 17px; }
+  .ty-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ty-chips button { min-height: 44px; padding: 0 16px; font-size: 17px; border-radius: 999px; border: 1.5px solid rgba(224, 182, 119, .55); background: transparent; color: inherit; cursor: pointer; touch-action: manipulation; }
+  .ty-chips button[aria-pressed="true"] { background: linear-gradient(#fff6e2, #f3d6a6); color: #7a3b22; border-color: #e0b677; font-weight: 700; }
+  .ty-tip { margin: 10px 0 0; min-height: 3.4em; line-height: 1.7; opacity: .9; }
   .ty-how { max-width: 440px; margin: 18px auto 0; padding-left: 1.2em; line-height: 1.7; }
   .ty-win { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(90, 50, 24, .5); border-radius: 18px; }
   .ty-win[hidden] { display: none; }
@@ -53,6 +62,7 @@
 </div></header>
 
 <main class="wrap">
+  <div class="ty-play" id="play">
   <div class="ty-stage">
     <canvas id="game" width="360" height="560" aria-label="一碗湯圓和一雙筷子"></canvas>
     <div class="ty-win" id="win" hidden>
@@ -60,6 +70,7 @@
         <h2 class="ty-kai">冬至快樂！</h2>
         <p>三顆湯圓都吃完了，又長一歲。</p>
         <p class="num" id="w-stat"></p>
+        <p id="w-soup"></p>
         <p id="w-rank"></p>
         <button type="button" id="again" class="ty-kai">再來一碗</button>
       </div>
@@ -69,6 +80,19 @@
     <button type="button" id="pinch" class="ty-kai">夾 <small>按住</small></button>
     <button type="button" id="poke" class="ty-kai">戳</button>
   </div>
+  </div>
+  <section class="ty-soup" aria-label="換湯底">
+    <h2>換湯底（湯底不同，浮力也不同）</h2>
+    <div class="ty-chips">
+      <button type="button" data-soup="ginger" aria-pressed="true">薑湯</button>
+      <button type="button" data-soup="oil" aria-pressed="false">油</button>
+      <button type="button" data-soup="mercury" aria-pressed="false">水銀</button>
+      <button type="button" data-soup="blacktea" aria-pressed="false">紅茶</button>
+      <button type="button" data-soup="sea" aria-pressed="false">海水</button>
+      <button type="button" data-soup="greentea" aria-pressed="false">綠茶</button>
+    </div>
+    <p class="ty-tip" id="soup-tip"></p>
+  </section>
   <ol class="ty-how">
     <li class="ty-touch">在畫面上拖動來移動筷子，按住「夾」夾起來，按「戳」往下戳。</li>
     <li class="ty-desk">移動滑鼠來移動筷子，按住滑鼠左鍵（或空白鍵）夾起來，快速點一下（或按 F）往下戳。</li>
@@ -80,7 +104,7 @@
   <footer>這個小遊戲全部在你的瀏覽器裡跑，不會上傳任何資料。畫面全部用程式畫，沒有用圖檔。<br><a href="/intro/ideas/">← 回無界創業工作室・創意廣場</a></footer>
 </main>
 
-<script src="tangyuan.js?v=2"></script>
+<script src="tangyuan.js?v=4"></script>
 <script src="/intro/ideas/share.js?v=6" defer></script>
 <script src="/intro/ideas/works/bar.js?v=10" data-id="tangyuan"></script>
 </body>

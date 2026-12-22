@@ -10,7 +10,7 @@
   'use strict';
   const LANGS = [['zh-Hant', '繁中'], ['zh-Hans', '简中'], ['en', 'EN'], ['ja', '日本'], ['ko', '한국']];   // 手機選單只有 64px 寬，標籤要短
   const READY = ['zh-Hant', 'zh-Hans', 'en', 'ja', 'ko'];   // 有字典的語言（翻好一種就加一種）
-  const V = 27;                             // 字典版本：重產字典要升
+  const V = 28;                             // 字典版本：重產字典要升
   const CJK = /[㐀-鿿豈-﫿぀-ヿ]/;
   const ok = (c) => (READY.includes(c) ? c : '');
   function pick() {

@@ -1599,5 +1599,20 @@
 "已複製，貼到 Discord 就能分享": "Copied. Paste it into Discord to share",
 "分享到 LINE": "Share to LINE",
 "分享到 IG": "Share to IG",
-"分享到 Discord": "Share to Discord"
+"分享到 Discord": "Share to Discord",
+"換湯底": "Change the soup",
+"換湯底（湯底不同，浮力也不同）": "Change the soup (different soups, different buoyancy)",
+"薑湯": "Ginger soup",
+"油": "Oil",
+"水銀": "Mercury",
+"紅茶": "Black tea",
+"海水": "Seawater",
+"綠茶": "Green tea",
+"原本的甜湯，湯圓浮浮沉沉。": "The original sweet soup. The tangyuan bob up and down.",
+"油比水輕，湯圓會沉到碗底；又黏又滑，夾起來更容易掉。": "Oil is lighter than water, so the tangyuan sink to the bottom. It's sticky and slippery, so they slip out of the chopsticks more easily.",
+"水銀非常重，湯圓整顆浮在上面彈來彈去。真的水銀有毒，只能在遊戲裡玩。": "Mercury is very heavy, so the tangyuan float on top and bounce around. Real mercury is toxic, so this is only for the game.",
+"浮力跟水差不多，但顏色深，湯圓沉下去就看不清楚。": "Buoyancy is about the same as water, but the color is dark, so you can't see the tangyuan once they sink.",
+"海水有鹽，湯圓比較浮；浪大，會被推著左右晃。": "Seawater has salt, so the tangyuan float more. Big waves push them side to side.",
+"浮力跟水差不多，又清又平靜，最好夾。": "Buoyancy is about the same as water, and it's clear and calm, so it's the easiest to pick up.",
+"湯底：{0}": "Soup: {0}"
 }

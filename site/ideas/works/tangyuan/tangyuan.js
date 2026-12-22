@@ -14,6 +14,19 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const rnd = (a, b) => a + Math.random() * (b - a);
 
+  // 湯底（2026-12-23 主人：可以換湯底、湯底會改變浮力）。真實密度：油約 0.92、茶約 1.0、海水約 1.03、水銀 13.5（水＝1），遊戲裡誇大成手感。
+  //   k＝浮力倍率（越大越浮）、visc＝黏度（越大動得越慢）、osc＝自己浮浮沉沉的幅度、slip＝離開湯之後有多滑、wave＝湯面波浪高度、slosh＝把湯圓左右推的力、
+  //   veil＝蓋在湯圓上的湯有多不透明、top／bot／far／drop＝湯的顏色、steam＝熱氣濃度、bub＝有沒有小氣泡
+  const SOUPS = {
+    ginger: { name: '薑湯', tip: '原本的甜湯，湯圓浮浮沉沉。', k: 1, visc: 1, osc: 0.2, slip: 1, wave: 1.4, slosh: 0, veil: 0.3, top: '243,214,150', bot: '219,164,82', far: '#f6e6bb', drop: '238,196,112', steam: 1, bub: 1 },
+    oil: { name: '油', tip: '油比水輕，湯圓會沉到碗底；又黏又滑，夾起來更容易掉。', k: 0.8, visc: 2.2, osc: 0.2, slip: 1.8, wave: 0.7, slosh: 0, veil: 0.36, top: '250,216,96', bot: '226,170,44', far: '#fbe9a4', drop: '246,206,88', steam: 0.35, bub: 1 },
+    mercury: { name: '水銀', tip: '水銀非常重，湯圓整顆浮在上面彈來彈去。真的水銀有毒，只能在遊戲裡玩。', k: 5, visc: 1.5, osc: 0.2, slip: 0.3, wave: 0.8, slosh: 0, veil: 0.97, top: '216,220,226', bot: '126,132,146', far: '#eef0f3', drop: '198,202,210', steam: 0, bub: 0 },
+    blacktea: { name: '紅茶', tip: '浮力跟水差不多，但顏色深，湯圓沉下去就看不清楚。', k: 1, visc: 1, osc: 0.2, slip: 1, wave: 1.4, slosh: 0, veil: 0.74, top: '178,76,42', bot: '112,38,20', far: '#c9825a', drop: '160,66,34', steam: 1, bub: 1 },
+    sea: { name: '海水', tip: '海水有鹽，湯圓比較浮；浪大，會被推著左右晃。', k: 1.1, visc: 1, osc: 0.3, slip: 1, wave: 4, slosh: 200, veil: 0.42, top: '124,198,216', bot: '36,114,152', far: '#c4e6ec', drop: '124,198,216', steam: 0, bub: 1 },
+    greentea: { name: '綠茶', tip: '浮力跟水差不多，又清又平靜，最好夾。', k: 1, visc: 1, osc: 0.1, slip: 1, wave: 0.9, slosh: 0, veil: 0.22, top: '208,224,142', bot: '152,182,86', far: '#e6efc0', drop: '180,202,112', steam: 1, bub: 1 }
+  };
+  let S = SOUPS.ginger; let soupId = 'ginger';
+
   let balls, st, parts, pops, ripples, last = 0, scale = 1, bgCv = null;
   const stick = { tx: 180, ty: 230, x: 180, y: 230, vx: 0, vy: 0, gap: GAP_OPEN, pinch: false, held: null, q: 1, slip: 0, jab: 0, jabHit: false, cool: 0, skew: false, drip: 0 };
 
@@ -45,7 +58,7 @@
   const pop = (text, x, y) => { pops.push({ text, x: clamp(x, 70, W - 70), y, t: 0 }); if (pops.length > 3) pops.shift(); };
   const ripple = x => { ripples.push({ x, t: 0 }); if (ripples.length > 8) ripples.shift(); };
   function splash (x, n, power) {
-    for (let i = 0; i < n; i++) parts.push({ x: x + rnd(-10, 10), y: SURF, vx: rnd(-90, 90) * power, vy: rnd(-260, -90) * power, t: 0, r: rnd(1.5, 3.2), c: 'rgba(236,190,104,.95)' });
+    for (let i = 0; i < n; i++) parts.push({ x: x + rnd(-10, 10), y: SURF, vx: rnd(-90, 90) * power, vy: rnd(-260, -90) * power, t: 0, r: rnd(1.5, 3.2), c: `rgba(${S.drop},.95)` });
     ripple(x);
   }
   const pr = b => (b.half ? R * 0.8 : R);
@@ -54,9 +67,10 @@
   // ---------- 物理
   function stepBall (b, dt) {
     const s = sub(b); const wasAir = b._s === 0;
-    const buoy = (b.half ? b.base - 0.06 : b.base) + 0.2 * Math.sin(st.t * b.w + b.ph); // 浮力慢慢變 → 一下浮起來、一下沉下去
+    const buoy = ((b.half ? b.base - 0.06 : b.base) + S.osc * Math.sin(st.t * b.w + b.ph)) * S.k; // 浮力慢慢變 → 一下浮起來、一下沉下去；湯底越重越浮
     b.vy += G * (1 - buoy * s) * dt;
-    const drag = 1 - Math.min(0.9, (0.25 + 3.4 * s) * dt);
+    if (S.slosh) b.vx += S.slosh * Math.sin(st.t * 1.3) * s * dt; // 海浪把泡在湯裡的湯圓左右推
+    const drag = 1 - Math.min(0.9, (0.25 + 3.4 * s * S.visc) * dt);
     b.vx *= drag; b.vy *= drag;
     b.x += b.vx * dt; b.y += b.vy * dt;
     b.vr += (b.vx * 0.02 - b.vr) * Math.min(1, 4 * dt); b.rot += b.vr * dt * 3;
@@ -115,7 +129,7 @@
     if (b) {
       // 夾著：速度越快、夾得越偏、剛出湯越濕，就越容易滑掉
       const spd = Math.hypot(stick.vx, stick.vy);
-      let rate = 0.05 + (1 - stick.q) * 0.34 + (spd / 470) ** 2 + 0.22 * b.wet * (sub(b) > 0.4 ? 0 : 1);
+      let rate = 0.05 + (1 - stick.q) * 0.34 + (spd / 470) ** 2 + 0.22 * S.slip * b.wet * (sub(b) > 0.4 ? 0 : 1);
       if (sub(b) > 0.5) rate *= 0.5; if (stick.skew) rate *= 1.5;
       stick.slip += rate * dt;
       const p = pr(b);
@@ -123,7 +137,7 @@
       if (b.half) { const d = ((Math.PI - 0.5 - b.rot) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI; b.rot += d * Math.min(1, 7 * dt); } else b.rot += stick.vx * dt * 0.01; // 半顆夾起來時，咬過的那面慢慢轉成朝左下（看得到餡）
       b.wet = sub(b) > 0.3 ? 1 : Math.max(0, b.wet - 0.7 * dt);
       stick.drip -= dt; // 剛出湯會滴湯
-      if (b.wet > 0.12 && b.y + p < SURF - 6 && stick.drip <= 0) { stick.drip = rnd(0.16, 0.4); parts.push({ x: b.x + rnd(-5, 5), y: b.y + p - 2, vx: 0, vy: 30, t: 0, r: 2.3, c: 'rgba(238,196,112,.95)', drop: true }); }
+      if (b.wet > 0.12 && b.y + p < SURF - 6 && stick.drip <= 0) { stick.drip = rnd(0.16, 0.4); parts.push({ x: b.x + rnd(-5, 5), y: b.y + p - 2, vx: 0, vy: 30, t: 0, r: 2.3, c: `rgba(${S.drop},.95)`, drop: true }); }
       if (!stick.skew && !stick.pinch) return drop(null);
       if (stick.skew && stick.pinch) return drop(null); // 插著的時候按「夾」＝甩掉
       if (stick.slip >= 1) return drop(T('啊，滑掉了！'));
@@ -186,6 +200,7 @@
   function win () {
     st.done = true; sWin();
     $('#w-stat').textContent = T('花了 {0} 秒，滑掉 {1} 次', Math.floor(st.time), st.slips);
+    $('#w-soup').textContent = T('湯底：{0}', T(S.name));
     $('#w-rank').textContent = st.slips <= 3 ? T('筷子大師：湯圓看到你都自己排隊') : st.slips <= 10 ? T('及格：至少沒有用手抓') : st.slips <= 25 ? T('有點辛苦：湯都快涼了') : T('湯圓獲勝：建議下次直接拿湯匙');
     setTimeout(() => { $('#win').hidden = false; }, 700);
   }
@@ -290,19 +305,19 @@
     ctx.fillStyle = '#fffdf8'; ctx.beginPath(); ctx.ellipse(BOWL.cx, BOWL.rim, BOWL.rx + 11, 14, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#ecdfcc'; ctx.beginPath(); ctx.ellipse(BOWL.cx, BOWL.rim, BOWL.rx, 10, 0, 0, Math.PI * 2); ctx.fill();
     // 湯：先畫湯面和湯底，再畫湯圓，最後蓋一層很淡的湯 → 沉下去的部分看起來泡在清湯裡
-    const wave = x => SURF + Math.sin(st.t * 2 + x * 0.05) * 1.4;
-    const soup = a => { ctx.beginPath(); ctx.moveTo(0, wave(0)); for (let x = 0; x <= W; x += 12) ctx.lineTo(x, wave(x)); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); const sg = ctx.createLinearGradient(0, SURF, 0, bot); sg.addColorStop(0, `rgba(243,214,150,${a})`); sg.addColorStop(1, `rgba(219,164,82,${a})`); ctx.fillStyle = sg; ctx.fill(); };
+    const wave = x => SURF + Math.sin(st.t * 2 + x * 0.05) * S.wave;
+    const soup = a => { ctx.beginPath(); ctx.moveTo(0, wave(0)); for (let x = 0; x <= W; x += 12) ctx.lineTo(x, wave(x)); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); const sg = ctx.createLinearGradient(0, SURF, 0, bot); sg.addColorStop(0, `rgba(${S.top},${a})`); sg.addColorStop(1, `rgba(${S.bot},${a})`); ctx.fillStyle = sg; ctx.fill(); };
     ctx.save(); bowlPath(ctx, BOWL.rx, BOWL.ry); ctx.clip();
-    ctx.fillStyle = '#f6e6bb'; ctx.beginPath(); ctx.ellipse(BOWL.cx, SURF + 1, 156, 10, 0, Math.PI, Math.PI * 2); ctx.fill(); // 遠處的湯面
+    ctx.fillStyle = S.far; ctx.beginPath(); ctx.ellipse(BOWL.cx, SURF + 1, 156, 10, 0, Math.PI, Math.PI * 2); ctx.fill(); // 遠處的湯面
     ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(BOWL.cx - 50, SURF - 4, 44, 2, 0, 0, Math.PI * 2); ctx.fill();
     for (const r of ripples) { ctx.strokeStyle = `rgba(255,255,255,${0.7 * (1 - r.t / 1.2)})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(r.x, SURF - 3, 5 + r.t * 34, 1 + r.t * 4.5, 0, 0, Math.PI * 2); ctx.stroke(); }
     soup(1);
     ctx.restore();
     for (const b of balls) if (!b.eaten && b !== stick.held) drawBall(b);
     ctx.save(); bowlPath(ctx, BOWL.rx, BOWL.ry); ctx.clip();
-    soup(0.3);
+    soup(S.veil);
     ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1; // 慢慢往上冒的小氣泡
-    for (let i = 0; i < 9; i++) { const x = BOWL.cx + Math.sin(i * 7.3) * 118 + Math.sin(st.t * 1.5 + i) * 2; const y = bot - 8 - ((st.t * (10 + i % 4 * 3) + i * 41) % 120); const nx = (x - BOWL.cx) / (BOWL.rx - 8); const ny = (y - BOWL.rim) / (BOWL.ry - 8); if (y > SURF + 6 && nx * nx + ny * ny < 1) { dot(ctx, x, y, 1.2 + i % 3 * 0.7); ctx.stroke(); } }
+    if (S.bub) for (let i = 0; i < 9; i++) { const x = BOWL.cx + Math.sin(i * 7.3) * 118 + Math.sin(st.t * 1.5 + i) * 2; const y = bot - 8 - ((st.t * (10 + i % 4 * 3) + i * 41) % 120); const nx = (x - BOWL.cx) / (BOWL.rx - 8); const ny = (y - BOWL.rim) / (BOWL.ry - 8); if (y > SURF + 6 && nx * nx + ny * ny < 1) { dot(ctx, x, y, 1.2 + i % 3 * 0.7); ctx.stroke(); } }
     ctx.strokeStyle = 'rgba(255,252,240,.85)'; ctx.lineWidth = 1.6; ctx.beginPath(); for (let x = 0; x <= W; x += 12) ctx.lineTo(x, wave(x)); ctx.stroke();
     ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.ellipse(BOWL.cx, BOWL.rim, BOWL.rx - 9, BOWL.ry - 9, 0, Math.PI * 0.66, Math.PI * 0.9); ctx.stroke(); // 碗壁的反光
     ctx.restore();
@@ -313,7 +328,7 @@
     ctx.lineCap = 'round';
     for (let i = 0; i < 3; i++) for (let k = 0; k < 16; k++) {
       const x0 = 112 + i * 68; const y = SURF - 22 - k * 8; const sx = a => x0 + Math.sin(st.t * 1.1 + a * 0.33 + i * 2.1) * (4 + a * 0.6);
-      ctx.strokeStyle = `rgba(255,255,255,${0.3 * (1 - k / 16)})`; ctx.lineWidth = 9 - k * 0.35; ctx.beginPath(); ctx.moveTo(sx(k), y); ctx.lineTo(sx(k + 1), y - 8); ctx.stroke();
+      ctx.strokeStyle = `rgba(255,255,255,${0.3 * S.steam * (1 - k / 16)})`; ctx.lineWidth = 9 - k * 0.35; ctx.beginPath(); ctx.moveTo(sx(k), y); ctx.lineTo(sx(k + 1), y - 8); ctx.stroke();
     }
     // 夾著的湯圓和筷子（竹筷：尖端細、後面粗）
     const [L, Rt] = tips();
@@ -390,7 +405,26 @@
   window.addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat && e.target === document.body) { e.preventDefault(); stick.pinch = true; } if (e.code === 'KeyF') poke(); });
   window.addEventListener('keyup', e => { if (e.code === 'Space') stick.pinch = false; });
   $('#again').addEventListener('click', reset);
-  window.addEventListener('resize', fit);
-  window.__tangyuan = { get state () { return { st, stick, balls }; }, aim, poke, setPinch: v => { stick.pinch = v; } }; // 自動測試用
+  // 換湯底：換了就重新來一碗（成績是照湯底算的），選的湯底記在這台裝置上
+  function setSoup (id, quiet) {
+    if (!SOUPS[id]) id = 'ginger';
+    soupId = id; S = SOUPS[id];
+    for (const b of document.querySelectorAll('[data-soup]')) b.setAttribute('aria-pressed', String(b.dataset.soup === id));
+    $('#soup-tip').textContent = T(S.tip);
+    try { localStorage.setItem('ty_soup', id); } catch (_) {}
+    if (!quiet) reset();
+  }
+  for (const b of document.querySelectorAll('[data-soup]')) b.addEventListener('click', () => setSoup(b.dataset.soup));
+  let saved = 'ginger'; try { saved = localStorage.getItem('ty_soup') || 'ginger'; } catch (_) {}
+  setSoup(saved, true);
+  // 手機：網址列收起／彈出只會改高度，這時重排畫布會讓畫面忽大忽小、把按鈕擠出去，所以觸控裝置只在寬度變了（轉向）才重排
+  let fitW = window.innerWidth; const touchOnly = window.matchMedia && window.matchMedia('(hover: none)').matches;
+  window.addEventListener('resize', () => { if (touchOnly && window.innerWidth === fitW) return; fitW = window.innerWidth; fit(); });
+  // 手機：擋掉兩指縮放（iOS Safari 的 gesture 事件、其他瀏覽器的多指 touchmove）；玩的時候（手指在拖筷子或按著夾）整頁也不捲動
+  const noZoom = e => e.preventDefault();
+  for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, noZoom, { passive: false });
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1 || drag || stick.pinch) e.preventDefault(); }, { passive: false });
+  document.addEventListener('dblclick', e => { if (e.target.closest && e.target.closest('#play')) e.preventDefault(); });
+  window.__tangyuan = { get state () { return { st, stick, balls, soupId }; }, aim, poke, setPinch: v => { stick.pinch = v; }, setSoup, win }; // 自動測試用
   reset(); fit(); requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
 })();
