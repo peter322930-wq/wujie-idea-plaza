@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script>if(location.hostname==="wujiegames.com"&&location.pathname.indexOf("/intro/ideas/tools/")===0)location.replace("/"+location.pathname.split("/")[4]+"/"+location.search+location.hash)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>字數統計｜無界免費工具箱</title>
+<meta name="description" content="免費線上字數統計：中文字、英文單字、字元、行數、段落、預估閱讀時間，還有 Threads、X 的字數上限。不用註冊，文字不會上傳。">
+<meta name="theme-color" content="#0c0a08">
+<link rel="canonical" href="https://wujiegames.com/count/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="無界創業工作室">
+<meta property="og:url" content="https://wujiegames.com/count/">
+<meta property="og:title" content="字數統計｜無界免費工具箱">
+<meta property="og:description" content="中文字、英文單字、字元、行數、閱讀時間，還有 Threads、X 的字數上限。免費、不用註冊、文字不上傳。">
+<meta property="og:image" content="https://wujiegames.com/intro/ideas/og/home.png?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/intro/ideas/works/works.css">
+<link rel="stylesheet" href="/intro/ideas/tools/tools.css?v=5">
+<script src="/intro/ideas/i18n.js?v=29" data-pack="tools"></script>
+<link rel="icon" href="/intro/ideas/icon/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/intro/ideas/icon/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/intro/ideas/icon/apple-touch-icon.png">
+</head>
+<body>
+<header><div class="wrap"><div data-langbox></div>
+  <div class="tag"><a href="/tools/">無界免費工具箱</a> · 文字</div>
+  <h1>字數統計</h1>
+  <p class="lead">把文字貼進來，馬上算出中文字、英文單字、字元、行數，還有發到 Threads、X 會不會超過字數。</p>
+</div></header>
+
+<main class="wrap">
+  <textarea class="big" id="txt" translate="no" placeholder="在這裡輸入或貼上文字" aria-label="要統計的文字"></textarea>
+  <div class="bar" style="margin:10px 0"><button class="btn ghost" id="clear">清空</button><button class="btn alt" id="copy">複製文字</button></div>
+
+  <div class="stats">
+    <div class="stat"><b id="sAll" translate="no">0</b><span>字元（含空白）</span></div>
+    <div class="stat"><b id="sNoSp" translate="no">0</b><span>字元（不含空白）</span></div>
+    <div class="stat"><b id="sCjk" translate="no">0</b><span>中日韓文字</span></div>
+    <div class="stat"><b id="sWord" translate="no">0</b><span>英文單字</span></div>
+    <div class="stat"><b id="sNum" translate="no">0</b><span>數字</span></div>
+    <div class="stat"><b id="sPun" translate="no">0</b><span>標點符號</span></div>
+    <div class="stat"><b id="sLine" translate="no">0</b><span>行數</span></div>
+    <div class="stat"><b id="sPara" translate="no">0</b><span>段落</span></div>
+    <div class="stat"><b id="sRead" translate="no">0</b><span>預估閱讀（分鐘）</span></div>
+  </div>
+
+  <h2>社群字數上限</h2>
+  <div class="stats">
+    <div class="stat" id="bTh"><b id="sTh" translate="no">0 / 500</b><span>Threads</span></div>
+    <div class="stat" id="bX"><b id="sX" translate="no">0 / 280</b><span>X（中日韓字算 2）</span></div>
+  </div>
+  <p class="note">X 的算法：中日韓文字和表情符號一個算 2，英數算 1，網址一律算 23。結果是估計值，以發文時的畫面為準。閱讀時間用中文每分鐘 300 字、英文每分鐘 200 字估算。</p>
+</main>
+
+<footer><div class="wrap" data-tb>文字只在你的瀏覽器裡計算，不會上傳；會幫你暫存在這台瀏覽器，下次打開還在。<br>
+<a href="/tools/">← 回無界免費工具箱</a>：免費、不用註冊、不限次數。</div></footer>
+
+<script src="/intro/ideas/tools/kit.js?v=1"></script>
+<script>
+(() => {
+  'use strict';
+  const { $, copy, store, num } = WJK;
+  const ta = $('#txt');
+  const seg = window.Intl && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
+  const graphemes = (s) => (seg ? [...seg.segment(s)].length : [...s].length);
+  const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu;
+  const EMOJI = /\p{Extended_Pictographic}/u;
+  function xLen(s) {   // X（Twitter）加權字數：網址 23；中日韓、表情 2；其他 1
+    let n = 0;
+    s = s.replace(/https?:\/\/[^\s]+/g, () => { n += 23; return ''; });
+    for (const g of seg ? [...seg.segment(s)].map((x) => x.segment) : [...s]) {
+      const c = g.codePointAt(0);
+      const light = c <= 4351 || (c >= 8192 && c <= 8205) || (c >= 8208 && c <= 8223) || (c >= 8242 && c <= 8247);
+      n += light && !EMOJI.test(g) ? 1 : 2;
+    }
+    return n;
+  }
+  function set(id, v) { $(id).textContent = v; }
+  function run() {
+    const s = ta.value, noUrl = s.replace(/https?:\/\/[^\s]+/g, ' ');   // 網址不算進單字、數字、標點
+    const cjk = (s.match(CJK) || []).length;
+    const words = (noUrl.match(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g) || []).length;
+    set('#sAll', num(graphemes(s)));
+    set('#sNoSp', num(graphemes(s.replace(/\s+/g, ''))));
+    set('#sCjk', num(cjk));
+    set('#sWord', num(words));
+    set('#sNum', num((noUrl.match(/\d+(?:[.,]\d+)*/g) || []).length));
+    set('#sPun', num((noUrl.match(/\p{P}/gu) || []).length));
+    set('#sLine', num(s ? s.split(/\r?\n/).length : 0));
+    set('#sPara', num(s.split(/\r?\n/).filter((p) => p.trim()).length));
+    const min = cjk / 300 + words / 200;
+    set('#sRead', s.trim() ? (min < 1 ? '< 1' : String(Math.round(min))) : '0');
+    const th = graphemes(s), x = xLen(s);
+    set('#sTh', num(th) + ' / 500'); $('#bTh').classList.toggle('over', th > 500);
+    set('#sX', num(x) + ' / 280'); $('#bX').classList.toggle('over', x > 280);
+    store.set('count', s);
+  }
+  ta.value = store.get('count');
+  ta.addEventListener('input', run);
+  $('#clear').onclick = () => { ta.value = ''; run(); ta.focus(); };
+  $('#copy').onclick = () => copy(ta.value);
+  run();
+})();
+</script>
+<script src="/intro/ideas/works/bar.js?v=10" data-id="count"></script>
+</body>
+</html>

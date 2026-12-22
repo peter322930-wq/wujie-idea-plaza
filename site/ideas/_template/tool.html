@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<!-- 新工具範本（PAGE_STANDARD.md）：用 ideas_i18n\new_page.py <id> "<標題>" 產生，不要手動複製。__XX__ 是要換掉的地方。 -->
+<script>if(location.hostname==="wujiegames.com"&&location.pathname.indexOf("/intro/ideas/tools/")===0)location.replace("/"+location.pathname.split("/")[4]+"/"+location.search+location.hash)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>__TITLE__｜無界免費工具箱</title>
+<meta name="description" content="__DESC__">
+<meta name="theme-color" content="#0c0a08">
+<link rel="canonical" href="https://wujiegames.com/__ID__/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="無界創業工作室">
+<meta property="og:url" content="https://wujiegames.com/__ID__/">
+<meta property="og:title" content="__TITLE__｜無界免費工具箱">
+<meta property="og:description" content="__DESC__">
+<meta property="og:image" content="https://wujiegames.com/intro/ideas/og/home.png?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/intro/ideas/works/works.css">
+<link rel="stylesheet" href="/intro/ideas/tools/tools.css?v=__CSSV__">
+<script src="/intro/ideas/i18n.js?v=__I18NV__" data-pack="tools"></script>
+<link rel="icon" href="/intro/ideas/icon/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/intro/ideas/icon/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/intro/ideas/icon/apple-touch-icon.png">
+</head>
+<body>
+<header><div class="wrap"><div data-langbox></div>
+  <div class="tag"><a href="/tools/">無界免費工具箱</a> · __CAT__</div>
+  <h1>__TITLE__</h1>
+  <p class="lead">__LEAD__</p>
+</div></header>
+
+<main class="wrap">
+  <textarea class="big" id="inp" translate="no" placeholder="貼上內容" aria-label="輸入"></textarea>
+  <h2>結果</h2>
+  <textarea class="big mono" id="out" translate="no" readonly aria-label="結果"></textarea>
+  <p class="err" id="err" hidden></p>
+  <div class="bar"><button class="btn alt" id="copy">複製結果</button><button class="btn ghost" id="clear">清空</button></div>
+</main>
+
+<footer><div class="wrap" data-tb>全部在你的瀏覽器裡處理，不會上傳。<br>
+<a href="/tools/">← 回無界免費工具箱</a>：免費、不用註冊、不限次數。</div></footer>
+
+<script src="/intro/ideas/tools/kit.js?v=1"></script>
+<script>
+(() => {
+  'use strict';
+  const { $, T, copy } = WJK;   // 程式裡會顯示的中文一律包 T('…')（一行、不能有換行）
+  const inp = $('#inp'), out = $('#out'), err = $('#err');
+  function run() {
+    err.hidden = true;
+    out.value = inp.value;   // TODO：換成這個工具真正要做的事
+  }
+  inp.addEventListener('input', run);
+  $('#copy').onclick = () => copy(out.value);
+  $('#clear').onclick = () => { inp.value = ''; run(); inp.focus(); };
+  run();
+})();
+</script>
+<!-- 一定要留：按讚／收藏／回創意廣場／你可能也喜歡／意見回饋／贊助 都靠這行 -->
+<script src="/intro/ideas/works/bar.js?v=__BARV__" data-id="__ID__"></script>
+</body>
+</html>

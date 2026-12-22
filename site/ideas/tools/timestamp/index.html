@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script>if(location.hostname==="wujiegames.com"&&location.pathname.indexOf("/intro/ideas/tools/")===0)location.replace("/"+location.pathname.split("/")[4]+"/"+location.search+location.hash)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>時間戳轉換｜無界免費工具箱</title>
+<meta name="description" content="免費線上 Unix 時間戳轉換：時間戳轉日期時間、日期轉時間戳，自動判斷秒或毫秒，顯示台灣時間、UTC、ISO 8601 和距離現在多久。不會上傳。">
+<meta name="theme-color" content="#0c0a08">
+<link rel="canonical" href="https://wujiegames.com/timestamp/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="無界創業工作室">
+<meta property="og:url" content="https://wujiegames.com/timestamp/">
+<meta property="og:title" content="時間戳轉換｜無界免費工具箱">
+<meta property="og:description" content="Unix 時間戳和日期互轉，自動判斷秒或毫秒。免費、不用註冊。">
+<meta property="og:image" content="https://wujiegames.com/intro/ideas/og/home.png?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/intro/ideas/works/works.css">
+<link rel="stylesheet" href="/intro/ideas/tools/tools.css?v=5">
+<script src="/intro/ideas/i18n.js?v=29" data-pack="tools"></script>
+<link rel="icon" href="/intro/ideas/icon/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/intro/ideas/icon/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/intro/ideas/icon/apple-touch-icon.png">
+</head>
+<body>
+<header><div class="wrap"><div data-langbox></div>
+  <div class="tag"><a href="/tools/">無界免費工具箱</a> · 開發</div>
+  <h1>時間戳轉換</h1>
+  <p class="lead">Unix 時間戳和日期互轉。貼上 1734567890 這種數字，馬上看到是哪一天幾點。</p>
+</div></header>
+
+<main class="wrap">
+  <div class="panel">
+    <h2>現在的時間戳</h2>
+    <div class="live" id="now" translate="no">0</div>
+    <div class="bar" style="margin:10px 0 0"><button class="btn alt" id="cpS">複製（秒）</button><button class="btn ghost" id="cpMs">複製（毫秒）</button></div>
+  </div>
+
+  <div class="panel">
+    <h2>時間戳 → 日期</h2>
+    <input type="text" id="ts" translate="no" inputmode="numeric" placeholder="例如 1734567890 或 1734567890123" aria-label="時間戳" autocomplete="off">
+    <p class="note" id="unit"></p>
+    <p class="err" id="err" hidden>請輸入數字（可以有負號）</p>
+    <table class="kv" id="o1" translate="no" style="margin-top:8px"></table>
+  </div>
+
+  <div class="panel">
+    <h2>日期 → 時間戳</h2>
+    <input type="datetime-local" id="dt" step="1" aria-label="日期時間" style="width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;font-size:16px;color-scheme:dark">
+    <p class="note">用的是你這台裝置的時區：</p><p class="note" id="tz" translate="no" style="margin:0"></p>
+    <table class="kv" id="o2" translate="no" style="margin-top:8px"></table>
+  </div>
+</main>
+
+<footer><div class="wrap" data-tb>全部在你的瀏覽器裡轉換，不會上傳。<br>
+<a href="/tools/">← 回無界免費工具箱</a>：免費、不用註冊、不限次數。</div></footer>
+
+<script src="/intro/ideas/tools/kit.js?v=1"></script>
+<script>
+(() => {
+  'use strict';
+  const { $, T, copy } = WJK;
+  const LOC = { 'zh-Hant': 'zh-TW', 'zh-Hans': 'zh-CN', en: 'en-US', ja: 'ja-JP', ko: 'ko-KR' }[window.WJ_LANG || 'zh-Hant'] || 'zh-TW';
+  const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  $('#tz').textContent = TZ;
+  const fmt = (d, tz) => d.toLocaleString(LOC, { year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: tz });
+  const rtf = Intl.RelativeTimeFormat ? new Intl.RelativeTimeFormat(LOC, { numeric: 'auto' }) : null;
+  function rel(ms) {
+    if (!rtf) return '';
+    const s = (ms - Date.now()) / 1000, a = Math.abs(s);
+    const [v, u] = a < 60 ? [s, 'second'] : a < 3600 ? [s / 60, 'minute'] : a < 86400 ? [s / 3600, 'hour'] : a < 86400 * 30 ? [s / 86400, 'day'] : a < 86400 * 365 ? [s / 86400 / 30.44, 'month'] : [s / 86400 / 365.25, 'year'];
+    return rtf.format(Math.round(v), u);
+  }
+  function row(t, k, v) {
+    const tr = t.insertRow(), th = document.createElement('th'); th.textContent = k; tr.appendChild(th);
+    const td = tr.insertCell(); td.textContent = v;
+    const c = tr.insertCell(); c.style.width = '1%'; const b = document.createElement('button'); b.className = 'btn ghost'; b.type = 'button'; b.style.cssText = 'min-height:34px;padding:4px 10px'; b.textContent = T('複製'); b.onclick = () => copy(v); c.appendChild(b);
+  }
+  function show(t, ms) {
+    const d = new Date(ms); t.innerHTML = '';
+    if (isNaN(d)) return false;
+    row(t, T('你的時區'), fmt(d));
+    if (TZ !== 'Asia/Taipei') row(t, T('台灣時間'), fmt(d, 'Asia/Taipei'));
+    row(t, 'UTC', fmt(d, 'UTC'));
+    row(t, 'ISO 8601', d.toISOString());
+    row(t, T('距離現在'), rel(ms));
+    return true;
+  }
+  function runTs() {
+    const v = $('#ts').value.trim().replace(/[,\s_]/g, '');
+    $('#err').hidden = true; $('#unit').textContent = ''; $('#o1').innerHTML = '';
+    if (!v) return;
+    if (!/^-?\d+(\.\d+)?$/.test(v)) { $('#err').hidden = false; return; }
+    const n = Number(v), digits = v.replace(/^-/, '').split('.')[0].length;
+    const ms = digits >= 16 ? n / 1000 : digits >= 12 ? n : n * 1000;   // 16 位以上當微秒、12～15 位當毫秒、其他當秒
+    $('#unit').textContent = digits >= 16 ? T('看起來是微秒（16 位數以上）') : digits >= 12 ? T('看起來是毫秒（13 位數）') : T('看起來是秒（10 位數）');
+    if (!show($('#o1'), ms)) { $('#err').hidden = false; }
+  }
+  function runDt() {
+    const v = $('#dt').value, t = $('#o2'); t.innerHTML = '';
+    if (!v) return;
+    const d = new Date(v); if (isNaN(d)) return;
+    row(t, T('秒'), String(Math.floor(d.getTime() / 1000)));
+    row(t, T('毫秒'), String(d.getTime()));
+    row(t, 'ISO 8601', d.toISOString());
+  }
+  const pad = (n) => String(n).padStart(2, '0');
+  const nowLocal = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+  const tick = () => { $('#now').textContent = Math.floor(Date.now() / 1000); };
+  setInterval(tick, 1000); tick();
+  $('#cpS').onclick = () => copy(String(Math.floor(Date.now() / 1000)));
+  $('#cpMs').onclick = () => copy(String(Date.now()));
+  $('#ts').addEventListener('input', runTs);
+  $('#dt').addEventListener('input', runDt);
+  $('#ts').value = String(Math.floor(Date.now() / 1000)); runTs();
+  $('#dt').value = nowLocal(); runDt();
+})();
+</script>
+<script src="/intro/ideas/works/bar.js?v=10" data-id="timestamp"></script>
+</body>
+</html>

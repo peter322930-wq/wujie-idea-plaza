@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script>if(location.hostname==="wujiegames.com"&&location.pathname.indexOf("/intro/ideas/tools/")===0)location.replace("/"+location.pathname.split("/")[4]+"/"+location.search+location.hash)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Base64 編碼解碼｜無界免費工具箱</title>
+<meta name="description" content="免費線上 Base64 編碼與解碼：支援中文（UTF-8）、網址安全格式，也能把檔案轉成 Base64、把 Base64 還原成檔案。全部在瀏覽器裡完成，不會上傳。">
+<meta name="theme-color" content="#0c0a08">
+<link rel="canonical" href="https://wujiegames.com/base64/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="無界創業工作室">
+<meta property="og:url" content="https://wujiegames.com/base64/">
+<meta property="og:title" content="Base64 編碼解碼｜無界免費工具箱">
+<meta property="og:description" content="支援中文、網址安全格式、檔案轉 Base64。全部在瀏覽器裡完成，不會上傳。">
+<meta property="og:image" content="https://wujiegames.com/intro/ideas/og/home.png?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/intro/ideas/works/works.css">
+<link rel="stylesheet" href="/intro/ideas/tools/tools.css?v=5">
+<script src="/intro/ideas/i18n.js?v=29" data-pack="tools"></script>
+<link rel="icon" href="/intro/ideas/icon/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/intro/ideas/icon/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/intro/ideas/icon/apple-touch-icon.png">
+</head>
+<body>
+<header><div class="wrap"><div data-langbox></div>
+  <div class="tag"><a href="/tools/">無界免費工具箱</a> · 開發</div>
+  <h1>Base64 編碼解碼</h1>
+  <p class="lead">文字和 Base64 互轉，邊打邊轉。中文、表情符號都不會變亂碼。</p>
+</div></header>
+
+<main class="wrap">
+  <div class="bar" style="margin:6px 0 10px">
+    <div class="seg" role="group" aria-label="轉換方向"><button type="button" data-m="enc" class="on">文字 → Base64</button><button type="button" data-m="dec">Base64 → 文字</button></div>
+  </div>
+  <textarea class="big" id="inp" translate="no" placeholder="在這裡輸入文字" aria-label="輸入"></textarea>
+  <div class="opts"><label><input type="checkbox" id="oUrl">網址安全格式（+/ 換成 -_，去掉 =）</label></div>
+  <h2>結果</h2>
+  <textarea class="big mono" id="out" translate="no" readonly aria-label="結果"></textarea>
+  <p class="err" id="err" hidden></p>
+  <div class="bar"><button class="btn alt" id="copy">複製結果</button><button class="btn ghost" id="swap">把結果放回上面</button><button class="btn ghost" id="clear">清空</button></div>
+
+  <div class="panel">
+    <h2>檔案和 Base64 互轉</h2>
+    <div class="bar" style="margin:0">
+      <label class="btn alt" for="file" style="display:inline-flex;align-items:center;cursor:pointer">選檔案轉成 Base64</label>
+      <input type="file" id="file" hidden>
+      <button class="btn ghost" id="dl">把上面的 Base64 存成檔案</button>
+    </div>
+    <p class="note">檔案上限 20 MB。轉出來的是 data URL（開頭像 data:image/png;base64,），可以直接貼進 HTML、CSS 用。</p>
+  </div>
+</main>
+
+<footer><div class="wrap" data-tb>全部在你的瀏覽器裡轉換，文字和檔案都不會上傳。<br>
+<a href="/tools/">← 回無界免費工具箱</a>：免費、不用註冊、不限次數。</div></footer>
+
+<script src="/intro/ideas/tools/kit.js?v=1"></script>
+<script>
+(() => {
+  'use strict';
+  const { $, T, copy, toast } = WJK;
+  const inp = $('#inp'), out = $('#out'), err = $('#err');
+  let mode = 'enc';
+  const MAX = 20 * 1024 * 1024;
+  function bytesToB64(u8) {
+    let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  function b64ToBytes(b) {
+    b = b.replace(/^data:[^,]*,/, '').replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+    if (/[^A-Za-z0-9+/=]/.test(b)) throw new Error(T('裡面有不是 Base64 的字元'));
+    b = b.replace(/=+$/, ''); if (b.length % 4 === 1) throw new Error(T('長度不對，可能少複製了一段'));
+    b += '='.repeat((4 - (b.length % 4)) % 4);
+    const s = atob(b), u8 = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) u8[i] = s.charCodeAt(i);
+    return u8;
+  }
+  const urlSafe = (b) => ($('#oUrl').checked ? b.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : b);
+  function run() {
+    err.hidden = true; out.value = '';
+    const v = inp.value; if (!v) return;
+    try {
+      if (mode === 'enc') out.value = urlSafe(bytesToB64(new TextEncoder().encode(v)));
+      else {
+        const u8 = b64ToBytes(v);
+        try { out.value = new TextDecoder('utf-8', { fatal: true }).decode(u8); }
+        catch (e) { throw new Error(T('解出來不是文字（{0} 位元組），可能是檔案，請用下面的「存成檔案」', u8.length)); }
+      }
+    } catch (e) { err.textContent = e.message; err.hidden = false; }
+  }
+  document.querySelectorAll('.seg button').forEach((b) => b.onclick = () => {
+    mode = b.dataset.m; document.querySelectorAll('.seg button').forEach((x) => x.classList.toggle('on', x === b));
+    inp.placeholder = mode === 'enc' ? T('在這裡輸入文字') : T('在這裡貼上 Base64');
+    run();
+  });
+  inp.addEventListener('input', run); $('#oUrl').addEventListener('change', run);
+  $('#copy').onclick = () => copy(out.value);
+  $('#clear').onclick = () => { inp.value = ''; run(); inp.focus(); };
+  $('#swap').onclick = () => { if (!out.value) return; inp.value = out.value; document.querySelector(`.seg button[data-m="${mode === 'enc' ? 'dec' : 'enc'}"]`).click(); };
+  $('#file').onchange = (e) => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    if (f.size > MAX) { toast(T('檔案超過 20 MB')); return; }
+    const r = new FileReader();
+    r.onload = () => { out.value = r.result; err.hidden = true; toast(T('已轉好：{0}', f.name)); };
+    r.readAsDataURL(f);
+  };
+  $('#dl').onclick = () => {
+    const v = inp.value.trim(); if (!v) { toast(T('上面還沒有 Base64')); return; }
+    try {
+      const u8 = b64ToBytes(v), m = /^data:([^;,]+)/.exec(v), type = m ? m[1] : 'application/octet-stream';
+      const ext = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp', 'image/svg+xml': 'svg', 'application/pdf': 'pdf', 'text/plain': 'txt', 'application/json': 'json' }[type] || 'bin';
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u8], { type })); a.download = 'base64.' + ext;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    } catch (e) { err.textContent = e.message; err.hidden = false; }
+  };
+})();
+</script>
+<script src="/intro/ideas/works/bar.js?v=10" data-id="base64"></script>
+</body>
+</html>

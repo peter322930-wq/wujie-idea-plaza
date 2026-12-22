@@ -1,15 +1,51 @@
 /* 作品頁小工具列（12-19 第 4 段）：打開作品就記一次瀏覽（同裝置同作品一天只算一次），右下角可以按讚、收藏、回介紹頁。
- * 用法：作品頁最後加 <script src="../bar.js?v=1" data-id="作品id"></script>。裝置代碼、收藏碼跟創意廣場同一組（同網域 localStorage）。 */
+ * 用法：作品頁最後加 <script src="/intro/ideas/works/bar.js?v=6" data-id="作品id"></script>。裝置代碼、收藏碼跟創意廣場同一組（同網域 localStorage）。
+ * 12-20 v7：來源追蹤（?s= 記 30 天、window.wjUsed() 記「真的用了」，報表 VPS python3 studio_api.py src）。
+ * 12-21 v8：?notrack=1 標記主人裝置不算瀏覽；第一次在頁面本體操作就自動記「真的用了」。
+ * 12-21 v9：頁尾意見回饋列後面加「官方 Threads／X」（載入 /intro/ideas/social.js）。
+ * 12-20：頁尾一律加「意見回饋／贊助支持」兩顆按鈕，都連到創意廣場同一份表單（?from=<作品id> 標註從哪頁來；?s= 是分享來源，不要混用）。
+ *   data-mode="support"＝只要這兩顆按鈕（不記瀏覽、沒有工具列和推薦，給總覽頁這種不是作品的頁面用）；data-rec="off"＝不要推薦。 */
 (() => {
   'use strict';
   const me = document.currentScript, id = me && me.dataset.id;
   if (!id || location.protocol === 'file:') return;
   const API = '/api/studio', HOME = '/intro/ideas/';
+  const onlySupport = me.dataset.mode === 'support';
   const ls = { get: (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
                set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
   let did = ls.get('wj_did');
   if (!did) { did = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => (b % 36).toString(36)).join(''); ls.set('wj_did', did); }
   let code = ls.get('wj_code');
+  // 12-20 來源追蹤（v7）：網址帶 ?s=代碼（廣告、業配、分享）就記在這台瀏覽器 30 天，之後回來、真的用了工具都算這個來源。
+  // 記完把 ?s= 從網址列拿掉，免得使用者複製網址分享出去也被算成廣告。工具頁在使用者真的用了的時候呼叫 window.wjUsed && wjUsed()。
+  const SRC = (() => {
+    const u = new URL(location.href), q = (u.searchParams.get('s') || '').toLowerCase();
+    if (/^[a-z0-9_-]{2,24}$/.test(q)) {
+      ls.set('wj_src', q + '|' + Date.now());
+      if (!onlySupport) { u.searchParams.delete('s'); try { history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) {} }
+      return q;
+    }
+    const [s, t] = ls.get('wj_src').split('|');
+    return s && Date.now() - Number(t) < 30 * 864e5 ? s : '';
+  })();
+  // 12-21 主人的裝置不算：任何一頁網址加 ?notrack=1 標記這台瀏覽器（?notrack=0 取消），之後不送瀏覽／使用紀錄（讚和收藏照常）
+  const q0 = new URL(location.href).searchParams.get('notrack');
+  if (q0 === '1' || q0 === '0') ls.set('wj_notrack', q0 === '1' ? '1' : '');
+  const NOTRACK = ls.get('wj_notrack') === '1';
+  const beacon = (b) => { if (NOTRACK && (b.op === 'view' || b.op === 'use')) return; try { navigator.sendBeacon(API, new Blob([JSON.stringify(b)], { type: 'application/json' })); } catch (e) {} };
+  let usedSent = false;
+  window.wjUsed = () => { if (usedSent || onlySupport) return; usedSent = true; beacon({ op: 'use', id, did, s: SRC }); };
+  // 12-21「真的用了」通用判斷：第一次在頁面本體打字、選檔、拖檔或按按鈕就算（工具列、推薦、回饋區不算）；頁面自己呼叫 wjUsed() 也行
+  // shortcut: 按任何按鈕都算「用了」，比「真的產出結果」寬鬆；要更準就在各工具產出結果時自己呼叫 wjUsed()
+  const own = (t) => t && t.closest && t.closest('.wjbar,.wjrec,.wjsup,.wjtoast');
+  const onUse = (e) => {
+    const t = e.target;
+    if (own(t)) return;
+    if (e.type === 'click' && !(t.closest && t.closest('button,[role=button],input[type=checkbox],input[type=radio],select,label'))) return;
+    window.wjUsed();
+    for (const k of ['input', 'change', 'drop', 'click']) document.removeEventListener(k, onUse, true);
+  };
+  if (!onlySupport) for (const k of ['input', 'change', 'drop', 'click']) document.addEventListener(k, onUse, true);
   const call = (body) => fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
     .then((r) => r.json().then((j) => { if (!r.ok) throw new Error(j.error || '連線失敗'); return j; }));
   const fmt = (n) => (n >= 10000 ? (Math.round(n / 1000) / 10) + '萬' : Number(n || 0).toLocaleString('zh-TW'));
@@ -24,17 +60,32 @@
     .wjbar .on{color:#c9a45a}.wjbar a{color:#c9a45a}
     .wjbar .x{padding:0 6px;color:#8f8a84}
     .wjtoast{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;background:#181512;color:#fff;border:1px solid #c9a45a;border-radius:12px;padding:10px 14px;font:14px/1.5 system-ui,sans-serif;max-width:88vw;text-align:center}
-    @media print{.wjbar,.wjtoast{display:none}}`;
+    @media (max-width:400px){.wjbar .h{display:none}}
+    body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+    .wjrec{max-width:820px;margin:44px auto 0;padding:0 20px}
+    .wjrec h2{font-size:18px;margin:0 0 12px}
+    .wjrec .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+    .wjrec a{display:grid;gap:4px;align-content:start;background:var(--surface,#181512);border:1px solid var(--line,#2a2520);border-radius:12px;padding:14px;color:var(--ink,#fff);text-decoration:none}
+    .wjrec a:hover,.wjrec a:focus-visible{border-color:#c9a45a;outline:none}
+    .wjrec i{font-style:normal;font-size:22px;color:#c9a45a;line-height:1}.wjrec b{font-size:15px}.wjrec span{color:#8f8a84;font-size:13px;line-height:1.5}
+    .wjrec a.home{border-style:dashed;color:#c9a45a;align-content:center;text-align:center}
+    .wjsup{max-width:820px;margin:28px auto 0;padding:0 20px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+    .wjsup p{margin:0 auto 0 0;color:#8f8a84;font-size:14px;line-height:1.5}
+    .wjsup a{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line,#3a3226);background:var(--surface,#181512);color:var(--ink,#fff);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
+    .wjsup a:hover,.wjsup a:focus-visible{border-color:#c9a45a;outline:none}
+    .wjsup a.sp{border-color:#c9a45a;color:#c9a45a}
+    @media print{.wjbar,.wjtoast,.wjrec,.wjsup{display:none}}`;
   document.head.appendChild(css);
   const heart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.6-4.7-9.7-9.3C.8 8.4 2.9 4.8 6.5 4.8c2.1 0 3.6 1.2 5.5 3.2 1.9-2 3.4-3.2 5.5-3.2 3.6 0 5.7 3.6 4.2 6.9C19.6 16.3 12 21 12 21z"/></svg>';
   const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.7.7-5 4.6 1.4 6.7L12 17.3l-6 3.4 1.4-6.7-5-4.6 6.7-.7z"/></svg>';
+  const house = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg>';
   const bar = document.createElement('div');
   bar.className = 'wjbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', '按讚和收藏');
   const s = { l: 0, sN: 0, liked: false, faved: false };
   function draw() {
     bar.innerHTML = `<button type="button" data-k="like" class="${s.liked ? 'on' : ''}" aria-pressed="${s.liked}" aria-label="按讚（目前 ${s.l}）">${heart}${fmt(s.l)}</button>
       <button type="button" data-k="star" class="${s.faved ? 'on' : ''}" aria-pressed="${s.faved}" aria-label="收藏（目前 ${s.sN}）">${star}${fmt(s.sN)}</button>
-      <a href="${HOME}#w/${id}">介紹・留言</a><button type="button" class="x" data-k="hide" aria-label="收起來">×</button>`;
+      <a href="${HOME}#w/${id}">介紹・留言</a><a href="${HOME}" aria-label="回創意廣場">${house}<span class="h">創意廣場</span></a><button type="button" class="x" data-k="hide" aria-label="收起來">×</button>`;
   }
   let tt;
   function toast(html, ms = 2600) {
@@ -58,15 +109,59 @@
     } catch (er) { toast(String(er.message).replace(/[<>&]/g, '')); }
     draw();
   });
+  // 「你可能也喜歡」：從 works_data.js 挑 3 個（同分類優先，再看讚和瀏覽），最後一格回創意廣場
+  const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  function loadWorks() {
+    return new Promise((ok) => {
+      if (window.WJ_WORKS) return ok(window.WJ_WORKS);
+      const sc = document.createElement('script');
+      sc.src = HOME + 'works_data.js?v=' + Math.floor(Date.now() / 3600e3);   // 每小時換一次，新作品最慢一小時出現
+      sc.onload = () => ok(window.WJ_WORKS || []); sc.onerror = () => ok([]);
+      document.head.appendChild(sc);
+    });
+  }
+  async function rec(cnt) {
+    if (me.dataset.rec === 'off') return;
+    const all = await loadWorks(), self = all.find((w) => w.id === id);
+    // 同分類 2 個＋別的分類 1 個（讓工具和遊戲互相導流）；熱門的機率高一點，但每次打開不一樣
+    const score = (w) => Math.random() * (1 + Math.min(((cnt[w.id] || {}).l || 0) * 3 + ((cnt[w.id] || {}).v || 0) / 5, 30) / 10);
+    const rank = (list) => list.map((w) => [score(w), w]).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
+    const others = all.filter((w) => w.id !== id), same = rank(others.filter((w) => self && w.cat === self.cat)), diff = rank(others.filter((w) => !self || w.cat !== self.cat));
+    const pick = [...same.slice(0, 2), ...diff.slice(0, 1)];
+    for (const w of [...same.slice(2), ...diff.slice(1)]) { if (pick.length >= 3) break; pick.push(w); }
+    if (!pick.length) return;
+    const box = document.createElement('section');
+    box.className = 'wjrec'; box.setAttribute('aria-label', '你可能也喜歡');
+    box.innerHTML = `<h2>你可能也喜歡</h2><div class="g">${pick.map((w) => `<a href="${esc(w.url)}"${/^https:\/\/wujiegames\.com\//.test(w.url) ? '' : ' target="_blank" rel="noopener"'}><i>${w.icon}</i><b>${esc(w.title)}</b><span>${esc(w.tagline)}</span></a>`).join('')}
+      <a class="home" href="${HOME}"><i><svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></svg></i><b>逛創意廣場 →</b><span>更多免費工具、小遊戲和大家的點子</span></a></div>`;
+    const at = document.querySelector('.wjsup') || document.querySelector('footer');
+    if (at) at.parentNode.insertBefore(box, at); else document.body.appendChild(box);
+  }
+  // 意見回饋／贊助：每頁都有，連到創意廣場同一份表單
+  function support() {
+    const q = '?from=' + encodeURIComponent(id);
+    const box = document.createElement('section');
+    box.className = 'wjsup'; box.setAttribute('aria-label', '意見回饋和贊助');
+    box.innerHTML = `<p>覺得好用、發現 bug，或想要什麼新功能？</p><a href="${HOME}${q}#feedback"><svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg>意見回饋</a><a class="sp" href="${HOME}${q}#sponsor"><svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><path d="M10 2v2" /><path d="M14 2v2" /><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" /><path d="M6 2v2" /></svg>贊助支持</a>`;
+    const ft = document.querySelector('footer');
+    if (ft) ft.parentNode.insertBefore(box, ft); else document.body.appendChild(box);
+    // 12-21 v9：意見回饋列後面接「官方 Threads／X」（social.js，帳號只在那個檔改）
+    const s = document.createElement('script'); s.src = '/intro/ideas/social.js?v=1'; s.dataset.theme = 'dark'; document.head.appendChild(s);
+  }
   async function start() {
-    try { navigator.sendBeacon(API, new Blob([JSON.stringify({ op: 'view', id, did })], { type: 'application/json' })); } catch (e) {}
+    support();
+    if (onlySupport) return;
+    beacon({ op: 'view', id, did, s: SRC });
+    let counts = {};
     try {
       const body = { op: 'get', did }; if (code) body.code = code;
       const r = await call(body), c = (r.c || {})[id] || {};
+      counts = r.c || {};
       s.l = c.l || 0; s.sN = c.s || 0; s.liked = (r.mine || []).includes(id);
       if (code && r.codeok) s.faved = (r.fav || []).includes(id); else if (code && !r.codeok) { code = ''; ls.set('wj_code', ''); }
     } catch (e) {}
     draw(); document.body.appendChild(bar);
+    rec(counts);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

@@ -13,6 +13,7 @@
 #   {"op":"get","code":"WJ-…"}                        → 另外回 fav（收藏庫清單）和 codeok（碼存不存在）
 #   收藏碼本身就是鑰匙，伺服器只存雜湊；換裝置輸入同一組碼就看得到同一個收藏庫。
 import hashlib, json, os, re, secrets, sys, threading, time
+import wj_safe   # 12-21 共用安全工具（同資料夾）
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "studio_counts.json")
@@ -521,6 +522,9 @@ def _notify(msg):
 
 
 def _limited(key, n, window):
+    # 12-21 安全標準：key 是 (種類, IP 或帳號)；IP 的話 IPv6 整段 /64 算一人，帳號 ip_key 會原樣回傳
+    if isinstance(key, tuple) and len(key) == 2:
+        key = (key[0], wj_safe.ip_key(key[1]))
     now = time.time()
     q = [t for t in _rate.get(key, []) if now - t < window]
     _rate[key] = q
@@ -601,13 +605,14 @@ def _code(s):
 
 def _star(h, d, items):
     """op=newcode：發一組新的收藏碼；op=star：用收藏碼收藏／取消收藏一個作品"""
-    ip = h.ip(); now = time.time()
+    ip = h.ip(); rk = wj_safe.ip_key(ip); now = time.time()   # 12-21 次數限制用 rk（IPv6 整段算一人），ip 照舊拿去算雜湊
     if d.get("op") == "newcode":
-        q = [t for t in _coderate.get(ip, []) if now - t < 86400]
+        if len(_coderate) > 50_000: _coderate.clear()   # 防止記憶體一直長
+        q = [t for t in _coderate.get(rk, []) if now - t < 86400]
         if len(q) >= CODES_PER_DAY:
-            _coderate[ip] = q
+            _coderate[rk] = q
             return h.json_out(429, {"error": "今天這個網路已經開太多收藏庫了，明天再試。"})
-        q.append(now); _coderate[ip] = q
+        q.append(now); _coderate[rk] = q
         while True:
             raw = "WJ" + "".join(secrets.choice(CODE_ABC) for _ in range(8))
             if _h(raw) not in _db["col"]: break
@@ -645,7 +650,7 @@ def _star(h, d, items):
 #   {"op":"wall","acct":"…(可省略)"} → 牆上的投稿（不含聯絡方式／IP／帳號碼）；{"op":"vote","sid","acct","on"} → 有名字的帳號一則一票
 IDEAS = os.path.join(HERE, "studio_ideas.json")
 ISTATES = {"new": "已收到", "seen": "已看過", "picked": "被挑中", "making": "製作中", "done": "已上線", "pass": "這次沒採用"}
-ITYPES = {"game": "遊戲", "tool": "小工具", "toy": "好玩的網頁", "story": "故事／互動體驗", "other": "其他"}
+ITYPES = {"game": "遊戲", "tool": "小工具", "toy": "好玩的網頁", "story": "故事／互動體驗", "music": "音樂", "other": "其他"}
 _id = {"mt": -1, "d": None}
 
 
@@ -785,7 +790,40 @@ WALL_MAX = 200
 
 
 def _onwall(x):
-    return bool(x.get("pub") and x.get("ok"))
+    return bool(x.get("pub") and x.get("ok") and not x.get("troll"))
+
+
+# 12-21 來亂區：主人手動標「來亂」（後台按鈕／CLI itroll）才出現；名字一律「某位路人」，不給帳號、聯絡、IP、參考、圖片。
+#   只有規則改了之後（TROLL_SINCE 之後）的投稿、或投稿人自己勾了公開的，才能標（投稿頁和條款有寫）。
+#   色情、辱罵、攻擊特定人、有別人個資的不放這裡，直接刪（主人標的時候判斷）。
+TROLL_SINCE = 1797850800   # 2026-12-21 19:00（台灣）規則上線
+TROLL_MAX = 60
+_MASKS = [
+    (re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+", re.A), "〔信箱已遮〕"),
+    (re.compile(r"(https?://|www\.)\S+", re.I), "〔網址已遮〕"),
+    (re.compile(r"\b[\w-]+(\.[\w-]+)*\.(com|net|org|tw|cn|io|me|gg|xyz|top|cc|co|app|site|link|ly|be|jp|kr|hk)\b(/\S*)?", re.I | re.A), "〔網址已遮〕"),
+    (re.compile(r"(line|賴|wechat|微信|vx|qq|tg|telegram|ig|instagram|dc|discord|fb|臉書|推特|twitter|threads)\s*(id|ＩＤ)?\s*[:：=]\s*\S+", re.I), r"\1：〔已遮〕"),
+    (re.compile(r"@[\w.]{2,}"), "@〔已遮〕"),
+    (re.compile(r"\+?\d[\d\s\-()（）]{6,}\d"), "〔號碼已遮〕"),
+]
+
+
+def _mask(s):
+    s = str(s or "")
+    for rx, rep in _MASKS:
+        s = rx.sub(rep, s)
+    return s
+
+
+def _troll_ok(x):
+    return x.get("t", 0) >= TROLL_SINCE or bool(x.get("pub"))
+
+
+def _trolls(h, db):
+    rows = [x for x in db["list"] if x.get("troll")][-TROLL_MAX:][::-1]
+    return h.json_out(200, {"ok": 1, "list": [{"d": time.strftime("%Y-%m-%d", time.localtime(x["t"])), "type": x["type"],
+                                               "title": _mask(x["title"]), "body": _mask(x["body"])} for x in rows]},
+                      [("Cache-Control", "no-store")])
 
 
 def _iview(x):
@@ -846,6 +884,8 @@ def _ideas(h, d):
     db = _iload()
     if d.get("op") in ("wall", "vote"):
         return _wall(h, d, db)
+    if d.get("op") == "trolls":
+        return _trolls(h, db)
     if d.get("op") == "mine":
         acct, name, owner = _who(d.get("acct"))
         if not acct:
@@ -956,7 +996,7 @@ def _admin(h, d, items):
             "sid": x["sid"], "t": x["t"], "type": x["type"], "title": x["title"], "body": x["body"], "ref": x.get("ref", ""),
             "nick": x.get("nick", ""), "contact": x.get("contact", ""), "src": x.get("src", ""), "name": nm[x["acct"]][0] if x.get("acct") else "",
             "st": x.get("st", "new"), "note": x.get("note", ""), "work": x.get("work", ""), "pub": bool(x.get("pub")), "wall": _onwall(x),
-            "votes": len(x.get("vt", [])), "imgs": x.get("imgs", 0),
+            "votes": len(x.get("vt", [])), "imgs": x.get("imgs", 0), "troll": bool(x.get("troll")), "trollok": _troll_ok(x),
             "banned": _banned(x.get("acct", "")) or x.get("ip", "") in bn["ip"]} for x in rows]}, [("Cache-Control", "no-store")])
     if act in ("iset", "idel", "img"):
         x = next((x for x in db["list"] if x["sid"] == str(d.get("sid") or "")), None)
@@ -982,7 +1022,16 @@ def _admin(h, d, items):
             return h.json_out(400, {"error": "作品 id 不在清單裡（studio_items.json）。"})
         if d.get("wall") and not x.get("pub"):
             return h.json_out(400, {"error": "投稿人沒有勾「願意公開」，不能上牆。"})
+        if d.get("troll") and not _troll_ok(x):
+            return h.json_out(400, {"error": "這則是來亂區規則上線前投的、又沒勾公開，不能放來亂區（要的話直接刪）。"})
+        if d.get("wall") and (x.get("troll") and d.get("troll") is None or d.get("troll")):
+            return h.json_out(400, {"error": "來亂區的投稿不能同時上點子牆，先取消來亂。"})
         before = _iview(x)
+        if d.get("troll") is not None:
+            if d.get("troll"):
+                x["troll"] = 1; x.pop("ok", None)
+            else:
+                x.pop("troll", None)
         if d.get("st") is not None:
             x["st"] = d["st"]
         if d.get("note") is not None:
@@ -1000,7 +1049,7 @@ def _admin(h, d, items):
                 x.pop("ok", None)
         _bump(x, before)
         _isave()
-        return h.json_out(200, {"ok": 1, "st": x.get("st", "new"), "wall": _onwall(x)})
+        return h.json_out(200, {"ok": 1, "st": x.get("st", "new"), "wall": _onwall(x), "troll": bool(x.get("troll"))})
     if act == "cmts":
         rows = sorted(((iid, x) for iid, lst in cm["items"].items() for x in lst), key=lambda r: r[1]["t"])[-300:][::-1]
         nm = _names({x["acct"] for _i, x in rows})
@@ -1062,6 +1111,73 @@ def _admin(h, d, items):
     return h.json_out(400, {"error": "bad"})
 
 
+# ---------------- 12-20 來源追蹤（廣告、業配、分享的成效） ----------------
+#   {"op":"view","id":…,"did":…,"s":"gpt01"} → 除了瀏覽數，另外記「這個來源的這台裝置哪幾天來過」
+#   {"op":"use","id":…,"did":…,"s":…}        → 真的用了工具（例如壓完一個檔）；只記日期，不記檔案或內容
+#   s 是網址 ?s= 的代碼，bar.js 會在瀏覽器記 30 天（之後回來也算同一個來源）；沒有來源記成 "-"（當對照組）。
+#   資料 studio_src.json：{來源: {作品id: {裝置雜湊: [第一次來的日期, [來過的日期…], [用過的日期…]]}}}
+#   報表：python3 studio_api.py src [來源] [--id 作品] [--cost 花費]
+SRCF = os.path.join(HERE, "studio_src.json")
+SRC_RE = re.compile(r"^[a-z0-9_-]{2,24}$")
+SRC_MAX_DEV = 30000           # 每個來源×作品最多記幾台裝置（防灌爆）
+_src = {"d": None}
+
+
+def _sload():
+    if _src["d"] is None:
+        try:
+            _src["d"] = json.load(open(SRCF, encoding="utf-8"))
+        except Exception:
+            _src["d"] = {}
+    return _src["d"]
+
+
+def _strack(src, iid, hd, kind):
+    src = src if isinstance(src, str) and SRC_RE.match(src) else "-"
+    day = time.strftime("%Y-%m-%d", time.gmtime(time.time() + 8 * 3600))   # 台灣日期
+    m = _sload().setdefault(src, {}).setdefault(iid, {})
+    r = m.get(hd)
+    if r is None:
+        if len(m) >= SRC_MAX_DEV:
+            return
+        r = m[hd] = [day, [], []]
+    lst = r[1] if kind == "v" else r[2]
+    if day in lst:
+        return
+    lst.append(day); del lst[:-60]
+    tmp = SRCF + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(_src["d"], f, separators=(",", ":"))
+    os.replace(tmp, SRCF)
+
+
+def _sreport(args):
+    S = _sload()
+    want = next((a for a in args if not a.startswith("--")), "")
+    opt = {args[i]: args[i + 1] for i in range(len(args) - 1) if args[i] in ("--id", "--cost")}
+    cost = float(opt.get("--cost", 0) or 0)
+    if not S:
+        print("還沒有任何來源資料"); return
+    for src in sorted(S):
+        if want and src != want:
+            continue
+        for iid, m in sorted(S[src].items(), key=lambda kv: -len(kv[1])):
+            if opt.get("--id") and iid != opt["--id"]:
+                continue
+            n = len(m)
+            used = sum(1 for r in m.values() if r[2])
+            back = sum(1 for r in m.values() if any(d > r[0] for d in r[1] + r[2]))
+            pct = lambda x: "%d%%" % round(x * 100 / n) if n else "-"
+            print("來源 %-12s 作品 %-10s 進來 %d 台裝置｜真的用了 %d（%s）｜隔天以後又回來 %d（%s）" % (src, iid, n, used, pct(used), back, pct(back)))
+            if want:
+                days = sorted({r[0] for r in m.values()})
+                for d in days:
+                    rs = [r for r in m.values() if r[0] == d]
+                    print("    %s 第一次來 %d｜其中用了 %d" % (d[5:], len(rs), sum(1 for r in rs if r[2])))
+                if cost:
+                    print("    花費 %.0f → 每個進來的 %.1f、每個真的用了的 %s" % (cost, cost / n if n else 0, "%.1f" % (cost / used) if used else "（沒有人用）"))
+
+
 ERRLOG = os.path.join(HERE, "studio_api.log")
 _err = {"last": 0}
 
@@ -1109,7 +1225,7 @@ def _handle(h, path):
                 out["codeok"] = col is not None
                 out["fav"] = [i for i in (col or []) if i in items]
             return h.json_out(200, out, [("Cache-Control", "no-store")])
-        if op in ("submit", "mine", "wall", "vote"):
+        if op in ("submit", "mine", "wall", "vote", "trolls"):
             return _ideas(h, d)
         if op == "adm":
             return _admin(h, d, items)
@@ -1118,27 +1234,33 @@ def _handle(h, path):
         if op in ("clist", "cpost", "cdel", "creport"):
             return _comment(h, d, items)
         if op in ("newcode", "star"):
-            ip = h.ip(); now = time.time()
-            q = [t for t in _rate.get(ip, []) if now - t < 3600]
+            ip = h.ip(); rk = wj_safe.ip_key(ip); now = time.time()   # 12-21 次數限制用 rk（IPv6 整段算一人），ip 照舊拿去算雜湊
+            q = [t for t in _rate.get(rk, []) if now - t < 3600]
             if len(q) >= OPS_PER_HOUR:
-                _rate[ip] = q
+                _rate[rk] = q
                 return h.json_out(429, {"error": "太頻繁了，等一下再試。"})
-            q.append(now); _rate[ip] = q
+            q.append(now); _rate[rk] = q
             return _star(h, d, items)
         iid = d.get("id")
-        if op not in ("view", "like") or iid not in items or not did:
+        # 12-21 創意廣場首頁瀏覽：id="_home"，只允許 view（記瀏覽數＋來源報表，不會出現在作品清單）
+        if op not in ("view", "like", "use") or not did or (iid not in items and not (op == "view" and iid == "_home")):
             return h.json_out(400, {"error": "bad"})
-        ip = h.ip(); now = time.time()
-        q = [t for t in _rate.get(ip, []) if now - t < 3600]
+        ip = h.ip(); rk = wj_safe.ip_key(ip); now = time.time()   # 12-21 次數限制用 rk（IPv6 整段算一人），ip 照舊拿去算雜湊
+        q = [t for t in _rate.get(rk, []) if now - t < 3600]
         if len(q) >= OPS_PER_HOUR:
-            _rate[ip] = q
+            _rate[rk] = q
             return h.json_out(429, {"error": "太頻繁了，等一下再試。"})
-        q.append(now); _rate[ip] = q
-        if len(_rate) > 5000:   # 防止記憶體一直長
-            for k in [k for k, v in _rate.items() if not v or now - v[-1] > 3600]:
+        q.append(now); _rate[rk] = q
+        if len(_rate) > 5000:   # 防止記憶體一直長（12-21 窗口最長一天，所以一天沒動才清）
+            for k in [k for k, v in _rate.items() if not v or now - v[-1] > 86400]:
                 _rate.pop(k, None)
-        hd = _h(did); c = _db["c"].setdefault(iid, {"v": 0, "l": 0})
+        hd = _h(did)
+        c = _db["c"].setdefault(iid, {"v": 0, "l": 0}) if op != "use" else None
+        if op == "use":
+            _strack(d.get("s"), iid, hd, "u")
+            return h.json_out(200, {"ok": 1})
         if op == "view":
+            _strack(d.get("s"), iid, hd, "v")
             day = time.strftime("%Y-%m-%d")
             if _seen["day"] != day:
                 _seen["day"] = day; _seen["set"] = set()
@@ -1179,10 +1301,12 @@ if __name__ == "__main__":   # 主人管理留言：python3 studio_api.py clist 
                     else: x.pop("hid", None); x["rep"] = []
         if hit: _csave()
         print("ok" if hit else "找不到 " + a[1])
+    elif a[0] == "src":   # 來源成效：python3 studio_api.py src [來源] [--id 作品] [--cost 花費]
+        _sreport(a[1:])
     elif a[0] == "ilist":   # 投稿：python3 studio_api.py ilist [全部]
         rows = _iload()["list"]
         for x in (rows if len(a) > 1 else rows[-30:]):
-            wl = "[牆上 %d票] " % len(x.get("vt", [])) if _onwall(x) else "[想公開，待核准] " if x.get("pub") else ""
+            wl = "[來亂區] " if x.get("troll") else "[牆上 %d票] " % len(x.get("vt", [])) if _onwall(x) else "[想公開，待核准] " if x.get("pub") else ""
             print("%s  %s  %-6s %-4s %s  %s%s%s" % (x["sid"], time.strftime("%m-%d %H:%M", time.localtime(x["t"])), ISTATES.get(x.get("st", "new"), "?"),
                                                   ITYPES.get(x["type"], "?"), x.get("name") or "（匿名）", wl, x["title"], ("  → " + x["work"]) if x.get("work") else ""))
     elif a[0] == "mkowner" and len(a) > 1:   # 開管理員帳號：帳號碼直接傳主人 TG，不印在畫面上
@@ -1230,10 +1354,22 @@ if __name__ == "__main__":   # 主人管理留言：python3 studio_api.py clist 
             b = _iview(x); x.pop("ok", None); _bump(x, b); _isave(); print("ok 已從點子牆拿下", x["sid"])
         elif not x.get("pub"):
             print("投稿人沒有勾「願意公開」，不能上牆：" + x["sid"])
+        elif x.get("troll"):
+            print("這則在來亂區，先 itroll %s off 再上牆" % x["sid"])
         else:
             b = _iview(x); x["ok"] = 1
             if x.get("st", "new") == "new": x["st"] = "seen"
             _bump(x, b); _isave(); print("ok 已上點子牆", x["sid"], x["title"])
+    elif a[0] == "itroll" and len(a) > 1:   # 來亂區：python3 studio_api.py itroll <編號> [off]
+        db = _iload(); x = next((x for x in db["list"] if x["sid"] == a[1]), None)
+        if not x:
+            print("找不到 " + a[1])
+        elif len(a) > 2 and a[2] == "off":
+            x.pop("troll", None); _isave(); print("ok 已從來亂區拿下", x["sid"])
+        elif not _troll_ok(x):
+            print("這則是規則上線前投的、又沒勾公開，不能放來亂區（要的話 idel 刪掉）：" + x["sid"])
+        else:
+            x["troll"] = 1; x.pop("ok", None); _isave(); print("ok 已放進來亂區（名字顯示「某位路人」）", x["sid"], _mask(x["title"]))
     elif a[0] in ("istatus", "ilink") and len(a) > 2:
         db = _iload(); x = next((x for x in db["list"] if x["sid"] == a[1]), None)
         if not x:
@@ -1249,4 +1385,4 @@ if __name__ == "__main__":   # 主人管理留言：python3 studio_api.py clist 
                 x["work"] = a[2]; x["st"] = "done"
             _bump(x, b); _isave(); print("ok", x["sid"], ISTATES[x["st"]], x.get("note", ""), x.get("work", ""))
     else:
-        print("用法：python3 studio_api.py clist | chide/cshow/cdel <編號> | ilist | istatus <編號> <new/seen/picked/making/done/pass> [一句話] | ilink <編號> <作品id> | ipub <編號> [off] | idel <編號> | mkowner <名字> | owners | adel <名字> | aclr <名字>")
+        print("用法：python3 studio_api.py src [來源] [--id 作品] [--cost 花費] | clist | chide/cshow/cdel <編號> | ilist | istatus <編號> <new/seen/picked/making/done/pass> [一句話] | ilink <編號> <作品id> | ipub <編號> [off] | itroll <編號> [off] | idel <編號> | mkowner <名字> | owners | adel <名字> | aclr <名字>")

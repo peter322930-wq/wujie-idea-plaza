@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script>if(location.hostname==="wujiegames.com"&&location.pathname.indexOf("/intro/ideas/tools/")===0)location.replace("/"+location.pathname.split("/")[4]+"/"+location.search+location.hash)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CSV 和 JSON 互轉｜無界免費工具箱</title>
+<meta name="description" content="免費線上 CSV 轉 JSON、JSON 轉 CSV：自動判斷逗號、Tab、分號，第一列當欄位名稱，下載的 CSV 用 Excel 打開中文不會亂碼。不會上傳。">
+<meta name="theme-color" content="#0c0a08">
+<link rel="canonical" href="https://wujiegames.com/csv/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="無界創業工作室">
+<meta property="og:url" content="https://wujiegames.com/csv/">
+<meta property="og:title" content="CSV 和 JSON 互轉｜無界免費工具箱">
+<meta property="og:description" content="CSV 轉 JSON、JSON 轉 CSV，Excel 打開中文不亂碼。免費、不用註冊、不上傳。">
+<meta property="og:image" content="https://wujiegames.com/intro/ideas/og/home.png?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/intro/ideas/works/works.css">
+<link rel="stylesheet" href="/intro/ideas/tools/tools.css?v=5">
+<script src="/intro/ideas/i18n.js?v=29" data-pack="tools"></script>
+<link rel="icon" href="/intro/ideas/icon/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/intro/ideas/icon/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/intro/ideas/icon/apple-touch-icon.png">
+</head>
+<body>
+<header><div class="wrap"><div data-langbox></div>
+  <div class="tag"><a href="/tools/">無界免費工具箱</a> · 開發</div>
+  <h1>CSV 和 JSON 互轉</h1>
+  <p class="lead">試算表匯出的 CSV 轉成程式用的 JSON，或反過來把 JSON 變成可以用 Excel 打開的表格。</p>
+</div></header>
+
+<main class="wrap">
+  <div class="bar" style="margin:6px 0 10px">
+    <div class="seg" role="group" aria-label="轉換方向"><button type="button" data-m="c2j" class="on">CSV → JSON</button><button type="button" data-m="j2c">JSON → CSV</button></div>
+    <label class="btn ghost" for="file" style="display:inline-flex;align-items:center;cursor:pointer">開啟檔案</label><input type="file" id="file" accept=".csv,.tsv,.txt,.json,text/csv,application/json" hidden>
+  </div>
+  <textarea class="big mono" id="inp" translate="no" aria-label="輸入" spellcheck="false"></textarea>
+  <div class="opts" id="cOpts">
+    <label>分隔符號 <select id="sep" class="inl"><option value="auto">自動判斷</option><option value=",">逗號 ,</option><option value="&#9;">Tab</option><option value=";">分號 ;</option><option value="|">直線 |</option></select></label>
+    <label><input type="checkbox" id="head" checked>第一列是欄位名稱</label>
+    <label><input type="checkbox" id="numb" checked>數字轉成數字</label>
+  </div>
+  <div class="opts" id="jOpts" hidden>
+    <label>分隔符號 <select id="sep2" class="inl"><option value=",">逗號 ,</option><option value="&#9;">Tab</option><option value=";">分號 ;</option></select></label>
+    <label><input type="checkbox" id="bom" checked>下載時讓 Excel 正確顯示中文（加 BOM）</label>
+  </div>
+  <p class="err" id="err" hidden></p>
+  <p class="note" id="ok" hidden></p>
+  <h2>結果</h2>
+  <textarea class="big mono" id="out" translate="no" readonly aria-label="結果" spellcheck="false"></textarea>
+  <div class="bar"><button class="btn alt" id="copy">複製結果</button><button class="btn ghost" id="dl">下載檔案</button><button class="btn ghost" id="swap">把結果放回上面</button><button class="btn ghost" id="clear">清空</button></div>
+</main>
+
+<footer><div class="wrap" data-tb>全部在你的瀏覽器裡轉換，不會上傳。<br>
+<a href="/tools/">← 回無界免費工具箱</a>：免費、不用註冊、不限次數。</div></footer>
+
+<script src="/intro/ideas/tools/kit.js?v=1"></script>
+<script>
+(() => {
+  'use strict';
+  const { $, T, copy, toast, store, num } = WJK;
+  const inp = $('#inp'), out = $('#out'), err = $('#err'), ok = $('#ok');
+  let mode = 'c2j';
+  function guessSep(s) {
+    const first = s.split(/\r?\n/).slice(0, 5).join('\n'), cands = [',', '\t', ';', '|'];
+    let best = ',', n = -1;
+    for (const c of cands) { const k = first.split(c).length; if (k > n) { n = k; best = c; } }
+    return best;
+  }
+  function parseCSV(s, sep) {   // RFC 4180：雙引號包住的欄位可以有逗號、換行，"" 代表一個雙引號
+    const rows = []; let row = [], f = '', q = false, i = 0;
+    if (s.charCodeAt(0) === 0xfeff) i = 1;
+    for (; i < s.length; i++) {
+      const c = s[i];
+      if (q) { if (c === '"') { if (s[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; continue; }
+      if (c === '"' && f === '') q = true;
+      else if (c === sep) { row.push(f); f = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && s[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+      else f += c;
+    }
+    if (q) throw new Error(T('有一個雙引號沒有關起來'));
+    if (f !== '' || row.length) { row.push(f); rows.push(row); }
+    return rows.filter((r) => !(r.length === 1 && r[0] === ''));
+  }
+  const conv = (v) => ($('#numb').checked && /^-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?$/.test(v) && v.length < 16 ? Number(v) : v);
+  function cell(v, sep) {
+    if (v === null || v === undefined) return '';
+    if (typeof v === 'object') v = JSON.stringify(v);
+    v = String(v);
+    return /["\r\n]/.test(v) || v.includes(sep) || /^\s|\s$/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  function run() {
+    err.hidden = ok.hidden = true; out.value = '';
+    const v = inp.value; if (!v.trim()) return;
+    try {
+      if (mode === 'c2j') {
+        const sv = $('#sep').value, sep = sv === 'auto' ? guessSep(v) : sv, rows = parseCSV(v, sep);
+        let data;
+        if ($('#head').checked && rows.length) {
+          const h = rows[0].map((x, i) => x.trim() || T('欄位{0}', i + 1));
+          data = rows.slice(1).map((r) => Object.fromEntries(h.map((k, i) => [k, conv(r[i] === undefined ? '' : r[i])])));
+        } else data = rows.map((r) => r.map(conv));
+        out.value = JSON.stringify(data, null, 2);
+        ok.textContent = T('轉好了：{0} 筆資料、{1} 個欄位（分隔符號：{2}）', num(data.length), (rows[0] || []).length, sep === '\t' ? 'Tab' : sep); ok.hidden = false;
+      } else {
+        let d = JSON.parse(v); const sep = $('#sep2').value;
+        if (!Array.isArray(d)) d = [d];
+        let lines;
+        if (d.every((x) => Array.isArray(x))) lines = d.map((r) => r.map((x) => cell(x, sep)).join(sep));
+        else {
+          const keys = []; for (const o of d) if (o && typeof o === 'object') for (const k of Object.keys(o)) if (!keys.includes(k)) keys.push(k);
+          if (!keys.length) throw new Error(T('JSON 要是陣列，裡面放物件或陣列'));
+          lines = [keys.map((k) => cell(k, sep)).join(sep), ...d.map((o) => keys.map((k) => cell(o && typeof o === 'object' ? o[k] : o, sep)).join(sep))];
+        }
+        out.value = lines.join('\r\n');
+        ok.textContent = T('轉好了：{0} 列', num(lines.length)); ok.hidden = false;
+      }
+      store.set('csv_' + mode, v.length < 200000 ? v : '');
+    } catch (e) { err.textContent = e instanceof SyntaxError ? T('JSON 格式不對，可以先用 JSON 格式化工具檢查：') + ' ' + e.message : e.message; err.hidden = false; }
+  }
+  function setMode(m) {
+    mode = m; document.querySelectorAll('.seg button').forEach((x) => x.classList.toggle('on', x.dataset.m === m));
+    $('#cOpts').hidden = m !== 'c2j'; $('#jOpts').hidden = m !== 'j2c';
+    inp.placeholder = m === 'c2j' ? T('貼上 CSV，例如：') + '\n' + T('名字') + ',' + T('分數') + '\n' + T('小明') + ',90' : T('貼上 JSON，例如：') + ' [{"' + T('名字') + '":"' + T('小明') + '","' + T('分數') + '":90}]';
+  }
+  document.querySelectorAll('.seg button').forEach((b) => b.onclick = () => { setMode(b.dataset.m); inp.value = store.get('csv_' + mode); run(); });
+  inp.addEventListener('input', run);
+  document.querySelectorAll('.opts input, .opts select').forEach((x) => x.addEventListener('change', run));
+  $('#copy').onclick = () => copy(out.value);
+  $('#clear').onclick = () => { inp.value = ''; run(); inp.focus(); };
+  $('#swap').onclick = () => { if (!out.value) return; const v = out.value; setMode(mode === 'c2j' ? 'j2c' : 'c2j'); inp.value = v; run(); };
+  $('#file').onchange = (e) => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    if (f.size > 20 * 1024 * 1024) { toast(T('檔案超過 20 MB')); return; }
+    f.text().then((t) => { setMode(/\.json$/i.test(f.name) || /^\s*[\[{]/.test(t) ? 'j2c' : 'c2j'); inp.value = t; run(); });
+  };
+  $('#dl').onclick = () => {
+    if (!out.value) { toast(T('沒有內容可以下載')); return; }
+    const csv = mode === 'j2c', a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([(csv && $('#bom').checked ? '﻿' : '') + out.value], { type: csv ? 'text/csv' : 'application/json' }));
+    a.download = csv ? 'data.csv' : 'data.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  };
+  setMode('c2j');
+  inp.value = store.get('csv_c2j');
+  run();
+})();
+</script>
+<script src="/intro/ideas/works/bar.js?v=10" data-id="csv"></script>
+</body>
+</html>

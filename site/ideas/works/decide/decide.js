@@ -3,7 +3,7 @@
   'use strict';
   const MODES = {
     launch: {
-      icon: '🚀', name: '要推出或改一個東西', short: '新功能、新規則、新活動、調價格……動手前先想它會怎麼出包。',
+      icon: '<svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="color:#c9a45a;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" /><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09" /><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z" /><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05" /></svg>', name: '要推出或改一個東西', short: '新功能、新規則、新活動、調價格……動手前先想它會怎麼出包。',
       lead: '先假設它已經失敗了，再回頭找原因。這叫「事前驗屍」，比事後檢討便宜多了。',
       steps: [
         { k: 'what', t: 'text', title: '你要做什麼？', ph: '例：下個月把會員費從 99 元調到 149 元' },
@@ -20,7 +20,7 @@
         L.list('可能被鑽的漏洞', d.abuse, (r) => r.how + (r.stop ? ' ' + T('→ 擋：{0}', r.stop) : '')), L.head('一週後', d.week), L.head('一個月後', d.month), L.head('之後要盯', d.watch)],
     },
     why: {
-      icon: '🔁', name: '問題一直發生，找不到原因', short: '修好了又壞、同樣的錯一直犯，找出真正能動手改的那個原因。',
+      icon: '<svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="color:#c9a45a;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><path d="m17 2 4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" /><path d="M21 13v1a4 4 0 0 1-4 4H3" /></svg>', name: '問題一直發生，找不到原因', short: '修好了又壞、同樣的錯一直犯，找出真正能動手改的那個原因。',
       lead: '連問「為什麼」，問到一個你能實際動手改的原因就停。不一定剛好五次。',
       steps: [
         { k: 'prob', t: 'text', title: '發生了什麼問題？', hint: '只寫看得到的事實，先不要猜原因。', ph: '例：這個月第三次忘記繳信用卡費' },
@@ -32,7 +32,7 @@
       out: (d, L) => [L.head('問題', d.prob), L.list('往下問', d.whys, (r, i) => T('為什麼{0}：{1}', i + 1, r.a)), L.head('根本原因', d.root), L.head('修法', d.fix), L.head('教訓', d.lesson)],
     },
     first: {
-      icon: '🧱', name: '卡住了，越想越複雜', short: '回到最基本：什麼一定要成立？其他都可以拿掉重想。',
+      icon: '<svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="color:#c9a45a;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M12 9v6" /><path d="M16 15v6" /><path d="M16 3v6" /><path d="M3 15h18" /><path d="M3 9h18" /><path d="M8 15v6" /><path d="M8 3v6" /></svg>', name: '卡住了，越想越複雜', short: '回到最基本：什麼一定要成立？其他都可以拿掉重想。',
       lead: '把「一直以來都這樣做」的習慣拿掉，只留下真的非成立不可的條件，再找最簡單的做法。',
       steps: [
         { k: 'stuck', t: 'text', title: '你卡在什麼事情上？' },
@@ -43,7 +43,7 @@
       out: (d, L) => [L.head('卡住的事', d.stuck), L.list('一定要成立', d.must, (r) => r.a), L.list('可以拿掉的假設', d.habit, (r) => r.a), L.head('最簡單的做法', d.simple)],
     },
     moscow: {
-      icon: '📋', name: '事情太多，排不出順序', short: '把待辦分成「一定要、應該要、可以做、這次不做」。',
+      icon: '<svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="color:#c9a45a;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><path d="M13 5h8" /><path d="M13 12h8" /><path d="M13 19h8" /><path d="m3 17 2 2 4-4" /><path d="m3 7 2 2 4-4" /></svg>', name: '事情太多，排不出順序', short: '把待辦分成「一定要、應該要、可以做、這次不做」。',
       lead: '「一定要」只放不做就會出大事的：卡住別人、跟錢或資料有關、有人在等的。',
       steps: [
         { k: 'goal', t: 'text', title: '這次的目標或期限是什麼？', ph: '例：週五前讓網站可以收訂單' },
@@ -54,7 +54,7 @@
         L.list(c, (d.items || []).filter((r) => (r.c || '一定要') === c), (r) => r.a + (r.r ? (W ? ' (' + r.r + ')' : '（' + r.r + '）') : '')))],
     },
     ab: {
-      icon: '⚖️', name: '要在 A 和 B 之間選', short: '選了一個，就等於放棄另一個。把代價攤開來比。',
+      icon: '<svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="color:#c9a45a;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><path d="M12 3v18" /><path d="m19 8 3 8a5 5 0 0 1-6 0zV7" /><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1" /><path d="m5 8 3 8a5 5 0 0 1-6 0zV7" /><path d="M7 21h10" /></svg>', name: '要在 A 和 B 之間選', short: '選了一個，就等於放棄另一個。把代價攤開來比。',
       lead: '每一項都比一下兩邊；最後一定要寫你選哪個，不要停在「看情況」。',
       steps: [
         { k: 'a', t: 'text', title: '選項 A', ph: '例：這個月專心做新功能' },
@@ -68,7 +68,7 @@
         L.head('A', d.a), L.head('B', d.b), L.list('比較', d.cmp, (r) => W ? `${r.x} | A: ${r.pa || '—'} | B: ${r.pb || '—'}` : `${r.x}｜A：${r.pa || '—'}｜B：${r.pb || '—'}`)],
     },
     idea: {
-      icon: '💡', name: '有個點子，要不要做', short: '先替它講最好的話，再找最狠的反對，最後一定要下結論。',
+      icon: '<svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="color:#c9a45a;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></svg>', name: '有個點子，要不要做', short: '先替它講最好的話，再找最狠的反對，最後一定要下結論。',
       lead: '先當它最強的支持者，再當最兇的反對者。兩邊都講到最好，判斷才不會被情緒帶走。',
       steps: [
         { k: 'idea', t: 'text', title: '點子是什麼？' },
@@ -98,7 +98,7 @@
     mode = m; const M = MODES[m];
     try { data = JSON.parse(localStorage.getItem(KEY(m)) || '{}'); } catch (e) { data = {}; }
     for (const st of M.steps) if (st.t === 'list' && !Array.isArray(data[st.k])) data[st.k] = Array.from({ length: st.rows }, (_, i) => blankRow(st, i));
-    $('wtitle').textContent = M.icon + ' ' + M.name; $('wlead').textContent = M.lead;
+    $('wtitle').textContent = M.name; $('wlead').textContent = M.lead;
     render(); $('pick').hidden = true; $('work').hidden = false; $('result').hidden = true;
     history.replaceState(null, '', '#' + m); window.scrollTo(0, 0);
   }

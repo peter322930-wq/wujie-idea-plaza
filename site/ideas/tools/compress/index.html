@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script>if(location.hostname==="wujiegames.com"&&location.pathname.indexOf("/intro/ideas/tools/")===0)location.replace("/"+location.pathname.split("/")[4]+"/"+location.search+location.hash)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>壓縮圖片、影片和音檔到指定大小｜無界免費工具箱</title>
+<meta name="description" content="免費線上壓縮圖片和影片：選 200KB、1MB，或 Discord 10MB、Email 25MB，檔案自動壓到剛好在大小限制以內。一次多張、支援 iPhone HEIC，影片直接在手機或電腦上壓，不會上傳、沒有浮水印。">
+<meta name="theme-color" content="#0c0a08">
+<link rel="canonical" href="https://wujiegames.com/compress/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="無界創業工作室">
+<meta property="og:url" content="https://wujiegames.com/compress/">
+<meta property="og:title" content="壓縮圖片和影片到指定大小｜無界免費工具箱">
+<meta property="og:description" content="照片壓到 200KB、影片壓到 Discord 10MB、Email 25MB，選好大小就自動壓到剛好傳得上去。不會上傳、沒有浮水印。">
+<meta property="og:image" content="https://wujiegames.com/intro/ideas/og/compress.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://wujiegames.com/intro/ideas/og/compress.png?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/intro/ideas/works/works.css">
+<link rel="stylesheet" href="/intro/ideas/tools/tools.css?v=5">
+<script src="/intro/ideas/i18n.js?v=29" data-pack="tools"></script>
+<link rel="icon" href="/intro/ideas/icon/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/intro/ideas/icon/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/intro/ideas/icon/apple-touch-icon.png">
+</head>
+<body>
+<header><div class="wrap"><div data-langbox></div>
+  <div class="tag"><a href="/tools/">無界免費工具箱</a> · 圖片・影片・音檔</div>
+  <h1>壓縮圖片、影片和音檔到指定大小</h1>
+  <p class="lead">報名表、學校平台、email、Discord 都有大小限制？選一個大小，照片、影片和音檔就自動壓到剛好在限制以內。全部在你的手機或電腦上處理，不用上傳，影片再大也不用等它傳完。</p>
+</div></header>
+
+<main class="wrap">
+  <div class="seg" role="tablist" aria-label="要壓縮什麼" id="mode" style="margin:4px 0 2px">
+    <button type="button" data-m="img" role="tab"><svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></svg> 圖片</button><button type="button" data-m="vid" role="tab"><svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M7 3v18" /><path d="M3 7.5h4" /><path d="M3 12h18" /><path d="M3 16.5h4" /><path d="M17 3v18" /><path d="M17 7.5h4" /><path d="M17 16.5h4" /></svg> 影片</button><button type="button" data-m="aud" role="tab"><svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg> 音檔</button>
+  </div>
+
+  <!-- ===== 圖片設定 ===== -->
+  <div class="panel" id="imgOpts">
+    <h2>1. 照片要壓到多大</h2>
+    <div class="seg wrapseg" role="group" aria-label="目標大小" id="sizes">
+      <button type="button" data-kb="100">100 KB</button><button type="button" data-kb="200">200 KB</button><button type="button" data-kb="500">500 KB</button><button type="button" data-kb="1024">1 MB</button><button type="button" data-kb="2048">2 MB</button><button type="button" data-kb="custom">自己填</button>
+    </div>
+    <div class="opts" id="customBox" hidden>
+      <label>每張最大 <input type="number" id="cNum" min="10" max="50000" step="1" value="300" style="width:110px" inputmode="decimal"> <select id="cUnit" class="inl"><option value="1">KB</option><option value="1024">MB</option></select></label>
+    </div>
+    <div class="opts">
+      <label>輸出格式 <select id="fmt" class="inl"><option value="image/jpeg">JPG（最通用）</option><option value="image/webp">WebP（更小，保留透明背景）</option></select></label>
+      <label>最長邊 <select id="maxSide" class="inl"><option value="0">不限（需要時才自動縮小）</option><option value="3840">3840 px</option><option value="2560">2560 px</option><option value="1920">1920 px</option><option value="1280">1280 px</option><option value="1080">1080 px</option><option value="800">800 px</option></select></label>
+    </div>
+    <p class="note">1 KB 以 1024 位元組計算，會比限制再小一點，確保傳得上去。照片裡的拍攝地點、時間、相機型號等資訊會一起清掉。</p>
+  </div>
+
+  <!-- ===== 影片設定 ===== -->
+  <div class="panel" id="vidOpts" hidden>
+    <h2>1. 影片要壓到多大</h2>
+    <div class="seg wrapseg" role="group" aria-label="目標大小" id="vsizes">
+      <button type="button" data-mb="8">8 MB</button><button type="button" data-mb="10">10 MB（Discord）</button><button type="button" data-mb="25">25 MB（Email）</button><button type="button" data-mb="50">50 MB</button><button type="button" data-mb="100">100 MB</button><button type="button" data-mb="custom">自己填</button>
+    </div>
+    <div class="opts" id="vCustomBox" hidden>
+      <label>最大 <input type="number" id="vNum" min="0.1" max="4000" step="any" value="15" style="width:110px" inputmode="decimal"> MB</label>
+    </div>
+    <div class="opts">
+      <label>解析度 <select id="vRes" class="inl"><option value="auto">自動（依大小挑最清楚的）</option><option value="1080">最高 1080p</option><option value="720">最高 720p</option><option value="480">最高 480p</option><option value="360">最高 360p</option></select></label>
+      <label><input type="checkbox" id="vMute">去掉聲音（畫面會更清楚一點）</label>
+    </div>
+    <p class="note">用你的瀏覽器內建的影片編碼器壓縮，輸出 MP4。影片越長、越大要越久，壓縮時請不要關掉這個頁面或讓手機鎖螢幕。1 MB 以 1024 KB 計算，會再留一點空間。</p>
+    <p class="err" id="vNoSupport" hidden>這個瀏覽器不支援在網頁裡壓縮影片。請改用最新版的 Chrome、Edge 或 Safari（iPhone 要 iOS 16.4 以上）。</p>
+  </div>
+
+  <!-- ===== 音檔設定（2026-12-22） ===== -->
+  <div class="panel" id="audOpts" hidden>
+    <h2>1. 音檔要壓到多大</h2>
+    <div class="seg wrapseg" role="group" aria-label="目標大小" id="asizes">
+      <button type="button" data-mb="1">1 MB</button><button type="button" data-mb="3">3 MB</button><button type="button" data-mb="5">5 MB</button><button type="button" data-mb="10">10 MB（Discord）</button><button type="button" data-mb="25">25 MB（Email）</button><button type="button" data-mb="custom">自己填</button>
+    </div>
+    <div class="opts" id="aCustomBox" hidden>
+      <label>最大 <input type="number" id="aNum" min="0.05" max="4000" step="any" value="8" style="width:110px" inputmode="decimal"> MB</label>
+    </div>
+    <p class="note">MP3、WAV、FLAC、M4A 都可以放，影片也可以，會只留下聲音。空間夠時輸出 M4A；檔案很長、限制很小時改輸出 Opus 格式（.ogg，同樣大小音質比較好）並改成單聲道，講話還是聽得清楚。</p>
+    <p class="err" id="aNoSupport" hidden>這個瀏覽器不支援在網頁裡壓縮音檔。請改用最新版的 Chrome、Edge 或 Safari。</p>
+  </div>
+
+  <div class="panel" id="drop" style="text-align:center;border-style:dashed">
+    <h2 style="text-align:left" id="dropH">2. 放照片進來</h2>
+    <p style="margin:0 0 12px" id="dropP">把檔案拖到這裡，或按 Ctrl+V 貼上截圖。可以一次選很多個。</p>
+    <label class="btn" for="file" style="display:inline-flex;align-items:center;cursor:pointer" id="pickL">選擇檔案</label>
+    <input type="file" id="file" accept="image/*,video/*,audio/*,.heic,.heif,.mov,.mkv,.mp3,.m4a,.wav,.flac,.ogg,.opus" multiple hidden>
+  </div>
+  <p class="err" id="err" hidden></p>
+
+  <div id="vresBox" hidden>
+    <h2 id="vsum" style="margin:18px 0 8px;font-size:17px"></h2>
+    <div class="bar" style="margin:0"><button class="btn ghost" id="vstop" hidden>停止</button><button class="btn ghost" id="vredo" hidden>用新設定重新壓縮</button><button class="btn ghost" id="vclear">清空影片</button></div>
+    <div id="vlist" class="imglist"></div>
+  </div>
+
+  <div id="aresBox" hidden>
+    <h2 id="asum" style="margin:18px 0 8px;font-size:17px"></h2>
+    <div class="bar" style="margin:0"><button class="btn ghost" id="aredo" hidden>用新設定重新壓縮</button><button class="btn ghost" id="aclear">清空音檔</button></div>
+    <div id="alist" class="imglist"></div>
+  </div>
+
+  <div id="resBox" hidden>
+    <h2 id="sum" style="margin:18px 0 8px;font-size:17px"></h2>
+    <div class="bar" style="margin:0">
+      <button class="btn alt" id="zip">全部下載（ZIP）</button><button class="btn ghost" id="redo" hidden>用新設定重新壓縮</button><button class="btn ghost" id="clear">清空照片</button>
+    </div>
+    <div id="list" class="imglist"></div>
+  </div>
+</main>
+
+<footer><div class="wrap" data-tb>照片、影片和音檔只在你的瀏覽器裡壓縮，不會上傳。影片和音檔用 Mediabunny（MPL-2.0）處理，iPhone 的 HEIC 照片用 heic-to（LGPL-3.0，內含 libheif）讀取，打包下載用 fflate（MIT）。<br>
+<a href="/tools/">← 回無界免費工具箱</a>：免費、不用註冊、不限次數、沒有浮水印。</div></footer>
+
+<script src="/intro/ideas/tools/kit.js?v=1"></script>
+<script>
+(() => {
+  'use strict';
+  const { $, T, toast, store } = WJK;
+  const LIB = '/intro/ideas/tools/lib/';
+  const fmtSize = (n) => (n >= 1048576 ? (n / 1048576).toFixed(2) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
+  const baseName = (n) => n.replace(/\.[^.]+$/, '') || 'file';
+  function loadScript(src) {
+    return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('load')); document.head.appendChild(s); });
+  }
+  const dl = (url, name) => { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+
+  // ================= 模式（圖片／影片） =================
+  const isHeicName = (f) => /\.(heic|heif)$/i.test(f.name) || /heic|heif/i.test(f.type);
+  const isVideo = (f) => /^video\//.test(f.type) || /\.(mp4|mov|m4v|webm|mkv)$/i.test(f.name);
+  const isImage = (f) => !isVideo(f) && (/^image\//.test(f.type) || isHeicName(f));
+  const isAudio = (f) => /^audio\//.test(f.type) || /\.(mp3|m4a|aac|wav|flac|ogg|opus|oga|weba)$/i.test(f.name);
+  let mode = /^\/compress-video/.test(location.pathname) || /[?&]t=video/.test(location.search) ? 'vid'
+    : /[?&]t=audio/.test(location.search) ? 'aud'
+    : /^\/compress-image/.test(location.pathname) || /[?&]t=image/.test(location.search) ? 'img' : store.get('cp_mode', 'img');
+  function setMode(m) {
+    mode = m; store.set('cp_mode', m);
+    document.querySelectorAll('#mode button').forEach((b) => { b.classList.toggle('on', b.dataset.m === m); b.setAttribute('aria-selected', b.dataset.m === m); });
+    $('#imgOpts').hidden = m !== 'img'; $('#vidOpts').hidden = m !== 'vid'; $('#audOpts').hidden = m !== 'aud';
+    $('#dropH').textContent = m === 'img' ? T('2. 放照片進來') : m === 'vid' ? T('2. 放影片進來') : T('2. 放音檔進來');
+    $('#pickL').textContent = m === 'img' ? T('選擇照片') : m === 'vid' ? T('選擇影片') : T('選擇音檔');
+    $('#dropP').textContent = m === 'img' ? T('把檔案拖到這裡，或按 Ctrl+V 貼上截圖。可以一次選很多個。') : m === 'vid' ? T('把影片拖到這裡，或按下面的按鈕選。可以一次選很多個，會一個一個壓。') : T('把音檔拖到這裡，或按下面的按鈕選。影片也可以，會只留下聲音。');
+  }
+  document.querySelectorAll('#mode button').forEach((b) => b.onclick = () => setMode(b.dataset.m));
+
+  // ================= 圖片 =================
+  const MAX_PIXELS = 16e6;           // iPhone Safari 的 canvas 上限約 1670 萬像素，超過就先縮
+  const Q_MAX = 0.92, Q_MIN = 0.6;   // 畫質低於 0.6 看得出來變糊，寧可縮一點尺寸
+  const items = [];
+  let busy = false, dirty = false;
+  let kb = store.get('ci_kb', '500');
+  const fmtSel = $('#fmt'), sideSel = $('#maxSide');
+  fmtSel.value = store.get('ci_fmt', 'image/jpeg'); sideSel.value = store.get('ci_side', '0');
+  $('#cNum').value = store.get('ci_cnum', '300'); $('#cUnit').value = store.get('ci_cunit', '1');
+  if (!document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp')) {
+    fmtSel.querySelector('option[value="image/webp"]').disabled = true; fmtSel.value = 'image/jpeg';
+  }
+  function drawSizes() {
+    document.querySelectorAll('#sizes button').forEach((b) => b.classList.toggle('on', b.dataset.kb === kb));
+    $('#customBox').hidden = kb !== 'custom';
+  }
+  function targetBytes() {
+    const k = kb === 'custom' ? Math.max(10, parseFloat($('#cNum').value) || 0) * Number($('#cUnit').value) : Number(kb);
+    return Math.floor(k * 1024 * 0.98);
+  }
+  const sizeLabel = () => (kb === 'custom' ? $('#cNum').value + ($('#cUnit').value === '1' ? 'KB' : 'MB') : Number(kb) >= 1024 ? Number(kb) / 1024 + 'MB' : kb + 'KB');
+  function changed() {
+    store.set('ci_kb', kb); store.set('ci_fmt', fmtSel.value); store.set('ci_side', sideSel.value);
+    store.set('ci_cnum', $('#cNum').value); store.set('ci_cunit', $('#cUnit').value);
+    drawSizes();
+    if (items.length) { dirty = true; $('#redo').hidden = false; }
+  }
+  document.querySelectorAll('#sizes button').forEach((b) => b.onclick = () => { kb = b.dataset.kb; changed(); if (kb === 'custom') $('#cNum').focus(); });
+  [fmtSel, sideSel, $('#cNum'), $('#cUnit')].forEach((el) => el.addEventListener('change', changed));
+  drawSizes();
+
+  async function decode(file) {
+    if (isHeicName(file)) {
+      try { return await createImageBitmap(file); } catch (e) {}   // Safari 17 以上自己會讀 HEIC
+      if (!window.HeicTo) { toast(T('第一次讀 iPhone 照片，要先下載讀取程式（約 3MB）…'), 4000); await loadScript(LIB + 'heic-to.js?v=1'); }
+      return await window.HeicTo({ blob: file, type: 'bitmap' });
+    }
+    try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+    catch (e) {
+      const url = URL.createObjectURL(file);
+      try { const img = new Image(); img.src = url; await img.decode(); return img; }
+      finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+    }
+  }
+  const cv = document.createElement('canvas'), cx = cv.getContext('2d');
+  let drawnScale = -1;
+  function draw(src, W, H, s, fmt) {
+    const w = Math.max(1, Math.round(W * s)), h = Math.max(1, Math.round(H * s));
+    if (drawnScale === s && cv.width === w && cv.height === h) return;
+    cv.width = w; cv.height = h;
+    if (fmt === 'image/jpeg') { cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); } else cx.clearRect(0, 0, w, h);
+    cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+    cx.drawImage(src, 0, 0, w, h); drawnScale = s;
+  }
+  const enc = (fmt, q) => new Promise((ok) => cv.toBlob((b) => ok(b), fmt, q));
+  async function compress(src, target, fmt, maxSide) {   // 先試畫質，不夠再縮尺寸
+    const W = src.width || src.naturalWidth, H = src.height || src.naturalHeight;
+    let s = 1;
+    if (maxSide && Math.max(W, H) > maxSide) s = maxSide / Math.max(W, H);
+    if (W * H * s * s > MAX_PIXELS) s = Math.sqrt(MAX_PIXELS / (W * H));
+    drawnScale = -1;
+    for (let round = 0; round < 10; round++) {
+      draw(src, W, H, s, fmt);
+      const hi = await enc(fmt, Q_MAX);
+      if (hi.size <= target) return { blob: hi, w: cv.width, h: cv.height, q: Q_MAX, ok: true };
+      const lo = await enc(fmt, Q_MIN);
+      if (lo.size <= target) {
+        let a = Q_MIN, b = Q_MAX, best = lo, bq = Q_MIN;
+        for (let i = 0; i < 6; i++) {
+          const m = (a + b) / 2, r = await enc(fmt, m);
+          if (r.size <= target) { best = r; bq = m; a = m; } else b = m;
+        }
+        return { blob: best, w: cv.width, h: cv.height, q: bq, ok: true };
+      }
+      if (cv.width <= 64 || cv.height <= 64) return { blob: lo, w: cv.width, h: cv.height, q: Q_MIN, ok: false };
+      s *= Math.max(0.3, Math.min(0.92, Math.sqrt(target / lo.size) * 0.95));
+    }
+    const last = await enc(fmt, Q_MIN);
+    return { blob: last, w: cv.width, h: cv.height, q: Q_MIN, ok: last.size <= target };
+  }
+  const ext = (fmt) => (fmt === 'image/webp' ? '.webp' : '.jpg');
+  function row(it) {
+    if (!it.row) {
+      it.row = document.createElement('div'); it.row.className = 'imgrow';
+      it.row.innerHTML = '<div class="th"></div><div class="info"><b translate="no"></b><span class="sz"></span><span class="st"></span></div><div class="act"></div>';
+      it.row.querySelector('b').textContent = it.name;
+      $('#list').appendChild(it.row);
+    }
+    const th = it.row.querySelector('.th'), sz = it.row.querySelector('.sz'), st = it.row.querySelector('.st'), act = it.row.querySelector('.act');
+    th.innerHTML = it.url ? `<img src="${it.url}" alt="">` : '';
+    act.innerHTML = '';
+    if (it.err) { sz.textContent = fmtSize(it.file.size); st.textContent = it.err; st.className = 'st bad'; return; }
+    if (!it.out) { sz.textContent = fmtSize(it.file.size); st.textContent = T('壓縮中…'); st.className = 'st'; return; }
+    sz.textContent = `${fmtSize(it.file.size)} → ${fmtSize(it.out.size)}　${it.w}×${it.h}`;
+    if (it.ok) { st.textContent = T('在限制以內（畫質 {0}%）', Math.round(it.q * 100)); st.className = 'st good'; }
+    else { st.textContent = T('已經縮到很小還是超過，試試大一點的限制或 WebP'); st.className = 'st bad'; }
+    const a = document.createElement('a'); a.className = 'btn alt'; a.textContent = T('下載');
+    a.href = it.url; a.download = it.dl; act.appendChild(a);
+  }
+  function summary() {
+    const done = items.filter((x) => x.out), before = done.reduce((s, x) => s + x.file.size, 0), after = done.reduce((s, x) => s + x.out.size, 0);
+    $('#sum').textContent = done.length < items.length ? T('處理中 {0}／{1} 張…', done.length, items.length)
+      : T('{0} 張，{1} → {2}（省下 {3}%）', items.length, fmtSize(before), fmtSize(after), before ? Math.max(0, Math.round((1 - after / before) * 100)) : 0);
+    $('#zip').disabled = !done.length || done.length < items.length;
+    $('#resBox').hidden = !items.length;
+  }
+  function uniqueName(name, list) {
+    const used = new Set(list.filter((x) => x.dl).map((x) => x.dl));
+    if (!used.has(name)) return name;
+    const b = name.replace(/(\.[^.]+)$/, ''), e = name.slice(b.length);
+    for (let i = 2; ; i++) if (!used.has(`${b}(${i})${e}`)) return `${b}(${i})${e}`;
+  }
+  async function processAll() {
+    if (busy) { dirty = true; return; }
+    busy = true; dirty = false; $('#redo').hidden = true;
+    const target = targetBytes(), fmt = fmtSel.value, side = Number(sideSel.value), label = sizeLabel();
+    for (const it of items) {
+      if (it.done && it.doneKey === `${target}|${fmt}|${side}`) continue;
+      it.out = null; it.err = ''; row(it); summary();
+      try {
+        if (!it.src) it.src = await decode(it.file);
+        const r = await compress(it.src, target, fmt, side);
+        if (it.url) URL.revokeObjectURL(it.url);
+        it.out = r.blob; it.w = r.w; it.h = r.h; it.q = r.q; it.ok = r.ok; it.url = URL.createObjectURL(r.blob);
+        it.dl = ''; it.dl = uniqueName(`${baseName(it.name)}_${label}${ext(fmt)}`, items); if (window.wjUsed) wjUsed();
+      } catch (e) {
+        it.err = isHeicName(it.file) ? T('這張 iPhone 照片讀不出來，可以先在手機上改用「最相容」格式再拍') : T('這張讀不出來（格式不支援或檔案壞了）');
+      }
+      it.done = true; it.doneKey = `${target}|${fmt}|${side}`;
+      row(it); summary();
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    busy = false;
+    if (dirty) $('#redo').hidden = false;
+  }
+  $('#zip').onclick = async () => {
+    const ok = items.filter((x) => x.out);
+    if (!ok.length) return;
+    if (ok.length === 1) { dl(ok[0].url, ok[0].dl); return; }
+    $('#zip').disabled = true;
+    try {
+      if (!window.fflate) await loadScript(LIB + 'fflate.js?v=1');
+      const files = {};
+      for (const it of ok) files[it.dl] = [new Uint8Array(await it.out.arrayBuffer()), { level: 0 }];
+      const url = URL.createObjectURL(new Blob([window.fflate.zipSync(files)], { type: 'application/zip' }));
+      dl(url, `images_${sizeLabel()}.zip`); setTimeout(() => URL.revokeObjectURL(url), 30000);
+    } catch (e) { toast(T('打包失敗，請一張一張下載')); }
+    $('#zip').disabled = false;
+  };
+  $('#redo').onclick = () => { items.forEach((x) => { x.done = false; }); processAll(); };
+  $('#clear').onclick = () => {
+    items.forEach((x) => { if (x.url) URL.revokeObjectURL(x.url); if (x.src && x.src.close) x.src.close(); });
+    items.length = 0; $('#list').innerHTML = ''; summary();
+  };
+
+  // ================= 影片 =================
+  const vitems = [];
+  let vbusy = false, vdirty = false, cur = null, stopAll = false, MB = null;
+  let vmb = store.get('cv_mb', '10');
+  $('#vNum').value = store.get('cv_num', '15'); $('#vRes').value = store.get('cv_res', 'auto'); $('#vMute').checked = store.get('cv_mute', '') === '1';
+  const canVideo = typeof window.VideoEncoder === 'function' && typeof window.VideoDecoder === 'function';
+  if (!canVideo) $('#vNoSupport').hidden = false;
+  function drawVSizes() {
+    document.querySelectorAll('#vsizes button').forEach((b) => b.classList.toggle('on', b.dataset.mb === vmb));
+    $('#vCustomBox').hidden = vmb !== 'custom';
+  }
+  const vTarget = () => Math.floor((vmb === 'custom' ? Math.max(0.1, parseFloat($('#vNum').value) || 0) : Number(vmb)) * 1048576 * 0.97);
+  const vLabel = () => (vmb === 'custom' ? $('#vNum').value : vmb) + 'MB';
+  function vchanged() {
+    store.set('cv_mb', vmb); store.set('cv_num', $('#vNum').value); store.set('cv_res', $('#vRes').value); store.set('cv_mute', $('#vMute').checked ? '1' : '');
+    drawVSizes();
+    if (vitems.length) { vdirty = true; $('#vredo').hidden = vbusy; }
+  }
+  document.querySelectorAll('#vsizes button').forEach((b) => b.onclick = () => { vmb = b.dataset.mb; vchanged(); if (vmb === 'custom') $('#vNum').focus(); });
+  [$('#vNum'), $('#vRes'), $('#vMute')].forEach((el) => el.addEventListener('change', vchanged));
+  drawVSizes();
+
+  async function mb() {
+    if (!MB) { toast(T('第一次壓影片，要先下載影片程式（約 0.8MB）…'), 3000); MB = await import(LIB + 'mediabunny.min.mjs?v=1'); }
+    return MB;
+  }
+  const even = (n) => Math.max(2, Math.round(n / 2) * 2);
+  class TooSmall extends Error {}
+  async function compressVideo(it, target, resCap, mute, onProg) {
+    const M = await mb();
+    const open = () => new M.Input({ formats: M.ALL_FORMATS, source: new M.BlobSource(it.file) });
+    let input = open();
+    const vt = await input.getPrimaryVideoTrack();
+    if (!vt) throw new Error('novideo');
+    const at = mute ? null : await input.getPrimaryAudioTrack();
+    const dur = await input.computeDuration();
+    if (!(dur > 0)) throw new Error('nodur');
+    const W = await vt.getDisplayWidth(), H = await vt.getDisplayHeight();
+    let fps = 30;
+    try { const st = await vt.computePacketStats(90); if (st && st.averagePacketRate > 1) fps = st.averagePacketRate; } catch (e) {}
+    let outFps = fps > 31 ? 30 : 0;          // 手機螢幕錄影常常 60～120 幀，降到 30 幀同樣大小畫面清楚很多
+    const total = target * 8 / dur * 0.96;   // 檔頭、索引留一點
+    let abr = at ? 96000 : 0;
+    if (at && total - abr < 500000) abr = 64000;
+    if (at && total - abr < 200000) abr = 32000;
+    if (at && total - abr < 90000) abr = 24000;   // 2026-12-22：長影片（15 分鐘以上）壓 10MB，聲音再省一點，講話還聽得清楚
+    let vbr = total - abr;
+    // 2026-12-22 修：下限 60k→35k（位元率很低時改 15 幀、240p，畫質差但壓得進去）；
+    //   最少 MB 數以前沒算 vTarget 的 0.97，會出現「選了 10MB 卻說至少要選 10MB」
+    const VMIN = 35000;
+    if (vbr < VMIN) { const e = new TooSmall('small'); e.min = Math.ceil((VMIN + (at ? 24000 : 0)) * dur / 8 / 0.96 / 0.97 / 1048576 + 0.5); throw e; }
+    if (vbr < 150000 && fps > 16) outFps = 15;
+    const effFps = outFps || fps;
+    const short = Math.min(W, H), cap = resCap === 'auto' ? Infinity : Number(resCap);
+    const ladder = [2160, 1440, 1080, 720, 540, 480, 360, 240].filter((l) => l <= short && l <= cap);
+    if (!ladder.length) ladder.push(Math.min(short, 240));
+    let li = ladder.length - 1;
+    for (let i = 0; i < ladder.length; i++) { const l = ladder[i]; if (l * l * (Math.max(W, H) / short) * effFps * 0.07 <= vbr) { li = i; break; } }
+    const size = (l) => { const s = l / short; return [even(W * s), even(H * s)]; };
+    let [ow, oh] = size(ladder[li]);
+    const codec = await M.getFirstEncodableVideoCodec(['avc', 'vp9', 'av1'], { width: ow, height: oh, bitrate: Math.round(vbr) });
+    if (!codec) throw new Error('nocodec');
+    const mp4 = codec === 'avc';
+    const acodec = at ? await M.getFirstEncodableAudioCodec(mp4 ? ['aac', 'opus'] : ['opus', 'aac'], { bitrate: abr }) : null;
+    // 有些手機（特別是 Android）的硬體編碼器不太照位元率走，壓出來會超標甚至比原檔大。
+    // 超標就一次次加碼：第 2 次改用軟體編碼器（比較準）、第 3 次起每次降一級解析度，最多 5 次；全部都超標就給最小的那個。
+    let hw = 'no-preference', best = null;
+    const MAXTRY = 5;
+    for (let attempt = 0; attempt < MAXTRY; attempt++) {
+      if (attempt) input = open();
+      const output = new M.Output({ format: mp4 ? new M.Mp4OutputFormat({ fastStart: 'in-memory' }) : new M.WebMOutputFormat(), target: new M.BufferTarget() });
+      const video = { width: ow, height: oh, fit: 'contain', codec, bitrate: Math.round(vbr), forceTranscode: true, allowRotationMetadata: false, keyFrameInterval: 4, hardwareAcceleration: hw };
+      if (outFps) video.frameRate = outFps;
+      const conv = await M.Conversion.init({
+        input, output, video,
+        audio: at && acodec ? { codec: acodec, bitrate: abr, forceTranscode: true } : { discard: true },
+      });
+      if (!conv.isValid) throw new Error('invalid');
+      cur = conv;
+      conv.onProgress = (p) => onProg(p, attempt);
+      try { await conv.execute(); }
+      catch (e) {   // 軟體編碼器號稱支援、實際上不能用 → 改回原本的編碼器、降一級解析度再試
+        cur = null;
+        if (stopAll || hw !== 'prefer-software' || /cancel/i.test(e && e.name + e.message)) throw e;
+        hw = 'no-preference'; if (li < ladder.length - 1) li++; [ow, oh] = size(ladder[li]); continue;
+      }
+      cur = null;
+      const buf = output.target.buffer, n = buf.byteLength;
+      if (!best || n < best.n) best = { buf, n, w: ow, h: oh };
+      console.info('[compress] 第 %d 次 %dx%d %s 位元率 %dk → %s（目標 %s）', attempt + 1, ow, oh, hw, Math.round(vbr / 1000), fmtSize(n), fmtSize(target));
+      if (n <= target) break;
+      if (attempt === MAXTRY - 1) break;
+      const plan = vbr;
+      vbr = Math.max(30000, vbr * target / n * 0.9);   // 照超標的比例降位元率
+      if (attempt === 0) {
+        if (await M.canEncodeVideo(codec, { width: ow, height: oh, bitrate: Math.round(plan), hardwareAcceleration: 'prefer-software' }).catch(() => false)) {
+          hw = 'prefer-software'; vbr = plan * 0.95;   // 軟體編碼器比較照位元率走，用原本算好的位元率（稍微低一點）就好，不用跟著硬體的超標比例砍
+        } else if (li < ladder.length - 1) li++;   // 沒有軟體編碼器就直接降解析度
+      } else if (li < ladder.length - 1) li++;
+      [ow, oh] = size(ladder[li]);
+    }
+    return { blob: new Blob([best.buf], { type: mp4 ? 'video/mp4' : 'video/webm' }), w: best.w, h: best.h, codec, ext: mp4 ? '.mp4' : '.webm', ok: best.n <= target, bigger: best.n >= it.file.size };
+  }
+  function vrow(it) {
+    if (!it.row) {
+      it.row = document.createElement('div'); it.row.className = 'imgrow';
+      it.row.innerHTML = '<div class="th" style="font-size:28px;color:var(--accent,#c9a45a)"><svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M7 3v18" /><path d="M3 7.5h4" /><path d="M3 12h18" /><path d="M3 16.5h4" /><path d="M17 3v18" /><path d="M17 7.5h4" /><path d="M17 16.5h4" /></svg></div><div class="info"><b translate="no"></b><span class="sz"></span><span class="st"></span><div class="meter" hidden><i></i></div></div><div class="act"></div>';
+      it.row.querySelector('b').textContent = it.name;
+      $('#vlist').appendChild(it.row);
+    }
+    const sz = it.row.querySelector('.sz'), st = it.row.querySelector('.st'), act = it.row.querySelector('.act'), meter = it.row.querySelector('.meter');
+    act.innerHTML = ''; meter.hidden = true;
+    if (it.err) { sz.textContent = fmtSize(it.file.size); st.textContent = it.err; st.className = 'st bad'; return; }
+    if (!it.out) {
+      sz.textContent = fmtSize(it.file.size);
+      if (it.prog != null) { meter.hidden = false; meter.querySelector('i').style.width = Math.round(it.prog * 100) + '%'; meter.querySelector('i').style.background = 'var(--accent)'; st.textContent = T('壓縮中 {0}%', Math.round(it.prog * 100)) + (it.retry ? T('（超過限制，自動調整後重壓第 {0} 次）', it.retry) : ''); }
+      else st.textContent = vbusy && it.wait ? T('排隊中…') : T('等待中…');
+      st.className = 'st'; return;
+    }
+    sz.textContent = it.same || it.bigger ? fmtSize(it.file.size) : `${fmtSize(it.file.size)} → ${fmtSize(it.out.size)}　${it.w}×${it.h}`;
+    if (it.same) { st.textContent = T('原本就比限制小，不用壓'); st.className = 'st good'; }
+    else if (it.ok) { st.textContent = T('在限制以內（花了 {0} 秒）', it.secs); st.className = 'st good'; }
+    else if (it.bigger) { st.textContent = T('這台裝置的影片編碼器壓不下來（壓完反而變大），下載的是原檔。可以試試勾「去掉聲音」，或改用電腦壓'); st.className = 'st bad'; }
+    else { st.textContent = T('已經自動降到 {0}×{1}，還是比限制大一點。可以試試勾「去掉聲音」，或改用電腦壓', it.w, it.h); st.className = 'st bad'; }
+    const a = document.createElement('a'); a.className = 'btn alt'; a.textContent = T('下載');
+    a.href = it.url; a.download = it.dl; act.appendChild(a);
+  }
+  function vsummary() {
+    const done = vitems.filter((x) => x.out || x.err).length;
+    const before = vitems.filter((x) => x.out).reduce((s, x) => s + x.file.size, 0), after = vitems.filter((x) => x.out).reduce((s, x) => s + x.out.size, 0);
+    $('#vsum').textContent = done < vitems.length ? T('影片處理中 {0}／{1} 個…', done, vitems.length)
+      : before ? T('{0} 個影片，{1} → {2}', vitems.length, fmtSize(before), fmtSize(after)) : '';   // 全部失敗時不要顯示「1 KB → 1 KB」
+    $('#vresBox').hidden = !vitems.length;
+    $('#vstop').hidden = !vbusy;
+  }
+  async function vprocessAll() {
+    if (!canVideo) { $('#vNoSupport').hidden = false; $('#vNoSupport').scrollIntoView({ block: 'center' }); return; }
+    if (vbusy) { vdirty = true; return; }
+    vbusy = true; vdirty = false; stopAll = false; $('#vredo').hidden = true;
+    const target = vTarget(), res = $('#vRes').value, mute = $('#vMute').checked, label = vLabel(), key = `${target}|${res}|${mute}`;
+    vitems.forEach((x) => { if (!(x.done && x.doneKey === key)) x.wait = true; });
+    for (const it of vitems) {
+      if (stopAll) break;
+      if (it.done && it.doneKey === key) continue;
+      it.wait = false; it.out = null; it.err = ''; it.prog = 0; it.retry = 0; it.same = false; it.bigger = false; vrow(it); vsummary();
+      const t0 = performance.now();
+      try {
+        if (it.file.size <= target && !mute && res === 'auto') { it.out = it.file; it.same = true; it.url = URL.createObjectURL(it.file); it.dl = it.name; }
+        else {
+          const r = await compressVideo(it, target, res, mute, (p, attempt) => { it.prog = p; it.retry = attempt; vrow(it); });
+          if (it.url) URL.revokeObjectURL(it.url);
+          it.bigger = r.bigger; it.out = r.bigger ? it.file : r.blob; it.w = r.w; it.h = r.h; it.ok = r.ok; it.url = URL.createObjectURL(it.out);
+          it.dl = ''; it.dl = r.bigger ? it.name : uniqueName(`${baseName(it.name)}_${label}${r.ext}`, vitems); if (window.wjUsed) wjUsed();
+        }
+        it.secs = Math.max(1, Math.round((performance.now() - t0) / 1000));
+      } catch (e) {
+        if (e instanceof TooSmall) it.err = T('影片太長了，壓不到這麼小；至少要選 {0} MB', e.min);
+        else if (stopAll || (e && /cancel/i.test(e.name + e.message))) it.err = T('已停止');
+        else if (e && e.message === 'nocodec') it.err = T('這個瀏覽器沒有可以用的影片編碼器，請改用 Chrome、Edge 或新版 Safari');
+        else it.err = T('這個影片讀不出來（格式不支援或檔案壞了），可以先試試 MP4');
+        cur = null;
+      }
+      it.prog = null; it.done = true; it.doneKey = key;
+      vrow(it); vsummary();
+    }
+    vbusy = false; vitems.forEach((x) => { x.wait = false; }); vsummary();
+    if (stopAll) { $('#vsum').textContent = T('已停止，按「用新設定重新壓縮」可以繼續'); vitems.forEach((x) => { if (!x.done) vrow(x); }); }
+    if (vdirty || stopAll) $('#vredo').hidden = false;
+  }
+  $('#vstop').onclick = async () => { stopAll = true; if (cur) try { await cur.cancel(); } catch (e) {} };
+  $('#vredo').onclick = () => { vitems.forEach((x) => { x.done = false; }); vprocessAll(); };
+  $('#vclear').onclick = async () => {
+    if (vbusy) { stopAll = true; if (cur) try { await cur.cancel(); } catch (e) {} }
+    vitems.forEach((x) => { if (x.url && !x.same) URL.revokeObjectURL(x.url); });
+    vitems.length = 0; $('#vlist').innerHTML = ''; vsummary();
+  };
+  window.addEventListener('beforeunload', (e) => { if (vbusy || abusy) { e.preventDefault(); e.returnValue = ''; } });
+
+  // ================= 音檔（2026-12-22）：音檔／影片的聲音 → M4A（AAC），壓到指定大小 =================
+  const aitems = [];
+  let abusy = false, adirty = false;
+  let amb = store.get('ca_mb', '5');
+  $('#aNum').value = store.get('ca_num', '8');
+  const canAudio = typeof window.AudioEncoder === 'function' && typeof window.AudioDecoder === 'function';
+  if (!canAudio) $('#aNoSupport').hidden = false;
+  function drawASizes() {
+    document.querySelectorAll('#asizes button').forEach((b) => b.classList.toggle('on', b.dataset.mb === amb));
+    $('#aCustomBox').hidden = amb !== 'custom';
+  }
+  const aTarget = () => Math.floor((amb === 'custom' ? Math.max(0.05, parseFloat($('#aNum').value) || 0) : Number(amb)) * 1048576 * 0.97);
+  const aLabel = () => (amb === 'custom' ? $('#aNum').value : amb) + 'MB';
+  function achanged() {
+    store.set('ca_mb', amb); store.set('ca_num', $('#aNum').value); drawASizes();
+    if (aitems.length) { adirty = true; $('#aredo').hidden = abusy; }
+  }
+  document.querySelectorAll('#asizes button').forEach((b) => b.onclick = () => { amb = b.dataset.mb; achanged(); if (amb === 'custom') $('#aNum').focus(); });
+  $('#aNum').addEventListener('change', achanged);
+  drawASizes();
+  const AMIN = 12000, AMAX = 192000;
+  async function compressAudio(it, target, onProg) {
+    const M = await mb();
+    const open = () => new M.Input({ formats: M.ALL_FORMATS, source: new M.BlobSource(it.file) });
+    let input = open();
+    const at = await input.getPrimaryAudioTrack();
+    if (!at) throw new Error('noaudio');
+    const dur = await input.computeDuration();
+    if (!(dur > 0)) throw new Error('nodur');
+    let abr = Math.min(AMAX, target * 8 / dur * 0.96);   // 檔頭、索引留一點
+    if (abr < AMIN) { const e = new TooSmall('small'); e.min = Math.ceil(AMIN * dur / 8 / 0.96 / 0.97 / 1048576 * 10 + 1) / 10; throw e; }
+    // 先用 AAC（.m4a，到處都能播）；有些電腦的 AAC 編碼器不照位元率走（壓出來超標）→ 改用 Opus（.ogg）再試
+    let codecs = ['aac', 'opus'], best = null;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      if (attempt) input = open();
+      let ch = abr < 64000 ? 1 : 2, br = Math.round(abr), codec = null;
+      // Windows 的 Chrome／Edge 內建 AAC 只收 96k 以上的固定幾檔（12-22 實測 24k～64k 全部不行）：
+      //   照順序試 AAC 原位元率（Mac 等）→ AAC 往下取最近一檔 → Opus 原位元率
+      const can = (c, b, n) => M.canEncodeAudio(c, { bitrate: b, numberOfChannels: n, sampleRate: 48000 }).catch(() => false);
+      const snap = [192000, 160000, 128000, 96000].find((b) => b <= abr);
+      if (codecs.includes('aac') && await can('aac', br, ch)) codec = 'aac';
+      else if (codecs.includes('aac') && snap && await can('aac', snap, 2)) { codec = 'aac'; br = snap; ch = 2; }
+      else if (await can('opus', br, ch)) codec = 'opus';
+      if (!codec) throw new Error('nocodec');
+      const m4a = codec === 'aac';
+      const output = new M.Output({ format: m4a ? new M.Mp4OutputFormat({ fastStart: 'in-memory' }) : new M.OggOutputFormat(), target: new M.BufferTarget() });
+      const conv = await M.Conversion.init({ input, output, video: { discard: true }, audio: { codec, bitrate: br, numberOfChannels: ch, sampleRate: 48000, forceTranscode: true } });
+      if (!conv.isValid) throw new Error('invalid');
+      cur = conv; conv.onProgress = (p) => onProg(p, attempt);
+      await conv.execute(); cur = null;
+      const n = output.target.buffer.byteLength;
+      if (!best || n < best.n) best = { buf: output.target.buffer, n, m4a, kbps: Math.round(br / 1000) };
+      console.info('[compress] 音檔第 %d 次 %s %dk → %s（目標 %s）', attempt + 1, codec, Math.round(br / 1000), fmtSize(n), fmtSize(target));
+      if (n <= target) break;
+      if (m4a && n > target * 1.1 && codecs.length > 1) codecs = ['opus'];   // AAC 明顯不照位元率 → 換 Opus，位元率照原本
+      else abr = Math.max(AMIN * 0.75, abr * target / n * 0.92);
+    }
+    return { blob: new Blob([best.buf], { type: best.m4a ? 'audio/mp4' : 'audio/ogg' }), ext: best.m4a ? '.m4a' : '.ogg', kbps: best.kbps, ok: best.n <= target, bigger: best.n >= it.file.size };
+  }
+  function arow(it) {
+    if (!it.row) {
+      it.row = document.createElement('div'); it.row.className = 'imgrow';
+      it.row.innerHTML = '<div class="th" style="font-size:28px;color:var(--accent,#c9a45a)"><svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg></div><div class="info"><b translate="no"></b><span class="sz"></span><span class="st"></span><div class="meter" hidden><i></i></div></div><div class="act"></div>';
+      it.row.querySelector('b').textContent = it.name;
+      $('#alist').appendChild(it.row);
+    }
+    const sz = it.row.querySelector('.sz'), st = it.row.querySelector('.st'), act = it.row.querySelector('.act'), meter = it.row.querySelector('.meter');
+    act.innerHTML = ''; meter.hidden = true; sz.textContent = fmtSize(it.file.size);
+    if (it.err) { st.textContent = it.err; st.className = 'st bad'; return; }
+    if (!it.out) {
+      if (it.prog != null) { meter.hidden = false; meter.querySelector('i').style.width = Math.round(it.prog * 100) + '%'; meter.querySelector('i').style.background = 'var(--accent)'; st.textContent = T('壓縮中 {0}%', Math.round(it.prog * 100)); }
+      else st.textContent = abusy && it.wait ? T('排隊中…') : T('等待中…');
+      st.className = 'st'; return;
+    }
+    if (!it.same && !it.bigger) sz.textContent = `${fmtSize(it.file.size)} → ${fmtSize(it.out.size)}　${it.kbps} kbps`;
+    if (it.same) { st.textContent = T('原本就比限制小，不用壓'); st.className = 'st good'; }
+    else if (it.bigger) { st.textContent = T('壓完反而變大，下載的是原檔'); st.className = 'st bad'; }
+    else if (it.ok) { st.textContent = T('在限制以內（花了 {0} 秒）', it.secs); st.className = 'st good'; }
+    else { st.textContent = T('壓到最低音質還是比限制大一點，試試大一點的限制'); st.className = 'st bad'; }
+    const a = document.createElement('a'); a.className = 'btn alt'; a.textContent = T('下載');
+    a.href = it.url; a.download = it.dl; act.appendChild(a);
+  }
+  function asummary() {
+    const done = aitems.filter((x) => x.out || x.err).length;
+    const before = aitems.filter((x) => x.out).reduce((s, x) => s + x.file.size, 0), after = aitems.filter((x) => x.out).reduce((s, x) => s + x.out.size, 0);
+    $('#asum').textContent = done < aitems.length ? T('音檔處理中 {0}／{1} 個…', done, aitems.length)
+      : before ? T('{0} 個音檔，{1} → {2}', aitems.length, fmtSize(before), fmtSize(after)) : '';
+    $('#aresBox').hidden = !aitems.length;
+  }
+  async function aprocessAll() {
+    if (!canAudio) { $('#aNoSupport').hidden = false; $('#aNoSupport').scrollIntoView({ block: 'center' }); return; }
+    if (abusy) { adirty = true; return; }
+    abusy = true; adirty = false; $('#aredo').hidden = true;
+    const target = aTarget(), label = aLabel();
+    aitems.forEach((x) => { if (!(x.done && x.doneKey === target)) x.wait = true; });
+    for (const it of aitems) {
+      if (it.done && it.doneKey === target) continue;
+      it.wait = false; it.out = null; it.err = ''; it.prog = 0; it.same = false; it.bigger = false; arow(it); asummary();
+      const t0 = performance.now();
+      try {
+        if (it.file.size <= target && isAudio(it.file)) { it.out = it.file; it.same = true; it.url = URL.createObjectURL(it.file); it.dl = it.name; }
+        else {
+          const r = await compressAudio(it, target, (p) => { it.prog = p; arow(it); });
+          if (it.url && !it.same) URL.revokeObjectURL(it.url);
+          it.bigger = r.bigger && isAudio(it.file); it.out = it.bigger ? it.file : r.blob; it.ok = r.ok; it.kbps = r.kbps; it.url = URL.createObjectURL(it.out);
+          it.dl = ''; it.dl = it.bigger ? it.name : uniqueName(`${baseName(it.name)}_${label}${r.ext}`, aitems); if (window.wjUsed) wjUsed();
+        }
+        it.secs = Math.max(1, Math.round((performance.now() - t0) / 1000));
+      } catch (e) {
+        cur = null;
+        if (e instanceof TooSmall) it.err = T('音檔太長了，壓不到這麼小；至少要選 {0} MB', e.min);
+        else if (e && e.message === 'noaudio') it.err = T('這個檔案裡沒有聲音');
+        else if (e && e.message === 'nocodec') it.err = T('這個瀏覽器沒有可以用的音訊編碼器，請改用 Chrome、Edge 或新版 Safari');
+        else it.err = T('這個檔案讀不出來（格式不支援或檔案壞了），可以先試試 MP3 或 M4A');
+      }
+      it.prog = null; it.done = true; it.doneKey = target;
+      arow(it); asummary();
+    }
+    abusy = false; aitems.forEach((x) => { x.wait = false; }); asummary();
+    if (adirty) $('#aredo').hidden = false;
+  }
+  $('#aredo').onclick = () => { aitems.forEach((x) => { x.done = false; }); aprocessAll(); };
+  $('#aclear').onclick = () => {
+    if (abusy) return;
+    aitems.forEach((x) => { if (x.url && !x.same) URL.revokeObjectURL(x.url); });
+    aitems.length = 0; $('#alist').innerHTML = ''; asummary();
+  };
+
+  // ================= 放檔案進來（自動分圖片／影片） =================
+  function add(files) {
+    const all = Array.from(files || []);
+    // 音檔分頁：影片也當音檔（只留聲音）
+    const auds = all.filter((f) => isAudio(f) || (mode === 'aud' && isVideo(f)));
+    const imgs = all.filter(isImage), vids = all.filter((f) => isVideo(f) && !auds.includes(f));
+    if (!imgs.length && !vids.length && !auds.length) { const e = $('#err'); e.textContent = T('沒有找到圖片、影片或音檔'); e.hidden = false; return; }
+    $('#err').hidden = true;
+    if (auds.length && !imgs.length && !vids.length) setMode('aud');
+    else if (vids.length && !imgs.length) setMode('vid'); else if (imgs.length && !vids.length) setMode('img');
+    if (imgs.length) { for (const f of imgs) items.push({ file: f, name: f.name || 'image' }); summary(); processAll(); }
+    if (vids.length) { for (const f of vids) { const it = { file: f, name: f.name || 'video.mp4' }; vitems.push(it); vrow(it); } vsummary(); vprocessAll(); }
+    if (auds.length) { for (const f of auds) { const it = { file: f, name: f.name || 'audio' }; aitems.push(it); arow(it); } asummary(); aprocessAll(); }
+    (vids.length ? $('#vresBox') : auds.length ? $('#aresBox') : $('#resBox')).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  $('#file').addEventListener('change', (e) => { add(e.target.files); e.target.value = ''; });
+  const drop = $('#drop');
+  ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.style.borderColor = 'var(--accent)'; }));
+  ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.style.borderColor = ''; }));
+  drop.addEventListener('drop', (e) => add(e.dataTransfer.files));
+  document.addEventListener('paste', (e) => {
+    const fs = Array.from(e.clipboardData && e.clipboardData.files || []);
+    if (fs.length) { e.preventDefault(); add(fs.map((f, i) => (f.name && f.name !== 'image.png' ? f : new File([f], `paste_${Date.now()}_${i + 1}.png`, { type: f.type })))); }
+  });
+  setMode(mode);
+})();
+</script>
+<!-- 一定要留：按讚／收藏／回創意廣場／你可能也喜歡／意見回饋／贊助 都靠這行 -->
+<script src="/intro/ideas/works/bar.js?v=10" data-id="compress"></script>
+</body>
+</html>

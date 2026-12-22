@@ -7,6 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import studio_api
+import wj_safe   # 12-21 共用安全工具（同資料夾）
 
 PORT = int(os.environ.get("STUDIO_PORT", "8793"))
 
@@ -15,8 +16,8 @@ class H(BaseHTTPRequestHandler):
     server_version = "wj-studio"
 
     def ip(self):
-        # 只聽本機，送進來的一定是 webmap 轉的，所以可以相信它帶的 X-WJ-IP
-        return (self.headers.get("X-WJ-IP") or self.client_address[0]).strip()[:45]
+        # 只聽本機，送進來的一定是 webmap 轉的；12-21 改用共用的 wj_safe.client_ip（本機才信 X-WJ-IP）
+        return wj_safe.client_ip(self)[:45]
 
     def json_out(self, code, obj, extra=None):
         b = json.dumps(obj, ensure_ascii=False).encode("utf-8")
@@ -30,7 +31,7 @@ class H(BaseHTTPRequestHandler):
 
     def body(self, limit=200_000):
         n = int(self.headers.get("Content-Length") or 0)
-        if n > limit:
+        if n < 0 or n > limit:   # 12-21 稽核：擋負數長度
             raise ValueError("too big")
         return json.loads(self.rfile.read(n) or b"{}")
 

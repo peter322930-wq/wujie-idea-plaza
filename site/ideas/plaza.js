@@ -1,40 +1,17 @@
 /* 無界創業工作室「創意廣場」（12-19）：分頁（熱門／最新／創意投稿／我的收藏）、作品卡片、瀏覽／讚／收藏、分享、搜尋、收藏碼。
- * 伺服器：POST /api/studio（server/studio_api.py）。新作品：加進下面 WORKS，再把 id 加到 server/studio_items.json。 */
+ * 伺服器：POST /api/studio（server/studio_api.py）。新作品：加進 works_data.js（說明寫在那個檔開頭）。 */
 (() => {
   'use strict';
   // 多語（i18n.js）沒載到時照原文
   const wjT = window.wjT || ((k, ...a) => k.replace(/\{(\d+)\}/g, (_, i) => (a[i] === undefined ? '' : String(a[i]))));
   const wjTr = window.wjTr || ((s) => s);
   const SITE = 'https://wujiegames.com/intro/ideas/';
-  const WORKS = [
-    { id: 'abyss', icon: '⚔️', title: '深淵房間', by: '無界', date: '2026-11-28', cat: 'game',
-      tagline: '一間一間往下打的網頁肉鴿：撿遺物、組流派、打 Boss，手機電腦都能玩。',
-      url: 'https://abyss.wujiegames.com/intro/rogue/',
-      desc: ['一間一間往下打的網頁射擊肉鴿。每過一間房可以撿遺物、換武器，慢慢組出自己的流派，最後打 Boss。',
-        '手機和電腦都能玩，不用下載。有玩家社區可以交流心得。'],
-      log: [['2026-11-28', '第一版上線'], ['2026-12-16', '加入傷害統計、失序世界排行榜']] },
-    { id: 'decide', icon: '🧭', title: '做決定前檢查表', by: '無界', date: '2026-12-19', cat: 'tool',
-      tagline: '要推出新東西、問題一直重複、A 和 B 選不下去？照步驟填，得到一份可以複製的結論。',
-      url: SITE + 'works/decide/',
-      desc: ['做重要決定前用的檢查表。先選你現在的情況：要推出新東西、問題一直重複、事情太多排不出順序，或 A 和 B 選不下去。',
-        '照步驟一格一格填，最後得到一份可以直接複製的結論，貼給隊友或自己留著都行。'],
-      log: [['2026-12-19', '第一版上線']] },
-    { id: 'think', icon: '🧠', title: '認真思考：拆解一個批評', by: '無界', date: '2026-12-19', cat: 'tool',
-      tagline: '被說「不算數」「是浪費」？把那段話拆開，看哪裡是真的問題、哪裡只是立場。',
-      url: SITE + 'works/think/',
-      desc: ['被批評、被反對、被說「這樣不對」的時候用。把那段話拆開，分清楚哪裡是真的問題、哪裡只是立場或情緒。',
-        '最後得到一個能行動的判斷，不會一直卡在情緒裡。'],
-      log: [['2026-12-19', '第一版上線']] },
-    { id: 'lab', icon: '🔬', title: '網頁拆解實驗室', by: '無界', date: '2026-12-19', cat: 'tool',
-      tagline: '知名網站那些很酷的效果怎麼做的？11 個自己重寫、可以直接玩的小示範。',
-      url: SITE + 'works/lab/',
-      desc: ['知名網站那些很酷的效果是怎麼做的？我們把原理看懂，自己重寫成 11 個可以直接玩的小示範。',
-        '每個示範都附白話說明，想學做網頁的人可以當入門教材。'],
-      log: [['2026-12-19', '第一版上線']] },
-  ];
+  const WORKS = window.WJ_WORKS || [];   // 作品清單在 works_data.js
   // 新作品：desc＝介紹（幾段文字）、log＝更新紀錄 [日期, 一句話]（新的寫在後面，頁面上會倒過來排）
   const API = '/api/studio';
   const PREVIEW = location.protocol === 'file:';
+  // 12-21 主人裝置不算瀏覽：網址加 ?notrack=1 標記（?notrack=0 取消），跟 works/bar.js、home_btn.js 同一個鍵
+  const NOTRACK = (() => { try { const q = new URL(location.href).searchParams.get('notrack'); if (q === '1') localStorage.setItem('wj_notrack', '1'); else if (q === '0') localStorage.removeItem('wj_notrack'); return localStorage.getItem('wj_notrack') === '1'; } catch (e) { return false; } })();
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -44,8 +21,21 @@
   let did = ls.get('wj_did');
   if (!did) { did = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => (b % 36).toString(36)).join(''); ls.set('wj_did', did); }
   let code = ls.get('wj_code');
+  // 12-21 首頁也記來源：網址帶 ?s=代碼（Threads、X、廣告）就跟 works/bar.js 一樣記在這台瀏覽器 30 天（同一個鍵 wj_src），
+  // 之後點進作品頁也算這個來源；記完把 ?s= 從網址列拿掉。首頁瀏覽記成作品 id「_home」（同裝置一天一次，只進來源報表）。
+  const SRC = (() => {
+    const u = new URL(location.href), q = (u.searchParams.get('s') || '').toLowerCase();
+    if (/^[a-z0-9_-]{2,24}$/.test(q)) {
+      ls.set('wj_src', q + '|' + Date.now());
+      u.searchParams.delete('s'); try { history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) {}
+      return q;
+    }
+    const [s, t] = ls.get('wj_src').split('|');
+    return s && Date.now() - Number(t) < 30 * 864e5 ? s : '';
+  })();
+  if (!PREVIEW && !NOTRACK) { try { navigator.sendBeacon(API, new Blob([JSON.stringify({ op: 'view', id: '_home', did, s: SRC })], { type: 'application/json' })); } catch (e) {} }
 
-  const st = { c: {}, mine: new Set(), fav: [], tab: 'hot', q: '', cat: 'all' };
+  const st ={ c: {}, mine: new Set(), fav: [], tab: 'hot', q: '', cat: 'all' };
 
   async function call(body) {
     if (PREVIEW) throw new Error('preview');
@@ -72,31 +62,32 @@
     return `<article class="card${big ? ' wd' : ''}" data-id="${w.id}">
       <div class="c-top">${big ? `<div class="c-ico" aria-hidden="true">${w.icon}</div>` : `<a class="c-ico" href="#w/${w.id}" tabindex="-1" aria-hidden="true">${w.icon}</a>`}
         <div class="c-txt">${big ? `<h2>${esc(w.title)}</h2>` : `<h3><a href="#w/${w.id}">${esc(w.title)}</a></h3>`}<p>${esc(w.tagline)}</p>
-        <div class="c-by">創意提供：<b>@${esc(w.by)}</b><span class="c-tag">${catOf(w).icon} ${catOf(w).name}</span>${big ? `<span>${w.date.replace(/-/g, '/')} 上線</span>` : ''}</div></div></div>
+        <div class="c-by">創意提供：<b>@${esc(w.by)}</b><span class="c-tag">${wjIcon(catOf(w).icon)}${catOf(w).name}</span>${big ? `<span>${w.date.replace(/-/g, '/')} 上線</span>` : ''}</div></div></div>
       <div class="c-bar">
         <span class="stat" title="瀏覽數">${I.eye}<i>${fmt(c.v)}</i></span>
         <button type="button" class="stat act${liked ? ' on' : ''}" data-like aria-pressed="${liked}" aria-label="按讚（目前 ${c.l}）">${I.heart}<i>${fmt(c.l)}</i></button>
         <button type="button" class="stat act star${faved ? ' on' : ''}" data-star aria-pressed="${faved}" aria-label="收藏（目前 ${c.s}）">${I.star}<i>${fmt(c.s)}</i></button>
         <button type="button" class="stat act" data-cmt aria-label="留言（目前 ${c.m || 0} 則）">${I.cmt}<i>${fmt(c.m || 0)}</i></button>
         <button type="button" class="stat act" data-share aria-label="分享">${I.share}</button>
-        <a class="go" href="${w.url}" data-go${w.url.startsWith(SITE) ? '' : ' target="_blank" rel="noopener"'}>立即體驗</a>
+        <a class="go" href="${w.url}" data-go${/^https:\/\/wujiegames\.com\//.test(w.url) ? '' : ' target="_blank" rel="noopener"'}>立即體驗</a>
       </div></article>`;
   }
 
   // ---- 分類（12-19 主人：要有大分類，一眼看到想點的區；投稿表單的類型也是這幾個）----
   const CATS = [
-    { k: 'game', icon: '🎮', name: '遊戲' },
-    { k: 'tool', icon: '🔧', name: '小工具' },
-    { k: 'toy', icon: '✨', name: '好玩的網頁' },
-    { k: 'story', icon: '📖', name: '故事／互動' },
-    { k: 'other', icon: '🌀', name: '其他' },
+    { k: 'game', icon: 'gamepad-2', name: '遊戲' },
+    { k: 'tool', icon: 'wrench', name: '小工具' },
+    { k: 'toy', icon: 'shapes', name: '好玩的網頁' },
+    { k: 'story', icon: 'book-open', name: '故事／互動' },
+    { k: 'music', icon: 'audio-lines', name: '音樂' },
+    { k: 'other', icon: 'ellipsis', name: '其他' },
   ];
   const catOf = (w) => CATS.find((c) => c.k === w.cat) || CATS[CATS.length - 1];
   function renderCats() {
     const pool = st.tab === 'fav' ? st.fav.map((id) => WORKS.find((w) => w.id === id)).filter(Boolean) : WORKS;
     const n = (k) => pool.filter((w) => k === 'all' || catOf(w).k === k).length;
     $('#cats').innerHTML = [{ k: 'all', icon: '', name: '全部' }, ...CATS].map((c) =>
-      `<button type="button" data-cat="${c.k}" aria-pressed="${st.cat === c.k}">${c.icon ? c.icon + ' ' : ''}${c.name}<i>${n(c.k)}</i></button>`).join('');
+      `<button type="button" data-cat="${c.k}" aria-pressed="${st.cat === c.k}">${c.icon ? wjIcon(c.icon) : ''}${c.name}<i>${n(c.k)}</i></button>`).join('');
   }
   function match(w) {
     const q = st.q.trim().toLowerCase();
@@ -175,9 +166,32 @@
     try { wl.list = (await call({ op: 'wall', acct: id8.acct || undefined })).list || []; } catch (e) { wl.list = []; }
     renderWall(true);
   }
+  // 12-21 來亂區：工作室手動標的明顯來亂投稿；後端已經把名字拿掉、網址電話遮掉，這裡一律顯示「某位路人」、不能投票
+  async function renderTrolls() {
+    const L = $('#wallList');
+    if (!wl.trolls) {
+      if (PREVIEW) wl.trolls = [];
+      else {
+        L.innerHTML = '<p class="note">載入中…</p>';
+        try { wl.trolls = (await call({ op: 'trolls' })).list || []; } catch (e) { wl.trolls = []; }
+      }
+    }
+    if (st.tab !== 'wall' || wl.sort !== 'troll') return;
+    const q = st.q.trim().toLowerCase();
+    const rows = wl.trolls.filter((x) => !q || [x.title, x.body].join(' ').toLowerCase().includes(q));
+    const head = '<p class="note">一看就是來亂的投稿，工作室挑出來給大家看看。名字一律是「某位路人」，網址、電話、聯絡方式都遮掉了。</p>';
+    if (!rows.length) { L.innerHTML = head + '<div class="empty"><b>目前沒有人來亂</b>大家都很乖。</div>'; return; }
+    L.innerHTML = head + rows.map((x, i) => `<article class="card idea troll" data-ti="${i}">
+        <div><h3 translate="no"></h3><div class="meta"><b>某位路人</b><span class="c-tag">${TY_NAME[x.type] || '其他'}</span><span>${esc(x.d)}</span></div>
+        <p class="body${wl.open.has('t' + i) ? '' : ' clip'}" translate="no"></p>
+        <div class="more">${x.body.length > 90 ? `<button type="button" class="link-btn" data-tmore>${wl.open.has('t' + i) ? '收起' : '展開全文'}</button>` : ''}</div></div></article>`).join('');
+    L.querySelectorAll('.troll').forEach((el, i) => { el.querySelector('h3').textContent = rows[i].title; el.querySelector('.body').textContent = rows[i].body; });
+    wl.trows = rows;
+  }
   function renderWall(resort) {
     const L = $('#wallList'); if (!wl.list || st.tab !== 'wall') return;
     document.querySelectorAll('[data-ws]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ws === wl.sort)));
+    if (wl.sort === 'troll') return renderTrolls();
     if (resort || !wl.order) {   // 只有載入、換排序時重排；投完票不跳位置
       wl.order = wl.list.slice().sort(wl.sort === 'top' ? (a, b) => b.votes - a.votes || b.t - a.t : (a, b) => b.t - a.t).map((x) => x.sid);
     }
@@ -205,6 +219,8 @@
   async function onWallClick(e) {
     const ws = e.target.closest('[data-ws]');
     if (ws) { wl.sort = ws.dataset.ws; return renderWall(true); }
+    const tm = e.target.closest('[data-tmore]');
+    if (tm) { const k = 't' + tm.closest('.troll').dataset.ti; wl.open.has(k) ? wl.open.delete(k) : wl.open.add(k); return renderTrolls(); }
     const el = e.target.closest('.idea'); if (!el) return;
     const x = wl.list.find((y) => y.sid === el.dataset.sid); if (!x) return;
     if (e.target.closest('[data-more]')) { wl.open.has(x.sid) ? wl.open.delete(x.sid) : wl.open.add(x.sid); return renderWall(); }
@@ -296,7 +312,7 @@
 
   // ---- 分享選單 ----
   function shareMenu(w, btn) {
-    const text = wjT('我在「無界創業工作室」發現了「{0}」，你也來試試看 👉', wjTr(w.title));
+    const text = wjT('我在「無界創業工作室」發現了「{0}」，你也來試試看', wjTr(w.title));
     const u = (s) => w.url + (w.url.includes('?') ? '&' : '?') + 's=' + s;
     const m = $('#shareMenu');
     m.innerHTML = `<b>分享「${esc(w.title)}」</b>
@@ -323,7 +339,7 @@
     if (!el) return;
     const id = el.closest('.card').dataset.id, w = WORKS.find((x) => x.id === id);
     if (el.hasAttribute('data-go')) {   // 從廣場點進去算一次瀏覽（同裝置同作品一天只算一次）
-      if (!PREVIEW) { try { navigator.sendBeacon(API, new Blob([JSON.stringify({ op: 'view', id, did })], { type: 'application/json' })); } catch (er) {} }
+      if (!PREVIEW && !NOTRACK) { try { navigator.sendBeacon(API, new Blob([JSON.stringify({ op: 'view', id, did, s: SRC })], { type: 'application/json' })); } catch (er) {} }
       return;
     }
     if (el.hasAttribute('data-share')) return shareMenu(w, el);
@@ -415,7 +431,7 @@
 
   // ================= 創作者中心（12-19）：自己的投稿進度、已上線的作品、累計瀏覽／讚 =================
   const ST_NAME = { new: '已收到', seen: '已看過', picked: '被挑中', making: '製作中', done: '已上線', pass: '這次沒採用' };
-  const TY_NAME = { game: '遊戲', tool: '小工具', toy: '好玩的網頁', story: '故事／互動', other: '其他' };
+  const TY_NAME = { game: '遊戲', tool: '小工具', toy: '好玩的網頁', story: '故事／互動', music: '音樂', other: '其他' };
   const cr = { list: null, acct: '' };
   async function renderCreator() {
     const B = $('#crBody');
@@ -561,8 +577,8 @@
   const up = { pid: '', d: null };
   const SH_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
   const uUrl = (s) => `${location.origin}/intro/ideas/u/${up.pid}/?s=${s}`;
-  const uText = () => id8.pid && id8.pid === up.pid ? wjTr('這是我在「無界創業工作室」的作者主頁，來看看我被實現的點子 👉')
-    : wjT('來看看「{0}」在「無界創業工作室」被實現的點子 👉', up.d.name);
+  const uText = () => id8.pid && id8.pid === up.pid ? wjTr('這是我在「無界創業工作室」的作者主頁，來看看我被實現的點子')
+    : wjT('來看看「{0}」在「無界創業工作室」被實現的點子', up.d.name);
   async function renderUser() {
     const P = $('#p-user'), pid = st.upid, back = `<a class="wback" href="#${lastTab}">← 回創意廣場</a>`;
     if (up.pid !== pid || !up.d) {
@@ -589,7 +605,7 @@
       <section class="wj-share ushare"><h2>${mine ? '分享我的作者主頁' : '分享這個作者主頁'}</h2><div class="wj-row">
         <a href="https://www.threads.net/intent/post?text=${encodeURIComponent(txt + ' ' + uUrl('share_th'))}" target="_blank" rel="noopener"><b style="font-size:18px;line-height:1" aria-hidden="true">@</b>分享到 Threads</a>
         <a href="https://x.com/intent/post?text=${encodeURIComponent(txt)}&url=${encodeURIComponent(uUrl('share_x'))}" target="_blank" rel="noopener">${SH_X}分享到 X</a>
-        <button type="button" data-ucopy><span aria-hidden="true">🔗</span><span>複製連結</span></button>
+        <button type="button" data-ucopy>${wjIcon('link')}<span>複製連結</span></button>
         ${navigator.share ? '<button type="button" data-unative>其他…</button>' : ''}</div></section>
       <section class="wsec"><h3>被實現的投稿（${done.length}）</h3>
         ${done.length ? `<div class="cards">${done.map((w) => `<div class="udone">${card(w)}${from(w.id) ? '<p class="ufrom" translate="no"></p>' : ''}</div>`).join('')}</div>`

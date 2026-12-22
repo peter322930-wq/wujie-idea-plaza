@@ -13,14 +13,14 @@
 <meta property="og:url" content="https://wujiegames.com/intro/ideas/">
 <meta property="og:title" content="無界創業工作室｜你說想法，我做網頁。">
 <meta property="og:description" content="把你想要的遊戲、小工具、好玩的網頁丟過來，挑中的就做出來放上平台，署名是你的。">
-<meta property="og:image" content="https://wujiegames.com/intro/ideas/og/home.png?v=1">
+<meta property="og:image" content="https://wujiegames.com/intro/ideas/og/home.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="無界創業工作室｜你說想法，我做網頁。">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="無界創業工作室｜你說想法，我做網頁。">
 <meta name="twitter:description" content="把你想要的遊戲、小工具、好玩的網頁丟過來，挑中的就做出來放上平台，署名是你的。">
-<meta name="twitter:image" content="https://wujiegames.com/intro/ideas/og/home.png?v=1">
+<meta name="twitter:image" content="https://wujiegames.com/intro/ideas/og/home.png?v=2">
 <style>
 :root{--bg:#0c0a08;--surface:#181512;--line:#2a2520;--ink:#fff;--muted:#8f8a84;--accent:#c9a45a;--accent-ink:#0c0a08;--ok:#7fbf8a;--warn:#e08a6a;
 --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
@@ -53,6 +53,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-
 .types label{display:inline-flex;font-weight:500}
 .types input{position:absolute;opacity:0;pointer-events:none}
 .types span{border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;background:var(--surface);font-size:15px}
+/* lucide */.types span{display:inline-flex;align-items:center;gap:6px}.c-ico{color:var(--accent)}.c-tag{display:inline-flex;align-items:center;gap:4px}.cats button svg.lc{margin-right:-1px}
 .types input:checked+span{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .types input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
 .count{font-family:var(--mono);font-size:12px;color:var(--muted);justify-self:end}
@@ -243,6 +244,8 @@ body.noscroll{overflow:hidden}
 .vote svg{width:18px;height:18px;fill:currentColor}
 .vote.on{border-color:var(--accent);color:var(--accent)}.vote.on b{color:var(--accent)}
 .vote[disabled]{cursor:default;opacity:.7}
+.idea.troll{grid-template-columns:1fr}
+.wsort button[data-ws=troll]{margin-left:auto}
 .idea h3{margin:0;font-size:17px;line-height:1.4}
 .idea .meta{font-size:12.5px;color:var(--muted);margin:3px 0 6px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
 .idea .meta b{color:var(--accent);font-weight:600}
@@ -261,8 +264,9 @@ body.noscroll{overflow:hidden}
 .imgprev button{position:absolute;top:4px;right:4px;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;background:rgba(0,0,0,.75);color:#fff;border:1px solid var(--line);font-size:16px;line-height:1}
 @media (max-width:480px){.tabrow{gap:0}.tabs button{font-size:14.5px;padding:12px 4px 10px}}
 </style>
-<style>.langsel{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;font:inherit;font-size:14px;padding:0 10px;height:46px;cursor:pointer}.hbtns>*{flex:none}@media (max-width:420px){.langsel{font-size:13px;padding:0 2px 0 8px;width:64px;max-width:64px}.hbtns{gap:5px}.bar>:first-child{min-width:0}}</style>
-<script src="i18n.js?v=7"></script>
+<style>.langsel{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;font:inherit;font-size:14px;padding:0 10px;height:46px;cursor:pointer;width:auto}.hbtns>*{flex:none}@media (max-width:420px){.langsel{font-size:13px;padding:0 2px 0 8px;width:64px;max-width:64px}.hbtns{gap:5px}.bar>:first-child{min-width:0}}</style>
+<script src="i18n.js?v=29"></script>
+<link rel="icon" href="/intro/ideas/icon/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/intro/ideas/icon/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/intro/ideas/icon/apple-touch-icon.png">
 </head>
 <body>
 <header><div class="wrap bar">
@@ -310,7 +314,7 @@ body.noscroll{overflow:hidden}
 
 <div id="p-wall" class="panel" hidden>
   <p class="note">大家投稿、願意公開的點子。覺得「這個我想玩」就投一票，票數是工作室排順序的參考。</p>
-  <div class="wsort" role="group" aria-label="排序"><button type="button" data-ws="top" aria-pressed="true">票數最多</button><button type="button" data-ws="new" aria-pressed="false">最新</button></div>
+  <div class="wsort" role="group" aria-label="排序"><button type="button" data-ws="top" aria-pressed="true">票數最多</button><button type="button" data-ws="new" aria-pressed="false">最新</button><button type="button" data-ws="troll" aria-pressed="false">來亂區</button></div>
   <div id="wallList" class="cards"></div>
 </div>
 
@@ -330,11 +334,12 @@ body.noscroll{overflow:hidden}
   <form id="f" novalidate>
     <fieldset class="types" id="types">
       <legend>它比較像哪一種？</legend>
-      <label><input type="radio" name="type" value="game" checked><span>🎮 遊戲</span></label>
-      <label><input type="radio" name="type" value="tool"><span>🔧 小工具</span></label>
-      <label><input type="radio" name="type" value="toy"><span>✨ 好玩的網頁</span></label>
-      <label><input type="radio" name="type" value="story"><span>📖 故事／互動體驗</span></label>
-      <label><input type="radio" name="type" value="other"><span>🌀 其他</span></label>
+      <label><input type="radio" name="type" value="game" checked><span><svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><line x1="6" x2="10" y1="11" y2="11" /><line x1="8" x2="8" y1="9" y2="13" /><line x1="15" x2="15.01" y1="12" y2="12" /><line x1="18" x2="18.01" y1="10" y2="10" /><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5" /></svg>遊戲</span></label>
+      <label><input type="radio" name="type" value="tool"><span><svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" /></svg>小工具</span></label>
+      <label><input type="radio" name="type" value="toy"><span><svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z" /><rect x="3" y="14" width="7" height="7" rx="1" /><circle cx="17.5" cy="17.5" r="3.5" /></svg>好玩的網頁</span></label>
+      <label><input type="radio" name="type" value="story"><span><svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></svg>故事／互動體驗</span></label>
+      <label><input type="radio" name="type" value="music"><span><svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><path d="M2 10v3" /><path d="M6 6v11" /><path d="M10 3v18" /><path d="M14 8v7" /><path d="M18 5v13" /><path d="M22 10v3" /></svg>音樂</span></label>
+      <label><input type="radio" name="type" value="other"><span><svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" /></svg>其他</span></label>
     </fieldset>
     <label>一句話說說看<em>例：「一個會記得你上次說了什麼的電子寵物」</em>
       <input type="text" name="title" maxlength="60" required data-count>
@@ -431,19 +436,21 @@ body.noscroll{overflow:hidden}
 <div id="shareMenu" class="sharemenu" role="dialog" aria-label="分享" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <div id="cSheet" class="sheet" hidden><div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="cTitle">
-  <div class="sheet-h"><b id="cTitle">留言</b><button type="button" id="cClose" class="icon" aria-label="關閉留言">✕</button></div>
+  <div class="sheet-h"><b id="cTitle">留言</b><button type="button" id="cClose" class="icon" aria-label="關閉留言"><svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></div>
   <div id="cList" class="clist"></div>
   <div id="cForm" class="cform"></div>
 </div></div>
 <div id="pSheet" class="sheet psheet" hidden><div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="pTitle">
-  <div class="sheet-h"><b id="pTitle">個人小卡</b><button type="button" id="pClose" class="icon" aria-label="關閉個人小卡">✕</button></div>
+  <div class="sheet-h"><b id="pTitle">個人小卡</b><button type="button" id="pClose" class="icon" aria-label="關閉個人小卡"><svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></div>
   <div id="pBody" class="pbody"></div>
 </div></div>
 
-<footer><div class="wrap">無界 · wujiegames.com　｜　投稿內容只用在挑選和製作作品。　｜　<a href="terms/">規則與條款</a>・<a href="terms/#privacy">隱私政策</a></div></footer>
+<footer><div class="wrap">無界 · wujiegames.com　｜　投稿內容只用在挑選和製作作品；明顯來亂的可能匿名放進「來亂區」。　｜　<a href="terms/">規則與條款</a>・<a href="terms/#privacy">隱私政策</a></div></footer>
 
-<script src="studio.js?v=6"></script>
-<script src="plaza.js?v=17"></script>
-<script src="share.js?v=4" defer></script>
+<script src="studio.js?v=8"></script>
+<script src="works_data.js?v=15"></script>
+<script src="plaza.js?v=26"></script>
+<script src="share.js?v=5" defer></script>
+<script src="social.js?v=1" data-after="footer .wrap" data-theme="dark" defer></script>
 </body>
 </html>

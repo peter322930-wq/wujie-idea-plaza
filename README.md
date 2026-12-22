@@ -20,6 +20,8 @@
 - 管理後台：審投稿、上下點子牆、處理留言檢舉、封鎖、清掉不妥的頭像
 - 規則與條款、隱私政策頁（台灣的個資法寫法）
 - 五種語言：繁中、簡中、英文、日文、韓文，右上角切換（v1.1 加的，下面有說明）
+- 免費工具箱（v1.2 加的）：13 個小工具，全部在瀏覽器裡跑、檔案不會上傳。字數統計、隨機密碼、Base64、URL 編碼、色碼轉換、時間戳、JSON 格式化、單位轉換、QR Code 產生和讀取、Markdown／HTML 互轉、CSV／JSON 互轉、圖片和影片壓縮到指定大小
+- 新作品（v1.2 加的）：造化生（一群會自己演化的人工生命）、夾湯圓（冬至小遊戲，美術全部用 canvas 畫）
 
 前端是純 HTML／CSS／JavaScript，沒有框架。後端是一支 Python 小伺服器，只用標準函式庫，資料存成 JSON 檔。
 
@@ -29,18 +31,23 @@
 site/ideas/     網站前端（直接放到靜態網站的 /intro/ideas/ 底下）
   admin/        管理後台
   terms/        規則與條款
-  works/        作品（做決定前檢查表、認真思考、網頁拆解實驗室）
+  works/        作品（做決定前檢查表、認真思考、網頁拆解實驗室、造化生、夾湯圓）
+  tools/        免費工具箱（每個工具一個資料夾；lib/ 是第三方函式庫）
+  works_data.js 作品清單（新作品加在這裡）
+  _template/    新工具頁的範本
+  _icons/       用到的 Lucide 圖示
   og/           分享預覽圖
   i18n.js       切換語言的程式
   lang/         各語言的字典（工具產生的，不要手改）
 server/         後端 API
   studio_api.py       所有功能都在這
   studio_server.py    只聽 127.0.0.1:8793 的小伺服器
+  wj_safe.py          共用的安全小工具（讀請求、次數限制、安全寫檔），v1.2 加的
   studio.service      systemd 設定範例
   studio_items.json   作品白名單（新作品要加進來）
   studio_filter.json  不雅字、聯絡方式過濾規則
   tg.env.example      Telegram 通知設定範例
-i18n/           翻譯工具（抽字串、簡體轉換、DeepSeek 翻英日韓）
+i18n/           翻譯工具（抽字串、簡體轉換、DeepSeek 翻英日韓、檢查漏翻、本機測試伺服器）
 ```
 
 ## 自己架起來
@@ -94,7 +101,11 @@ python i18n/translate.py en       英文（ja、ko 一樣），只翻新加的�
 
 因為有限制商用，嚴格說這不算 OSI 定義的「開源」，比較準確的說法是公開原始碼。
 
-例外：`site/ideas/works/lab/` 裡的示範本來就用 MIT 發布在 [reverse-engineering-web](https://github.com/peter322930-wq/reverse-engineering-web)，那個資料夾照 MIT（見裡面的 `LICENSE-MIT.txt`）。
+例外：
+
+- `site/ideas/works/lab/` 裡的示範本來就用 MIT 發布在 [reverse-engineering-web](https://github.com/peter322930-wq/reverse-engineering-web)，那個資料夾照 MIT（見裡面的 `LICENSE-MIT.txt`）。
+- `site/ideas/tools/lib/` 是別人寫的函式庫，原封不動放進來，各自照原本的授權（MIT、Apache-2.0、MPL-2.0、LGPL-3.0），清單和授權全文在那個資料夾的 `README.txt` 和 `*.LICENSE`。
+- `site/ideas/_icons/` 的圖示來自 [Lucide](https://lucide.dev)（ISC）。
 
 ## 參與貢獻
 
@@ -110,4 +121,6 @@ python i18n/translate.py en       英文（ja、ko 一樣），只翻新加的�
 
 The "Idea Plaza" of Wujie Studio: people submit ideas for small web games and tools, I build the ones I like and put them on the plaza. Works list with views, likes, favorites and sharing to Threads / X; idea submissions with reference images; a public idea wall with voting; name-only accounts; avatars, bios and shareable author pages; an admin panel. Plain HTML/CSS/JS front end, a small Python (standard library only) back end storing JSON files. I can't code; it was vibe coded. Since v1.1 the UI comes in Traditional Chinese, Simplified Chinese, English, Japanese and Korean (`i18n.js` + dictionaries in `site/ideas/lang/`; translation tools in `i18n/`, using OpenCC and DeepSeek).
 
-License: [PolyForm Noncommercial 1.0.0](LICENSE). Personal, educational and non-profit use is fine; commercial use is not allowed without asking me first (open an issue). The demos in `site/ideas/works/lab/` are MIT.
+v1.2 adds a free toolbox (13 small tools that run entirely in the browser, nothing is uploaded) and two new works: Zaohua (artificial life that evolves on its own) and a Winter Solstice tangyuan mini-game.
+
+License: [PolyForm Noncommercial 1.0.0](LICENSE). Personal, educational and non-profit use is fine; commercial use is not allowed without asking me first (open an issue). The demos in `site/ideas/works/lab/` are MIT; the third-party libraries in `site/ideas/tools/lib/` keep their own licenses (see the README.txt there).

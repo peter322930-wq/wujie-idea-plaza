@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script>if(location.hostname==="wujiegames.com"&&location.pathname.indexOf("/intro/ideas/tools/")===0)location.replace("/"+location.pathname.split("/")[4]+"/"+location.search+location.hash)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>隨機密碼產生器｜無界免費工具箱</title>
+<meta name="description" content="免費線上隨機密碼產生器：自選長度、大小寫、數字、符號，排除容易看錯的字，顯示密碼強度。密碼在你的瀏覽器產生，不會上傳。">
+<meta name="theme-color" content="#0c0a08">
+<link rel="canonical" href="https://wujiegames.com/password/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="無界創業工作室">
+<meta property="og:url" content="https://wujiegames.com/password/">
+<meta property="og:title" content="隨機密碼產生器｜無界免費工具箱">
+<meta property="og:description" content="自選長度和字元種類，一次產生 5 組，顯示強度。密碼在你的瀏覽器產生，不會上傳。">
+<meta property="og:image" content="https://wujiegames.com/intro/ideas/og/home.png?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/intro/ideas/works/works.css">
+<link rel="stylesheet" href="/intro/ideas/tools/tools.css?v=5">
+<script src="/intro/ideas/i18n.js?v=29" data-pack="tools"></script>
+<link rel="icon" href="/intro/ideas/icon/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/intro/ideas/icon/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/intro/ideas/icon/apple-touch-icon.png">
+</head>
+<body>
+<header><div class="wrap"><div data-langbox></div>
+  <div class="tag"><a href="/tools/">無界免費工具箱</a> · 安全</div>
+  <h1>隨機密碼產生器</h1>
+  <p class="lead">選好長度和要用的字元，一次產生 5 組，點一下就複製。</p>
+</div></header>
+
+<main class="wrap">
+  <div class="panel">
+    <label for="len" style="display:flex;justify-content:space-between"><span>長度</span><b id="lenV" translate="no">16</b></label>
+    <input type="range" id="len" min="6" max="64" value="16">
+    <div class="opts">
+      <label><input type="checkbox" id="oU" checked>大寫 A-Z</label>
+      <label><input type="checkbox" id="oL" checked>小寫 a-z</label>
+      <label><input type="checkbox" id="oN" checked>數字 0-9</label>
+      <label><input type="checkbox" id="oS" checked>符號 !@#$</label>
+      <label><input type="checkbox" id="oX">排除容易看錯的字（0 O o 1 l I）</label>
+    </div>
+    <div class="meter"><i id="mBar"></i></div>
+    <p class="note" id="mTxt"></p>
+  </div>
+  <div class="bar"><button class="btn" id="gen">重新產生</button></div>
+  <div class="pwlist" id="list" translate="no"></div>
+  <p class="err" id="err" hidden></p>
+</main>
+
+<footer><div class="wrap" data-tb>密碼用瀏覽器內建的密碼學亂數（crypto.getRandomValues）產生，不會上傳、不會存起來。<br>
+<a href="/tools/">← 回無界免費工具箱</a>：免費、不用註冊、不限次數。</div></footer>
+
+<script src="/intro/ideas/tools/kit.js?v=1"></script>
+<script>
+(() => {
+  'use strict';
+  const { $, T, copy, store } = WJK;
+  const SETS = { oU: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', oL: 'abcdefghijklmnopqrstuvwxyz', oN: '0123456789', oS: '!@#$%^&*()-_=+[]{};:,.?/~' };
+  const AMBIG = /[0Oo1lI]/g;
+  function rnd(n) {   // 0..n-1，拒絕取樣避免偏差
+    const max = Math.floor(0x100000000 / n) * n, a = new Uint32Array(1);
+    do crypto.getRandomValues(a); while (a[0] >= max);
+    return a[0] % n;
+  }
+  function pools() {
+    return Object.keys(SETS).filter((k) => $('#' + k).checked).map((k) => ($('#oX').checked ? SETS[k].replace(AMBIG, '') : SETS[k]));
+  }
+  function make(len, ps) {
+    const all = ps.join(''), out = ps.map((p) => p[rnd(p.length)]);   // 每種至少一個
+    while (out.length < len) out.push(all[rnd(all.length)]);
+    for (let i = out.length - 1; i > 0; i--) { const j = rnd(i + 1); [out[i], out[j]] = [out[j], out[i]]; }
+    return out.join('');
+  }
+  function run() {
+    const len = +$('#len').value, ps = pools();
+    $('#lenV').textContent = len;
+    store.set('pw', JSON.stringify({ len, o: ['oU', 'oL', 'oN', 'oS', 'oX'].map((k) => $('#' + k).checked) }));
+    const list = $('#list'); list.innerHTML = '';
+    if (!ps.length) { $('#err').textContent = T('至少要勾一種字元'); $('#err').hidden = false; $('#mBar').style.width = '0'; $('#mTxt').textContent = ''; return; }
+    $('#err').hidden = true;
+    const bits = Math.round(len * Math.log2(ps.join('').length));
+    const [lv, color, w] = bits < 45 ? [T('弱'), 'var(--warn)', 25] : bits < 64 ? [T('普通'), '#d9b55a', 50] : bits < 90 ? [T('強'), 'var(--ok)', 78] : [T('非常強'), 'var(--ok)', 100];
+    $('#mBar').style.width = w + '%'; $('#mBar').style.background = color;
+    $('#mTxt').textContent = T('強度：{0}（約 {1} 位元的隨機性）', lv, bits);
+    for (let i = 0; i < 5; i++) {
+      const pw = make(len, ps), row = document.createElement('div');
+      row.className = 'pw';
+      const c = document.createElement('code'); c.textContent = pw;
+      const b = document.createElement('button'); b.className = 'btn alt'; b.type = 'button'; b.textContent = T('複製');
+      b.onclick = () => copy(pw);
+      row.append(c, b); list.appendChild(row);
+    }
+  }
+  try { const s = JSON.parse(store.get('pw') || 'null'); if (s) { $('#len').value = s.len; ['oU', 'oL', 'oN', 'oS', 'oX'].forEach((k, i) => { $('#' + k).checked = !!s.o[i]; }); } } catch (e) {}
+  $('#len').addEventListener('input', run);
+  document.querySelectorAll('.opts input').forEach((x) => x.addEventListener('change', run));
+  $('#gen').onclick = run;
+  run();
+})();
+</script>
+<script src="/intro/ideas/works/bar.js?v=10" data-id="password"></script>
+</body>
+</html>

@@ -46,7 +46,7 @@
 
   // ---------- 外框 ----------
   function frame() {
-    const nNew = (S.ideas || []).filter((x) => x.st === 'new' || (x.pub && !x.wall && x.st !== 'pass')).length;
+    const nNew = (S.ideas || []).filter((x) => !x.troll && (x.st === 'new' || (x.pub && !x.wall && x.st !== 'pass'))).length;
     const nRep = (S.cmts || []).filter((x) => x.rep > 0 && !x.hid).length;
     const tab = (k, name, n) => el('button', { type: 'button', 'aria-selected': String(S.tab === k), on: { click: () => { S.tab = k; draw(); } } }, name, n ? el('i', { text: String(n) }) : null);
     return el('nav', { class: 'tabs' }, tab('ideas', '投稿', nNew), tab('cmts', '留言', nRep), tab('bans', '封鎖名單', 0));
@@ -64,8 +64,9 @@
 
   // ---------- 投稿 ----------
   const IF = {
-    todo: ['待處理', (x) => x.st === 'new' || (x.pub && !x.wall && x.st !== 'pass')],
+    todo: ['待處理', (x) => !x.troll && (x.st === 'new' || (x.pub && !x.wall && x.st !== 'pass'))],
     wall: ['點子牆上', (x) => x.wall],
+    troll: ['來亂區', (x) => x.troll],
     doing: ['挑中／製作中', (x) => x.st === 'picked' || x.st === 'making'],
     all: ['全部', () => true],
   };
@@ -82,14 +83,14 @@
     const who = x.name ? '@' + x.name : x.nick ? x.nick + '（沒登入）' : '匿名';
     const save = async (btn, extra) => {
       btn.disabled = true;
-      try { const r = await adm('iset', Object.assign({ sid: x.sid }, extra)); x.st = r.st; x.wall = r.wall; Object.assign(x, extra.st !== undefined ? { note: extra.note, work: extra.work } : {}); toast('已存檔'); draw(); }
+      try { const r = await adm('iset', Object.assign({ sid: x.sid }, extra)); x.st = r.st; x.wall = r.wall; x.troll = r.troll; Object.assign(x, extra.st !== undefined ? { note: extra.note, work: extra.work } : {}); toast('已存檔'); draw(); }
       catch (e) { toast(e.message, 4000); btn.disabled = false; }
     };
     return el('article', { class: 'row' + (x.st === 'pass' ? ' dim' : '') },
       el('h3', { text: x.title }),
       el('div', { class: 'meta' }, el('span', { text: x.sid }), el('b', { text: who }), el('span', { text: S.types[x.type] || x.type }), el('span', { text: when(x.t) }),
         x.src ? el('span', { text: '來源 ' + x.src }) : null,
-        x.wall ? el('span', { class: 'pill gold', text: `點子牆上・${x.votes} 票` }) : x.pub ? el('span', { class: 'pill gold', text: '想公開，待核准' }) : null,
+        x.troll ? el('span', { class: 'pill red', text: '來亂區（名字顯示「某位路人」）' }) : x.wall ? el('span', { class: 'pill gold', text: `點子牆上・${x.votes} 票` }) : x.pub ? el('span', { class: 'pill gold', text: '想公開，待核准' }) : null,
         x.banned ? el('span', { class: 'pill red', text: '已封鎖' }) : null),
       el('p', { class: 'body', text: x.body }),
       x.ref ? el('p', { class: 'meta', text: '參考：' + x.ref }) : null,
@@ -107,7 +108,8 @@
       el('div', { class: 'ctl' }, el('label', {}, '狀態', st), el('label', {}, '作品', work), el('label', { class: 'full' }, '給投稿人的話', note)),
       el('div', { class: 'btns' },
         el('button', { class: 'b', type: 'button', text: '存檔', on: { click: (e) => save(e.currentTarget, { st: st.value, note: note.value, work: work.value.trim() }) } }),
-        x.pub ? el('button', { class: 'b alt', type: 'button', text: x.wall ? '從點子牆拿下' : '放上點子牆', on: { click: (e) => save(e.currentTarget, { wall: !x.wall }) } }) : null,
+        x.trollok ? el('button', { class: 'b alt', type: 'button', text: x.troll ? '從來亂區拿下' : '標成來亂', on: { click: (e) => { if (!x.troll && !confirm('放進「來亂區」公開給大家看？名字會變「某位路人」、網址電話會自動遮掉。\n色情、罵人、攻擊特定人、有別人個資的不要放，直接刪除。')) return; save(e.currentTarget, { troll: !x.troll }); } } }) : null,
+        x.pub && !x.troll ? el('button', { class: 'b alt', type: 'button', text: x.wall ? '從點子牆拿下' : '放上點子牆', on: { click: (e) => save(e.currentTarget, { wall: !x.wall }) } }) : null,
         el('button', { class: 'b red', type: 'button', text: '刪除', on: { click: async (e) => {
           if (!confirm(`刪除「${x.title}」？刪了就找不回來。`)) return;
           try { await adm('idel', { sid: x.sid }); S.ideas = S.ideas.filter((y) => y !== x); toast('已刪除'); draw(); } catch (er) { toast(er.message, 4000); }

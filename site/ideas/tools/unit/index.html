@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script>if(location.hostname==="wujiegames.com"&&location.pathname.indexOf("/intro/ideas/tools/")===0)location.replace("/"+location.pathname.split("/")[4]+"/"+location.search+location.hash)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>單位轉換｜無界免費工具箱</title>
+<meta name="description" content="免費線上單位轉換：長度、重量、溫度、面積、體積、速度、資料大小，含台灣常用的坪、台斤、台兩、甲。輸入一次，所有單位一起算好。">
+<meta name="theme-color" content="#0c0a08">
+<link rel="canonical" href="https://wujiegames.com/unit/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="無界創業工作室">
+<meta property="og:url" content="https://wujiegames.com/unit/">
+<meta property="og:title" content="單位轉換｜無界免費工具箱">
+<meta property="og:description" content="長度、重量、溫度、面積、體積、速度、資料大小，含坪、台斤、甲。免費、不用註冊。">
+<meta property="og:image" content="https://wujiegames.com/intro/ideas/og/home.png?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/intro/ideas/works/works.css">
+<link rel="stylesheet" href="/intro/ideas/tools/tools.css?v=5">
+<script src="/intro/ideas/i18n.js?v=29" data-pack="tools"></script>
+<link rel="icon" href="/intro/ideas/icon/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/intro/ideas/icon/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/intro/ideas/icon/apple-touch-icon.png">
+</head>
+<body>
+<header><div class="wrap"><div data-langbox></div>
+  <div class="tag"><a href="/tools/">無界免費工具箱</a> · 生活</div>
+  <h1>單位轉換</h1>
+  <p class="lead">輸入一個數字、選單位，所有單位一起算好。台灣常用的坪、台斤、甲也有。</p>
+</div></header>
+
+<main class="wrap">
+  <div class="seg" role="group" aria-label="種類" id="cats" style="flex-wrap:wrap"></div>
+  <div class="panel">
+    <div style="display:grid;grid-template-columns:1fr auto;gap:10px">
+      <input type="text" id="val" inputmode="decimal" translate="no" value="1" aria-label="數值" autocomplete="off">
+      <select id="from" class="inl" aria-label="單位"></select>
+    </div>
+    <p class="err" id="err" hidden>請輸入數字</p>
+  </div>
+  <table class="kv" id="out"></table>
+  <p class="note">換算數字：1 坪 = 400/121 平方公尺（約 3.3058）、1 台斤 = 600 公克、1 台兩 = 37.5 公克、1 甲 = 2,934 坪（約 0.9699 公頃）、1 台尺 = 10/33 公尺。電腦容量 KB／MB／GB 用 1000 進位，KiB／MiB／GiB 用 1024 進位。</p>
+</main>
+
+<footer><div class="wrap" data-tb>全部在你的瀏覽器裡計算，不會上傳。<br>
+<a href="/tools/">← 回無界免費工具箱</a>：免費、不用註冊、不限次數。</div></footer>
+
+<script src="/intro/ideas/tools/kit.js?v=1"></script>
+<script>
+(() => {
+  'use strict';
+  const { $, T, copy, store } = WJK;
+  // 每種的第一個是基準單位，數字＝1 個這種單位等於多少基準單位
+  const CATS = {
+    len: ['長度', [['公尺', 'm', 1], ['公分', 'cm', 0.01], ['公釐', 'mm', 0.001], ['公里', 'km', 1000], ['英吋', 'in', 0.0254], ['英尺', 'ft', 0.3048], ['碼', 'yd', 0.9144], ['英里', 'mi', 1609.344], ['海里', 'nmi', 1852], ['台尺', '', 10 / 33], ['台寸', '', 1 / 33]]],
+    wt: ['重量', [['公斤', 'kg', 1], ['公克', 'g', 0.001], ['毫克', 'mg', 1e-6], ['公噸', 't', 1000], ['台斤', '', 0.6], ['台兩', '', 0.0375], ['磅', 'lb', 0.45359237], ['盎司', 'oz', 0.028349523125], ['克拉', 'ct', 0.0002]]],
+    temp: ['溫度', [['攝氏', '°C'], ['華氏', '°F'], ['克氏（絕對溫度）', 'K']]],
+    area: ['面積', [['平方公尺', 'm²', 1], ['坪', '', 400 / 121], ['平方公分', 'cm²', 1e-4], ['平方公里', 'km²', 1e6], ['公頃', 'ha', 1e4], ['甲', '', 2934 * 400 / 121], ['分（土地）', '', 293.4 * 400 / 121], ['英畝', 'ac', 4046.8564224], ['平方英尺', 'ft²', 0.09290304]]],
+    vol: ['體積', [['公升', 'L', 1], ['毫升', 'mL', 0.001], ['立方公尺', 'm³', 1000], ['立方公分', 'cm³', 0.001], ['美制加侖', 'US gal', 3.785411784], ['英制加侖', 'UK gal', 4.54609], ['美制液量盎司', 'US fl oz', 0.0295735295625], ['杯（美制）', 'cup', 0.2365882365]]],
+    spd: ['速度', [['公尺／秒', 'm/s', 1], ['公里／小時', 'km/h', 1 / 3.6], ['英里／小時', 'mph', 0.44704], ['節', 'kn', 1852 / 3600], ['英尺／秒', 'ft/s', 0.3048]]],
+    data: ['資料大小', [['位元組', 'B', 1], ['位元', 'bit', 0.125], ['KB', '', 1e3], ['MB', '', 1e6], ['GB', '', 1e9], ['TB', '', 1e12], ['KiB', '', 1024], ['MiB', '', 1048576], ['GiB', '', 1073741824], ['TiB', '', 1099511627776]]],
+  };
+  const toC = { '°C': (v) => v, '°F': (v) => (v - 32) * 5 / 9, K: (v) => v - 273.15 };
+  const fromC = { '°C': (v) => v, '°F': (v) => v * 9 / 5 + 32, K: (v) => v + 273.15 };
+  let cat = store.get('unitcat', 'len'); if (!CATS[cat]) cat = 'len';
+  const name = (u) => T(u[0]) + (u[1] ? ' (' + u[1] + ')' : '');
+  function show(n) {
+    if (!isFinite(n)) return '—';
+    const a = Math.abs(n);
+    if (a !== 0 && (a >= 1e15 || a < 1e-6)) return n.toExponential(6).replace(/\.?0+e/, 'e');
+    return n.toLocaleString('en-US', { maximumSignificantDigits: 10 });
+  }
+  function drawCats() {
+    $('#cats').innerHTML = '';
+    for (const [k, [label]] of Object.entries(CATS)) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = T(label); b.className = k === cat ? 'on' : '';
+      b.onclick = () => { cat = k; store.set('unitcat', k); drawCats(); fillFrom(); run(); };
+      $('#cats').appendChild(b);
+    }
+  }
+  function fillFrom() {
+    const sel = $('#from'); sel.innerHTML = '';
+    CATS[cat][1].forEach((u, i) => { const o = document.createElement('option'); o.value = i; o.textContent = name(u); sel.appendChild(o); });
+  }
+  function run() {
+    const raw = $('#val').value.trim().replace(/,/g, ''), v = Number(raw), units = CATS[cat][1], from = units[+$('#from').value || 0], out = $('#out');
+    out.innerHTML = '';
+    $('#err').hidden = raw === '' || isFinite(v);
+    if (raw === '' || !isFinite(v)) return;
+    for (const u of units) {
+      const r = cat === 'temp' ? fromC[u[1]](toC[from[1]](v)) : v * from[2] / u[2];
+      const tr = out.insertRow(), th = document.createElement('th'); th.textContent = name(u); tr.appendChild(th);
+      const td = tr.insertCell(), s = show(r); td.textContent = s; td.setAttribute('translate', 'no');
+      if (u === from) tr.style.color = 'var(--accent)';
+      const c = tr.insertCell(); c.style.width = '1%'; const b = document.createElement('button'); b.className = 'btn ghost'; b.type = 'button'; b.style.cssText = 'min-height:34px;padding:4px 10px'; b.textContent = T('複製'); b.onclick = () => copy(s.replace(/,/g, '')); c.appendChild(b);
+    }
+  }
+  drawCats(); fillFrom();
+  $('#val').addEventListener('input', run); $('#from').addEventListener('change', run);
+  run();
+})();
+</script>
+<script src="/intro/ideas/works/bar.js?v=10" data-id="unit"></script>
+</body>
+</html>

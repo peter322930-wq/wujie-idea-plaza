@@ -7,7 +7,7 @@
   const tt = window.wjT || ((k, ...a) => k.replace(/\{(\d+)\}/g, (_, i) => (a[i] === undefined ? '' : String(a[i]))));
   const tr = window.wjTr || ((s) => s);
   const L = { title: '喜歡的話，分享給朋友', th: '分享到 Threads', x: '分享到 X', copy: '複製連結', copied: '已複製！', more: '其他…',
-    text: (n) => n ? tt('我在「無界創業工作室」發現了「{0}」，你也來試試看 👉', tr(n)) : tr('「無界創業工作室」：你說想法，我做網頁。有想做的東西可以來投稿 👉') };
+    text: (n) => n ? tt('我在「無界創業工作室」發現了「{0}」，你也來試試看', tr(n)) : tr('「無界創業工作室」：你說想法，我做網頁。有想做的東西可以來投稿') };
   const css = `.wj-share{margin:36px 0 0;padding:18px;border:1px solid var(--line,#2a2520);border-radius:14px;background:var(--surface,#181512)}
 .wj-share h2{font-size:17px;margin:0 0 12px}
 .wj-share .wj-row{display:flex;flex-wrap:wrap;gap:10px}
@@ -17,7 +17,7 @@
   const ICON = {
     th: '<b style="font-size:18px;line-height:1" aria-hidden="true">@</b>',
     x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
-    copy: '<span aria-hidden="true">🔗</span>',
+    copy: '<svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /><path d="m9 15 6-6" /></svg>',
   };
   function init() {
     const name = document.body.dataset.shareName || '';

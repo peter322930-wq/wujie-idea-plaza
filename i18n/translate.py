@@ -42,6 +42,8 @@ GLOSS = [
     ("故事／互動", "story / interactive", "ストーリー／インタラクティブ", "스토리／인터랙티브"),
     ("工作室", "studio (us)", "スタジオ", "스튜디오"),
     ("Threads、X、LINE Pay、Ko-fi、Discord", "keep as is", "そのまま", "그대로"),
+    ("無界免費工具箱", "Wujie Free Toolbox", "無界フリーツールボックス", "무계 무료 도구 상자"),
+    ("中日韓文字", "CJK characters", "CJK文字（中日韓）", "한중일 문자"),
 ]
 col = {"en": 1, "ja": 2, "ko": 3}[LANG]
 gl = "\n".join(f"{g[0]} | {g[col]}" for g in GLOSS)

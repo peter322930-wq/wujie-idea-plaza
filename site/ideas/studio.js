@@ -5,13 +5,17 @@
   'use strict';
   const API = '/api/feedback', GAME = 'studio';
   const SRC = new URLSearchParams(location.search).get('s') || '';
+  // 12-20：作品／工具頁的「意見回饋」「贊助支持」按鈕會帶 ?from=<作品id>，回饋和贊助登記裡註明是從哪頁來的
+  const FROM = (/^[a-z0-9_-]{2,32}$/.exec(new URLSearchParams(location.search).get('from') || '') || [''])[0];
+  const fromTitle = () => { const w = (window.WJ_WORKS || []).find((x) => x.id === FROM); return w ? w.title : FROM; };
+  const fromTag = () => (FROM ? `\n（從「${fromTitle()}」${FROM} 頁面來）` : '');
   // 贊助方式：跟 wujie_engine/kit/donate.json 同一份資料（改那邊時這裡一起改）
   const PAY = [   // 換成你自己的收款方式（範例）
     { id: 'kofi', title: 'Ko-fi（信用卡／PayPal）', value: 'https://ko-fi.com/your-name', note: '留言欄請寫上你的贊助代碼。', link: true },
     { id: 'bank', title: '銀行轉帳', value: '（你的帳號）', note: '轉帳備註請寫上你的贊助代碼。' },
   ];
   const $ = (id) => document.getElementById(id);
-  const TYPES = { game: '遊戲', tool: '小工具', toy: '好玩的網頁', story: '故事／互動體驗', other: '其他' };
+  const TYPES = { game: '遊戲', tool: '小工具', toy: '好玩的網頁', story: '故事／互動體驗', music: '音樂', other: '其他' };
 
   async function post(kind, msg, name, contact, hp) {
     if (hp) return { ok: true }; // 機器人
@@ -123,7 +127,7 @@
     if (!name) return say(sm, 'err', '請寫一個署名，我才知道是誰贊助的。');
     if (tooSoon('studio_sp')) { const old = localStorage.getItem('studio_sp_code'); if (old) return showPay(old, name); }
     const c = code(); const vt = (PAY.find((p) => p.id === d.via) || { title: '還沒決定' }).title;
-    const msg = `【贊助登記】代碼 ${c}\n署名：${name}\n想支持的點子：${(d.for || '').trim() || '（單純支持）'}\n方式：${vt}\n金額：${(d.amount || '').trim() || '（沒填）'}\n公開列名：${d.pub ? '可以' : '不要'}` + (SRC ? `\n（來源 ${SRC}）` : '');
+    const msg = `【贊助登記】代碼 ${c}\n署名：${name}\n想支持的點子：${(d.for || '').trim() || '（單純支持）'}\n方式：${vt}\n金額：${(d.amount || '').trim() || '（沒填）'}\n公開列名：${d.pub ? '可以' : '不要'}` + (SRC ? `\n（來源 ${SRC}）` : '') + fromTag();
     sf.querySelector('button[type=submit]').disabled = true; const r = await post('other', msg, name, (d.contact || '').trim(), d.website); sf.querySelector('button[type=submit]').disabled = false;
     if (!r.ok) return say(sm, 'err', r.why);
     localStorage.setItem('studio_sp', Date.now()); localStorage.setItem('studio_sp_code', c); showPay(c, name);
@@ -137,10 +141,17 @@
 
   // ---- 意見回饋 ----
   const ff = $('ff'), fmm = $('fmsg');
+  const fromNote = () => { // 從作品頁過來：顯示「回饋會附上哪個頁面」，贊助的「想支持哪個點子」先幫忙填好（works_data.js 比這支晚載入，所以等頁面載完）
+    const p = document.createElement('p'); p.className = 'note';
+    p.innerHTML = '<span>這則回饋會一起附上你剛剛用的頁面：</span><b></b>'; p.querySelector('b').textContent = fromTitle();
+    ff.parentNode.insertBefore(p, ff);
+    const fo = sf.querySelector('input[name=for]'); if (fo && !fo.value) fo.value = fromTitle();
+  };
+  if (FROM) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fromNote); else fromNote(); }
   ff.addEventListener('submit', async (e) => {
     e.preventDefault(); const d = Object.fromEntries(new FormData(ff)); const m = (d.msg || '').trim();
     if (m.length < 5) return say(fmm, 'err', '內容至少寫 5 個字喔。');
-    ff.querySelector('button[type=submit]').disabled = true; const r = await post(d.kind, '【工作室回饋】' + m, (d.name || '').trim(), (d.contact || '').trim(), d.website); ff.querySelector('button[type=submit]').disabled = false;
+    ff.querySelector('button[type=submit]').disabled = true; const r = await post(d.kind, '【工作室回饋】' + m + fromTag(),(d.name || '').trim(), (d.contact || '').trim(), d.website); ff.querySelector('button[type=submit]').disabled = false;
     if (!r.ok) return say(fmm, 'err', r.why);
     ff.reset(); say(fmm, 'ok', r.preview ? '（本機預覽）已存在這台瀏覽器。' : '謝謝你的意見！');
   });

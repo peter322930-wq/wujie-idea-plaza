@@ -107,6 +107,9 @@ def from_html(rel, blocks):
         from_code(code, rel)
 
 
+JS_KW = {"return", "typeof", "case", "do", "else", "in", "of", "new", "delete", "void", "throw", "yield", "await", "instanceof"}
+
+
 def js_strings(code):
     """回傳 [(字串內容, 是不是樣板)]；樣板的 ${…} 換成 {n}，裡面的程式碼遞迴處理"""
     out = []; i = 0; n = len(code); prev = ""
@@ -116,7 +119,8 @@ def js_strings(code):
             j = code.find("\n", i); i = n if j < 0 else j; continue
         if c == "/" and i + 1 < n and code[i + 1] == "*":
             j = code.find("*/", i + 2); i = n if j < 0 else j + 2; continue
-        if c == "/" and (prev == "" or prev in "(,=:[!&|?{};+-*%<>~^"):   # 正規表示式
+        kw = re.search(r"([A-Za-z_$]+)\s*$", code[max(0, i - 12):i]) if c == "/" else None
+        if c == "/" and (prev == "" or prev in "(,=:[!&|?{};+-*%<>~^" or (kw and kw.group(1) in JS_KW)):   # 正規表示式（12-20：return /x/ 這種關鍵字後面的也算）
             j = i + 1; cls = False
             while j < n:
                 if code[j] == "\\": j += 2; continue
@@ -197,11 +201,17 @@ def from_api():
 
 
 PACKS = {
-    "main": lambda: (from_html("index.html", False), from_title("index.html"), [from_js(f) for f in ("plaza.js", "studio.js", "share.js")], from_api()),
+    "main": lambda: (from_html("index.html", False), from_title("index.html"), [from_js(f) for f in ("works_data.js", "plaza.js", "studio.js", "share.js")], from_api()),
     "terms": lambda: (from_html("terms/index.html", True), from_title("terms/index.html")),
-    "decide": lambda: (from_html("works/decide/index.html", True), from_title("works/decide/index.html"), from_js("works/decide/decide.js"), from_js("works/bar.js"), from_js("share.js"), from_api()),
-    "think": lambda: (from_html("works/think/index.html", True), from_title("works/think/index.html"), from_js("works/think/think.js"), from_js("works/bar.js"), from_js("share.js"), from_api()),
-    "lab": lambda: (from_html("works/lab/index.html", True), from_title("works/lab/index.html"), from_js("works/bar.js"), from_js("share.js"), from_api()),
+    "decide": lambda: (from_html("works/decide/index.html", True), from_title("works/decide/index.html"), from_js("works/decide/decide.js"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
+    "think": lambda: (from_html("works/think/index.html", True), from_title("works/think/index.html"), from_js("works/think/think.js"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
+    "lab": lambda: (from_html("works/lab/index.html", True), from_title("works/lab/index.html"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
+    "zaohua": lambda: (from_html("works/zaohua/index.html", True), from_title("works/zaohua/index.html"), from_js("works/zaohua/sim.mjs"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
+    "tangyuan": lambda: (from_html("works/tangyuan/index.html", True), from_title("works/tangyuan/index.html"), from_js("works/tangyuan/tangyuan.js"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
+    # 12-20 無界免費工具箱：所有工具頁共用一份字典（tools/<工具>/index.html 都用 data-pack="tools"）
+    "tools": lambda: ([(from_html(f"tools/{t}index.html", True), from_title(f"tools/{t}index.html"))
+                       for t in [""] + sorted(d + "/" for d in os.listdir(os.path.join(WEB, "tools")) if os.path.isfile(os.path.join(WEB, "tools", d, "index.html")))],
+                      from_js("tools/kit.js"), from_js("works/bar.js"), from_js("works_data.js"), from_api()),
 }
 packs = {}
 for name, fn in PACKS.items():

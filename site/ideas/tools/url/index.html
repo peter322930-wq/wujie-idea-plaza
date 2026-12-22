@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script>if(location.hostname==="wujiegames.com"&&location.pathname.indexOf("/intro/ideas/tools/")===0)location.replace("/"+location.pathname.split("/")[4]+"/"+location.search+location.hash)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>URL 編碼解碼｜無界免費工具箱</title>
+<meta name="description" content="免費線上 URL 編碼與解碼：把網址裡的 %E4%B8%AD 這種亂碼還原成中文，或把中文轉成網址可用的格式，還能拆開網址看每個參數。不會上傳。">
+<meta name="theme-color" content="#0c0a08">
+<link rel="canonical" href="https://wujiegames.com/url/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="無界創業工作室">
+<meta property="og:url" content="https://wujiegames.com/url/">
+<meta property="og:title" content="URL 編碼解碼｜無界免費工具箱">
+<meta property="og:description" content="把網址裡的 %E4%B8%AD 還原成中文，或反過來；還能拆開網址看每個參數。不會上傳。">
+<meta property="og:image" content="https://wujiegames.com/intro/ideas/og/home.png?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/intro/ideas/works/works.css">
+<link rel="stylesheet" href="/intro/ideas/tools/tools.css?v=5">
+<script src="/intro/ideas/i18n.js?v=29" data-pack="tools"></script>
+<link rel="icon" href="/intro/ideas/icon/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/intro/ideas/icon/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/intro/ideas/icon/apple-touch-icon.png">
+</head>
+<body>
+<header><div class="wrap"><div data-langbox></div>
+  <div class="tag"><a href="/tools/">無界免費工具箱</a> · 開發</div>
+  <h1>URL 編碼解碼</h1>
+  <p class="lead">網址裡一堆 %E4%B8%AD 看不懂？貼進來就還原成中文。也能反過來，把中文轉成網址可以用的樣子。</p>
+</div></header>
+
+<main class="wrap">
+  <div class="bar" style="margin:6px 0 10px">
+    <div class="seg" role="group" aria-label="轉換方向"><button type="button" data-m="dec" class="on">解碼（%xx → 中文）</button><button type="button" data-m="enc">編碼（中文 → %xx）</button></div>
+  </div>
+  <textarea class="big" id="inp" translate="no" placeholder="貼上網址或文字" aria-label="輸入"></textarea>
+  <div class="opts" id="encOpts" hidden>
+    <label><input type="radio" name="em" value="comp" checked>編碼全部特殊字元（放進網址參數用）</label>
+    <label><input type="radio" name="em" value="full">保留網址結構（整條網址用，: / ? & = 不動）</label>
+  </div>
+  <div class="opts" id="decOpts"><label><input type="checkbox" id="oPlus" checked>把 + 當成空白（表單送出的格式）</label></div>
+  <h2>結果</h2>
+  <textarea class="big mono" id="out" translate="no" readonly aria-label="結果"></textarea>
+  <p class="err" id="err" hidden></p>
+  <div class="bar"><button class="btn alt" id="copy">複製結果</button><button class="btn ghost" id="clear">清空</button></div>
+
+  <div class="panel" id="parts" hidden>
+    <h2>網址拆開來看</h2>
+    <table class="kv" id="kv" translate="no"></table>
+    <h2 style="margin-top:16px" id="qh">參數</h2>
+    <table class="kv" id="q" translate="no"></table>
+  </div>
+</main>
+
+<footer><div class="wrap" data-tb>全部在你的瀏覽器裡轉換，不會上傳。<br>
+<a href="/tools/">← 回無界免費工具箱</a>：免費、不用註冊、不限次數。</div></footer>
+
+<script src="/intro/ideas/tools/kit.js?v=1"></script>
+<script>
+(() => {
+  'use strict';
+  const { $, T, copy } = WJK;
+  const inp = $('#inp'), out = $('#out'), err = $('#err');
+  let mode = 'dec';
+  function decode(s) {
+    if ($('#oPlus').checked) s = s.replace(/\+/g, ' ');
+    try { return decodeURIComponent(s); }
+    catch (e) {   // 有壞掉的 %xx：一段一段解，解不了的照原樣留著
+      err.textContent = T('有些 % 後面不是正確的編碼，那幾段保留原樣'); err.hidden = false;
+      return s.replace(/(%[0-9A-Fa-f]{2})+/g, (m) => { try { return decodeURIComponent(m); } catch (e2) { return m; } });
+    }
+  }
+  function row(t, k, v) { const tr = t.insertRow(); const th = document.createElement('th'); th.textContent = k; tr.appendChild(th); tr.insertCell().textContent = v; }
+  function parts(s) {
+    const box = $('#parts'); let u;
+    try { u = new URL(s.trim()); } catch (e) { box.hidden = true; return; }
+    if (!/^https?:$/.test(u.protocol)) { box.hidden = true; return; }
+    const kv = $('#kv'), q = $('#q'); kv.innerHTML = ''; q.innerHTML = '';
+    row(kv, T('協定'), u.protocol.replace(':', ''));
+    row(kv, T('網域'), u.hostname);
+    if (u.port) row(kv, T('埠'), u.port);
+    row(kv, T('路徑'), decode(u.pathname));
+    if (u.hash) row(kv, T('錨點'), decode(u.hash.slice(1)));
+    let n = 0; for (const [k, v] of u.searchParams) { row(q, k, v); n++; }
+    $('#qh').hidden = q.hidden = !n;
+    box.hidden = false;
+  }
+  function run() {
+    err.hidden = true; out.value = '';
+    const v = inp.value;
+    $('#encOpts').hidden = mode !== 'enc'; $('#decOpts').hidden = mode !== 'dec';
+    if (!v) { $('#parts').hidden = true; return; }
+    if (mode === 'dec') { out.value = decode(v); parts(v); }
+    else { out.value = document.querySelector('input[name=em]:checked').value === 'full' ? encodeURI(v) : encodeURIComponent(v); parts(out.value); }
+  }
+  document.querySelectorAll('.seg button').forEach((b) => b.onclick = () => {
+    mode = b.dataset.m; document.querySelectorAll('.seg button').forEach((x) => x.classList.toggle('on', x === b)); run();
+  });
+  inp.addEventListener('input', run);
+  document.querySelectorAll('.opts input').forEach((x) => x.addEventListener('change', run));
+  $('#copy').onclick = () => copy(out.value);
+  $('#clear').onclick = () => { inp.value = ''; run(); inp.focus(); };
+  run();
+})();
+</script>
+<script src="/intro/ideas/works/bar.js?v=10" data-id="url"></script>
+</body>
+</html>

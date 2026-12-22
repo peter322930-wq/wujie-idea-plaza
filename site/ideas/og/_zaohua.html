@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>og zaohua</title>
+<style>html,body{margin:0;background:#0b0f14}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script type="module">
+// 分享圖產生器：本機開 http://127.0.0.1:8773/intro/ideas/og/_zaohua.html（?sq=1＝1080 正方形），用瀏覽器截圖存成 og/zaohua.png、zaohua_sq.png
+import { World } from '../works/zaohua/sim.mjs';
+const sq = new URLSearchParams(location.search).has('sq');
+const W = sq ? 1080 : 1200, H = sq ? 1080 : 630;
+const cv = document.getElementById('c'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+const w = new World(20261220, { W: sq ? 1080 : 1200, H: sq ? 1080 : 630, startPop: 160 });
+w.run(9000);
+g.fillStyle = '#0f161e'; g.fillRect(0, 0, W, H);
+const glow = (x, y, r, col) => { const grd = g.createRadialGradient(x, y, 0, x, y, r); grd.addColorStop(0, col); grd.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = grd; g.fillRect(x - r, y - r, r * 2, r * 2); };
+g.globalCompositeOperation = 'lighter';
+for (const f of w.food) glow(f.x, f.y, 7, 'rgba(110,230,140,.5)');
+for (const c of w.creatures) glow(c.x, c.y, 22, `hsla(${c.hue},90%,60%,${0.3 + Math.min(1, c.e / w.P.splitEnergy) * 0.45})`);
+g.globalCompositeOperation = 'source-over';
+g.fillStyle = '#86e896'; for (const f of w.food) g.fillRect(f.x - 1.6, f.y - 1.6, 3.2, 3.2);
+for (const c of w.creatures) {
+  g.fillStyle = `hsl(${c.hue},80%,${46 + Math.min(1, c.e / w.P.splitEnergy) * 22}%)`;
+  g.beginPath(); g.ellipse(c.x, c.y, 9, 5.5, c.a, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#fff'; g.fillRect(c.x + Math.cos(c.a) * 5 - 1.2, c.y + Math.sin(c.a) * 5 - 1.2, 2.4, 2.4);
+}
+// 中間一塊深色，讓字看得清楚（廣告縮圖常裁成正方形，字放正中間）
+const grd = g.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, sq ? 520 : 470);
+grd.addColorStop(0, 'rgba(8,12,17,.92)'); grd.addColorStop(0.55, 'rgba(8,12,17,.75)'); grd.addColorStop(1, 'rgba(8,12,17,0)');
+g.fillStyle = grd; g.fillRect(0, 0, W, H);
+g.textAlign = 'center'; g.textBaseline = 'middle';
+const F = '"Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif';
+g.fillStyle = '#ffffff'; g.font = `bold ${sq ? 150 : 124}px ${F}`; g.fillText('造化生', W / 2, H / 2 - (sq ? 95 : 78));
+g.fillStyle = '#cfe3f5'; g.font = `${sq ? 46 : 40}px ${F}`; g.fillText('沒有人教牠們，牠們自己學會找食物', W / 2, H / 2 + (sq ? 40 : 32));
+g.fillStyle = '#8fb0cc'; g.font = `${sq ? 32 : 28}px ${F}`; g.fillText('會自己演化的人工生命・點一隻看牠的大腦', W / 2, H / 2 + (sq ? 110 : 92));
+g.fillStyle = '#c9a45a'; g.font = `bold ${sq ? 30 : 26}px ${F}`; g.fillText('wujiegames.com/zaohua', W / 2, H - (sq ? 60 : 40));
+document.title = 'ready';
+</script></body></html>

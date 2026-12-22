@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script>if(location.hostname==="wujiegames.com"&&location.pathname.indexOf("/intro/ideas/works/zaohua")===0)location.replace("/zaohua/"+location.search+location.hash)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>造化生：會自己演化的人工生命｜無界創業工作室</title>
+<meta name="description" content="一群只有小小大腦的生物，在瀏覽器裡吃東西、分裂、突變。沒有人教牠們，幾十代之後牠們自己學會找食物。點任何一隻，就能看牠的大腦。">
+<meta name="theme-color" content="#0b0f14">
+<link rel="canonical" href="https://wujiegames.com/zaohua/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="無界創業工作室">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://wujiegames.com/zaohua/">
+<meta property="og:title" content="造化生：會自己演化的人工生命">
+<meta property="og:description" content="沒有人教牠們，幾十代之後牠們自己學會找食物。點任何一隻，看牠的大腦。">
+<meta property="og:image" content="https://wujiegames.com/intro/ideas/og/zaohua.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="造化生：會自己演化的人工生命">
+<meta name="twitter:image" content="https://wujiegames.com/intro/ideas/og/zaohua.png">
+<meta name="twitter:card" content="summary_large_image">
+<script src="/intro/ideas/i18n.js?v=29" data-pack="zaohua"></script>
+<style>
+  html,body{margin:0;height:100%;background:#0b0f14;color:#d8e1ea;font:14px/1.45 system-ui,"Microsoft JhengHei",sans-serif;overflow:hidden}
+  #app{position:fixed;inset:0;display:flex}
+  #stage{position:relative;flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}
+  #cv{display:block;background:#0f161e;border-radius:6px;box-shadow:0 0 0 1px #1d2833;cursor:crosshair}
+  #side{width:330px;flex:none;overflow-y:auto;border-left:1px solid #1d2833;background:#0d1319;padding:10px 10px 76px;box-sizing:border-box}
+  #side footer{font-size:12px;color:#6b7d8f;margin-top:6px}
+  #side a{color:#7fb6e6}
+  #side [data-langbox]{margin:-2px 0 6px 8px}
+  #side [data-langbox] + h3 + .muted{clear:both}
+  @media (max-width:860px){#app{flex-direction:column}#side{width:auto;height:44vh;border-left:0;border-top:1px solid #1d2833}#hud{font-size:11.5px;padding:4px 7px;left:6px;top:6px}}
+  #hud{position:absolute;left:10px;top:10px;background:#0b0f14cc;padding:7px 10px;border-radius:8px;border:1px solid #1d2833;pointer-events:none}
+  #hud b{color:#fff}
+  #bar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:max-content;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;background:#0b0f14cc;padding:5px;border-radius:10px;border:1px solid #1d2833;max-width:calc(100% - 20px)}
+  button{background:#18222d;color:#d8e1ea;border:1px solid #2a3949;border-radius:7px;padding:5px 10px;font:inherit;cursor:pointer}
+  button:hover{border-color:#4b86b8}
+  button.on{background:#2b5d8a;border-color:#4b86b8;color:#fff}
+  h3{margin:4px 0 6px;font-size:15px;color:#fff}
+  .box{background:#111a23;border:1px solid #1d2833;border-radius:8px;padding:8px 10px;margin-bottom:10px}
+  .muted{color:#8396a8;font-size:12.5px}
+  .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:1px 10px}
+  .kv span:nth-child(odd){color:#8396a8}
+  .ebar{height:6px;background:#1d2833;border-radius:3px;overflow:hidden;margin-top:3px}
+  .ebar i{display:block;height:100%;background:#6fcf7f}
+  canvas.small{width:100%;display:block}
+  .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+  .tools button{padding:6px 2px;font-size:12.5px;line-height:1.25}
+  .tools button b{display:block;font-size:18px;font-weight:normal}
+  .seg{display:flex;gap:4px;margin:3px 0 8px}
+  .seg button{flex:1;padding:4px 2px;font-size:12.5px}
+  .lbl{font-size:12.5px;color:#aab8c6;margin-top:6px}
+  #toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#2b5d8a;color:#fff;padding:6px 14px;border-radius:8px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
+</style>
+<link rel="icon" href="/intro/ideas/icon/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/intro/ideas/icon/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/intro/ideas/icon/apple-touch-icon.png">
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="hud" translate="no"></div>
+    <div id="bar">
+      <button id="pause" translate="no">暫停</button>
+      <button data-sp="0.25">¼×</button>
+      <button data-sp="0.5" class="on">½×</button>
+      <button data-sp="1">1×</button>
+      <button data-sp="5">5×</button>
+      <button data-sp="20">20×</button>
+      <button data-sp="60">60×</button>
+      <button id="reset">新世界</button>
+    </div>
+  </div>
+  <div id="side">
+    <div class="box">
+      <div data-langbox></div>
+      <h3>這是什麼？</h3>
+      <div class="muted">每個發光的小點是一隻生物，身上有一顆用基因組成的小腦袋。牠們吃綠色的食物，吃飽就分裂成兩隻，小孩的基因會有一點點突變；餓死或老死就變回食物。沒有人教牠們怎麼找食物，會找的活下來、生比較多，幾十代之後整群就自己學會了。<br>同一個顏色＝同一個家族；越亮代表吃得越飽。<br>想搗蛋的話，下面有「上帝模式」：撒食物、丟隕石、複製你喜歡的那隻，或改世界的規則。</div>
+    </div>
+    <div class="box" id="insp" translate="no">
+      <h3>點一隻生物看牠的大腦</h3>
+      <div class="muted">在畫面上點任何一個小點。也可以直接挑：</div>
+      <div class="row"><button data-pick="gen">代數最高的</button><button data-pick="eaten">吃最多的</button><button data-pick="kids">小孩最多的</button></div>
+    </div>
+    <div class="box">
+      <h3>上帝模式</h3>
+      <div class="muted">選一個，再點（或拖過）畫面：</div>
+      <div class="tools" style="margin-top:6px">
+        <button data-mode="look" class="on"><b><svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><path d="M22 14a8 8 0 0 1-8 8" /><path d="M18 11v-1a2 2 0 0 0-2-2 2 2 0 0 0-2 2" /><path d="M14 10V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1" /><path d="M10 9.5V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v10" /><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /></svg></b>看生物</button>
+        <button data-mode="food"><b><svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3" /><path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4" /><path d="M5 21h14" /></svg></b>撒食物</button>
+        <button data-mode="smite"><b><svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" /></svg></b>丟隕石</button>
+        <button data-mode="clone"><b><svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg></b>複製</button>
+      </div>
+      <div class="lbl">食物長多快</div>
+      <div class="seg" data-rule="foodPerStep"><button data-v="0.9">稀少</button><button data-v="2.2">正常</button><button data-v="4">豐富</button><button data-v="7">氾濫</button></div>
+      <div class="lbl">突變強度（小孩跟爸媽差多少）</div>
+      <div class="seg" data-rule="mutScale"><button data-v="0.4">很小</button><button data-v="1">正常</button><button data-v="2.5">很大</button><button data-v="5">亂來</button></div>
+      <div class="lbl">生物最多幾隻（太多手機會變慢）</div>
+      <div class="seg" data-rule="maxPop"><button data-v="200">200</button><button data-v="450">450</button><button data-v="700">700</button></div>
+    </div>
+    <div class="box">
+      <h3>族群變化</h3>
+      <canvas id="chart" class="small" height="150"></canvas>
+      <div class="muted" id="chartLegend" translate="no"></div>
+    </div>
+    <div class="box">
+      <h3>存檔</h3>
+      <div class="muted">世界每 20 秒自動存在這台裝置上，下次打開會接著跑。也可以存成檔案帶走。</div>
+      <div class="row"><button id="dl">下載存檔</button><button id="ul">開啟存檔檔案</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+    </div>
+    <footer>全部在你的瀏覽器裡運算，不會上傳任何資料。大腦的編碼方式參考 biosim4（MIT 授權）的想法，程式自己重寫。<br><a href="/intro/ideas/">← 回無界創業工作室・創意廣場</a></footer>
+  </div>
+</div>
+<div id="toast" translate="no"></div>
+<script type="module">
+import { World, SENSORS, ACTIONS } from './sim.mjs?v=5';
+const $ = (id) => document.getElementById(id);
+// 五語：T('第 {0} 步', 123)。字串要一行、用單引號，ideas_i18n/extract.py 才抓得到
+const T = (k, ...a) => (window.wjT ? window.wjT(k, ...a) : k.replace(/\{(\d+)\}/g, (_, i) => a[i]));
+const cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage');
+const AUTO = 'zaohua_auto_v1';
+let world, speed = 0.5, stepAcc = 0, lerpT = 1, paused = false, scale = 1, sel = null, selDead = null, frame = 0;
+
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(toast.h); toast.h = setTimeout(() => (t.style.opacity = 0), 2200); }
+function newWorld() { world = new World((Math.random() * 1e9) | 0); sel = null; selDead = null; }
+function start() {
+  try { const s = localStorage.getItem(AUTO); if (s) { world = World.fromJSON(JSON.parse(s)); toast(T('接著上次的世界（第 {0} 步）', world.step.toLocaleString())); return; } } catch (e) { console.warn('[zaohua] autosave unreadable', e); }
+  newWorld();
+}
+function autosave() { try { localStorage.setItem(AUTO, JSON.stringify(world)); } catch (e) { console.warn('[zaohua] autosave failed', e); } }
+
+function fit() {
+  const P = world.P, dpr = window.devicePixelRatio || 1;
+  scale = Math.min((stage.clientWidth - 16) / P.W, (stage.clientHeight - 16) / P.H);
+  cv.style.width = P.W * scale + 'px'; cv.style.height = P.H * scale + 'px';
+  cv.width = Math.round(P.W * scale * dpr); cv.height = Math.round(P.H * scale * dpr);
+  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+  const ch = $('chart'); ch.width = ch.clientWidth * dpr; ch.height = 150 * dpr; ch.style.height = '150px';
+}
+addEventListener('resize', fit);
+
+// ---------- 主畫面 ----------
+// 發光貼圖：先畫好放著，每格只要 drawImage（比 shadowBlur 快很多）
+function glowSprite(color, r) {
+  const c = document.createElement('canvas'); c.width = c.height = r * 2;
+  const g = c.getContext('2d'), grd = g.createRadialGradient(r, r, 0, r, r, r);
+  grd.addColorStop(0, color); grd.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = grd; g.fillRect(0, 0, r * 2, r * 2); return c;
+}
+const BODY = Array.from({ length: 24 }, (_, i) => [42, 50, 59, 68].map((l) => `hsl(${i * 15},80%,${l}%)`));   // 顏色字串先做好
+const HUE_GLOW = Array.from({ length: 24 }, (_, i) => glowSprite(`hsla(${i * 15},90%,60%,.6)`, 16));
+const fx = [];   // 上帝模式的特效圈：{x,y,r,max,color}
+let hover = null, glow = true, drawAvg = 0;   // 畫一格平均超過 14 毫秒（慢手機）就關掉光暈
+const BG = '#0f161e';
+// 慢速（不到 1 步／格）時，在上一步和這一步的位置中間補畫，動作才不會一格一格跳
+const LX = (c) => (lerpT >= 1 || c.px === undefined ? c.x : c.px + (c.x - c.px) * lerpT);
+const LY = (c) => (lerpT >= 1 || c.py === undefined ? c.y : c.py + (c.y - c.py) * lerpT);
+function draw() {
+  const P = world.P;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = paused ? BG : 'rgba(15,22,30,.42)';   // 不完全擦掉＝留下淡淡的軌跡
+  ctx.fillRect(0, 0, P.W, P.H);
+  ctx.globalCompositeOperation = 'lighter';
+  if (glow) for (const c of world.creatures) {
+    const full = Math.min(1, Math.max(0, c.e / P.splitEnergy));
+    ctx.globalAlpha = 0.25 + full * 0.6;                                 // 越飽光暈越亮
+    ctx.drawImage(HUE_GLOW[Math.round(c.hue / 15) % 24], LX(c) - 16, LY(c) - 16);
+  }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  // 食物和眼睛都合成一條路徑一次畫完（一顆一顆畫在手機上很慢）
+  ctx.fillStyle = '#86e896'; ctx.beginPath();
+  for (const f of world.food) ctx.rect(f.x - 1.3, f.y - 1.3, 2.6, 2.6);
+  ctx.fill();
+  for (const c of world.creatures) {
+    const full = Math.min(1, Math.max(0, c.e / P.splitEnergy));
+    ctx.fillStyle = BODY[Math.round(c.hue / 15) % 24][Math.round(full * 3)];
+    ctx.beginPath(); ctx.ellipse(LX(c), LY(c), 6.5, 4, c.a, 0, Math.PI * 2); ctx.fill();   // 身體朝前進方向拉長
+  }
+  ctx.fillStyle = '#fff'; ctx.beginPath();
+  for (const c of world.creatures) ctx.rect(LX(c) + Math.cos(c.a) * 3.6 - 0.9, LY(c) + Math.sin(c.a) * 3.6 - 0.9, 1.8, 1.8);   // 眼睛
+  ctx.fill();
+  for (let i = fx.length - 1; i >= 0; i--) {
+    const e = fx[i]; e.r += (e.max - e.r) * 0.12 + 1;
+    ctx.globalAlpha = Math.max(0, 1 - e.r / e.max); ctx.strokeStyle = e.color; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.stroke();
+    if (e.r >= e.max - 1) fx.splice(i, 1);
+  }
+  ctx.globalAlpha = 1;
+  if (hover && mode !== 'look') {
+    ctx.setLineDash([5, 6]); ctx.lineWidth = 1.5;
+    ctx.strokeStyle = mode === 'smite' ? '#ff7a6a' : mode === 'food' ? '#7ee08f' : '#c9a6ff';
+    ctx.beginPath(); ctx.arc(hover.x, hover.y, mode === 'smite' ? SMITE_R : mode === 'food' ? 30 : 16, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+  }
+  if (sel) {
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(LX(sel), LY(sel), 14, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([4, 5]); ctx.strokeStyle = '#ffffff55';
+    ctx.beginPath(); ctx.arc(LX(sel), LY(sel), P.vision, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+  }
+  if (frame % 8) return;   // 數字不用每格都更新（改 DOM 很花時間）
+  const s = world.summary();
+  $('hud').innerHTML = `<b>${T('造化生')}</b><br>${T('第 {0} 步', s.step.toLocaleString())}<br>${T('生物 {0} 隻', '<b>' + s.pop + '</b>')}｜${T('食物 {0}', s.food)}<br>${T('最高第 {0} 代', '<b>' + s.maxGen + '</b>')}<br>${T('出生 {0}', s.births)}｜${T('死亡 {0}', s.deaths)}`;
+}
+
+// ---------- 點畫面：看生物／上帝模式 ----------
+let mode = 'look', dragging = false, lastDrop = null;
+const SMITE_R = 110;
+const toWorld = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale }; };
+const pickRad = () => 16 / Math.min(1, scale);   // 手機上畫面縮小，點的範圍放大
+function act(p, first) {
+  if (mode === 'look') {
+    if (!first) return;
+    const c = world.pick(p.x, p.y, pickRad()); if (c) { sel = c; selDead = null; inspect(true); }
+  } else if (mode === 'food') {
+    if (!first && lastDrop && (p.x - lastDrop.x) ** 2 + (p.y - lastDrop.y) ** 2 < 28 * 28) return;   // 拖著撒：每隔一段距離撒一把
+    lastDrop = p; world.dropFood(p.x, p.y, 10, 22); fx.push({ x: p.x, y: p.y, r: 4, max: 34, color: '#7ee08f' });
+  } else if (mode === 'smite') {
+    if (!first) return;
+    const n = world.smite(p.x, p.y, SMITE_R); fx.push({ x: p.x, y: p.y, r: 10, max: SMITE_R + 30, color: '#ff7a6a' }, { x: p.x, y: p.y, r: 4, max: SMITE_R, color: '#ffd27a' });
+    toast(n ? T('隕石砸中 {0} 隻，牠們變成了食物', n) : T('這裡沒有生物，只砸出一個坑'));
+  } else if (mode === 'clone') {
+    if (!first) return;
+    const c = world.pick(p.x, p.y, pickRad());
+    if (!c) { toast(T('要點在生物身上才能複製')); return; }
+    const n = world.clone(c, 8); fx.push({ x: c.x, y: c.y, r: 4, max: 46, color: '#c9a6ff' });
+    toast(n ? T('複製了 {0} 隻 #{1}（一模一樣的大腦）', n, c.id) : T('生物已經到上限，沒辦法再複製'));
+  }
+}
+cv.addEventListener('pointerdown', (e) => { dragging = true; lastDrop = null; try { cv.setPointerCapture(e.pointerId); } catch {} act(toWorld(e), true); });
+cv.addEventListener('pointermove', (e) => { hover = toWorld(e); if (dragging) act(hover, false); });
+cv.addEventListener('pointerup', () => { dragging = false; });
+cv.addEventListener('pointercancel', () => { dragging = false; });
+cv.addEventListener('pointerleave', () => { hover = null; });
+document.querySelectorAll('[data-mode]').forEach((b) => b.onclick = () => {
+  mode = b.dataset.mode; document.querySelectorAll('[data-mode]').forEach((x) => x.classList.toggle('on', x === b));
+  cv.style.cursor = mode === 'look' ? 'crosshair' : 'cell';
+  cv.style.touchAction = mode === 'food' ? 'none' : '';   // 手機上拖著撒食物時，不要讓頁面跟著捲
+});
+// 世界規則：存在 world.P，所以存檔會一起記住
+function syncRules() {
+  document.querySelectorAll('[data-rule]').forEach((seg) => {
+    const k = seg.dataset.rule; seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', +b.dataset.v === world.P[k]));
+  });
+}
+document.querySelectorAll('[data-rule]').forEach((seg) => seg.querySelectorAll('button').forEach((b) => b.onclick = () => {
+  world.P[seg.dataset.rule] = +b.dataset.v; syncRules();
+}));
+
+const sensName = (i) => T(SENSORS[i]), actName = (i) => T(ACTIONS[i]);   // 名字在 sim.mjs，extract.py 也會抓
+function inspect(force) {
+  const box = $('insp');
+  if (sel && !world.creatures.includes(sel)) { selDead = sel; sel = null; force = true; }
+  if (!sel && !selDead) return;
+  const c = sel || selDead, P = world.P;
+  if (force || !box.querySelector('#brain')) {
+    box.innerHTML = `<h3 id="ititle"></h3><div class="kv" id="ikv"></div><div class="ebar"><i id="ie"></i></div>
+      <canvas id="brain" class="small" height="230" style="margin-top:8px"></canvas>
+      <div class="muted" id="inote"></div>
+      <div class="row"><button id="iclose">${T('關掉')}</button><button data-pick2="kid">${T('看牠的小孩')}</button><button data-pick2="mom">${T('看牠的媽媽')}</button></div>`;
+    $('iclose').onclick = () => { sel = selDead = null; resetInsp(); };
+    box.querySelectorAll('[data-pick2]').forEach((b) => b.onclick = () => {
+      const t = b.dataset.pick2 === 'kid' ? world.creatures.filter((x) => x.parent === c.id).sort((a, b) => b.age - a.age)[0] : world.find(c.parent);
+      if (t) { sel = t; selDead = null; inspect(true); } else toast(b.dataset.pick2 === 'kid' ? T('牠現在沒有活著的小孩') : T('牠的媽媽已經不在了'));
+    });
+    const bc = $('brain'), dpr = window.devicePixelRatio || 1; bc.width = bc.clientWidth * dpr; bc.height = 230 * dpr;
+  }
+  $('ititle').innerHTML = `#${c.id}｜${T('第 {0} 代', c.gen)}${selDead ? ' <span class="muted">' + T('（已經死了）') + '</span>' : ''}`;
+  $('ikv').innerHTML = `<span>${T('年齡')}</span><span>${T('{0} 步', c.age.toLocaleString())}</span><span>${T('能量')}</span><span>${Math.max(0, c.e).toFixed(0)} / ${P.splitEnergy}${/^zh/.test(window.WJ_LANG || 'zh') ? '' : ' '}${c.e >= P.splitEnergy ? T('（想生小孩，但生物已經滿了）') : T('（滿了就分裂）')}</span>
+    <span>${T('吃了')}</span><span>${T('{0} 顆', c.eaten)}</span><span>${T('小孩')}</span><span>${T('{0} 個', c.kids)}</span><span>${T('速度')}</span><span>${c.v.toFixed(2)}</span>`;
+  $('ie').style.width = Math.min(100, Math.max(0, c.e / P.splitEnergy * 100)) + '%';
+  $('inote').textContent = T('基因 {0} 條 → 真正有用的連線 {1} 條（綠＝正、紅＝負，越粗越強；圓圈越亮＝現在數值越大）', c.genome.length, c.brain.size);
+  drawBrain($('brain'), c);
+}
+function resetInsp() {
+  $('insp').innerHTML = `<h3>${T('點一隻生物看牠的大腦')}</h3><div class="muted">${T('在畫面上點任何一個小點。也可以直接挑：')}</div>
+    <div class="row"><button data-pick="gen">${T('代數最高的')}</button><button data-pick="eaten">${T('吃最多的')}</button><button data-pick="kids">${T('小孩最多的')}</button></div>`;
+  document.querySelectorAll('[data-pick]').forEach((b) => b.onclick = () => {
+    const k = b.dataset.pick; let best = null;
+    for (const x of world.creatures) if (!best || x[k] > best[k] || (x[k] === best[k] && x.age > best.age)) best = x;
+    if (best) { sel = best; selDead = null; inspect(true); }
+  });
+}
+
+// 大腦圖：左＝用到的感測器、中＝神經元、右＝動作
+function drawBrain(bc, c) {
+  const g = bc.getContext('2d'), dpr = window.devicePixelRatio || 1, W = bc.width / dpr, H = bc.height / dpr;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const conns = [...c.brain.toN, ...c.brain.toA];
+  if (!conns.length) { g.fillStyle = '#8396a8'; g.font = '13px system-ui'; g.fillText(T('這隻的大腦是空的（沒有任何有用的連線）'), 10, 30); return; }
+  const sens = [...new Set(conns.filter((x) => x.s === 0).map((x) => x.si))].sort((a, b) => a - b);
+  const neur = [...new Set([...conns.filter((x) => x.s === 1).map((x) => x.si), ...c.brain.toN.map((x) => x.ki)])].sort((a, b) => a - b);
+  const col = (list, x) => { const m = new Map(), gap = H / (list.length + 1); list.forEach((v, i) => m.set(v, [x, gap * (i + 1)])); return m; };
+  const xs = W * 0.33, xn = W * 0.6, xa = W * 0.86;
+  const S = col(sens, xs), N = col(neur, xn), A = col([0, 1], xa);
+  const val = { s: (i) => c.sens[i], n: (i) => c.brain.out[i], a: (i) => Math.tanh(c.brain.act[i]) };
+  for (const k of conns) {
+    const [x1, y1] = k.s === 0 ? S.get(k.si) : N.get(k.si), [x2, y2] = k.k === 0 ? N.get(k.ki) : A.get(k.ki);
+    g.strokeStyle = k.w > 0 ? 'rgba(111,207,127,.75)' : 'rgba(235,100,100,.75)'; g.lineWidth = 0.6 + Math.abs(k.w) * 0.9;
+    g.beginPath();
+    if (x1 === x2 && y1 === y2) g.arc(x1 + 12, y1 - 10, 9, 0, Math.PI * 2);   // 自己接自己
+    else { g.moveTo(x1, y1); g.bezierCurveTo((x1 + x2) / 2, y1, (x1 + x2) / 2, y2, x2, y2); }
+    g.stroke();
+  }
+  const node = (x, y, v, label, side) => {
+    const a = Math.min(1, Math.abs(v || 0));
+    g.fillStyle = '#1a2530'; g.beginPath(); g.arc(x, y, 9, 0, Math.PI * 2); g.fill();
+    g.fillStyle = (v || 0) >= 0 ? `rgba(111,207,127,${a})` : `rgba(235,100,100,${a})`; g.beginPath(); g.arc(x, y, 9, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#8396a8'; g.lineWidth = 1; g.stroke();
+    g.fillStyle = '#d8e1ea'; g.font = '12px system-ui,"Microsoft JhengHei"'; g.textBaseline = 'middle';
+    if (side === 'l') { g.textAlign = 'right'; g.fillText(label, x - 13, y); } else if (side === 'r') { g.textAlign = 'left'; g.fillText(label, x + 13, y); } else { g.textAlign = 'center'; g.fillText(label, x, y); }
+  };
+  for (const [i, [x, y]] of S) node(x, y, val.s(i), sensName(i), 'l');
+  for (const [i, [x, y]] of N) node(x, y, val.n(i), 'N' + (i + 1), 'c');
+  for (const [i, [x, y]] of A) node(x, y, val.a(i), actName(i), 'r');
+  g.fillStyle = '#5d6f80'; g.font = '11px system-ui,"Microsoft JhengHei"'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.fillText(T('感覺'), xs, 12); if (neur.length) g.fillText(T('神經元'), xn, 12); g.fillText(T('動作'), xa, 12);
+}
+
+// ---------- 族群圖表 ----------
+function drawChart() {
+  const ch = $('chart'), g = ch.getContext('2d'), dpr = window.devicePixelRatio || 1, W = ch.width / dpr, H = ch.height / dpr;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const h = world.hist;
+  if (h.length < 2) { g.fillStyle = '#8396a8'; g.font = '12px system-ui,"Microsoft JhengHei"'; g.fillText(T('跑一下就會有圖…'), 8, 20); $('chartLegend').textContent = ''; return; }
+  const line = (idx, color) => {
+    let mx = 0; for (const r of h) mx = Math.max(mx, r[idx]); mx = mx || 1;
+    g.strokeStyle = color; g.lineWidth = 1.6; g.beginPath();
+    const k = idx === 4 ? 4 : 0;   // 覓食效率跳很大，取前後平均比較好看
+    const v = (i) => { let s = 0, n = 0; for (let j = Math.max(0, i - k); j <= Math.min(h.length - 1, i + k); j++) { s += h[j][idx]; n++; } return s / n; };
+    h.forEach((r, i) => { const x = (i / (h.length - 1)) * (W - 4) + 2, y = H - 4 - (v(i) / mx) * (H - 12); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+    g.stroke(); return mx;
+  };
+  g.strokeStyle = '#1d2833'; g.lineWidth = 1; for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(0, (H / 4) * i); g.lineTo(W, (H / 4) * i); g.stroke(); }
+  line(1, '#5aa9e6'); line(4, '#f0a04b'); line(3, '#c77dff');
+  const last = h[h.length - 1];
+  $('chartLegend').innerHTML = `<span style="color:#5aa9e6">■ ${T('生物數 {0}', last[1])}</span>　<span style="color:#f0a04b">■ ${T('覓食效率 {0}', last[4])}</span>　<span style="color:#c77dff">■ ${T('最高代數 {0}', last[3])}</span><br>${T('從第 0 步到第 {0} 步（每條線各自縮放；覓食效率＝每 1000 步平均吃到幾顆）', last[0].toLocaleString())}`;
+}
+
+// ---------- 主迴圈 ----------
+let lastSave = performance.now(), lastFrame = 0;
+function loop(now) {
+  if (!paused) {
+    const t0 = performance.now();
+    // 照「時間」算步數：1× ＝每秒 60 步，不管螢幕是 60Hz 還是 120／144Hz（以前照畫格算，高刷新率手機會快一倍以上）
+    const dt = Math.min(100, lastFrame ? now - lastFrame : 16.7);
+    stepAcc += speed * dt / 16.667;
+    while (stepAcc >= 1) {
+      world.tick(); stepAcc -= 1;
+      if (performance.now() - t0 > 28) { stepAcc = Math.min(stepAcc, 0.99); break; }   // 電腦太慢就少跑幾步，不卡畫面
+    }
+    lerpT = speed <= 1 ? stepAcc : 1;   // 慢速時在兩步中間補畫，動作才順
+  }
+  lastFrame = now;
+  const d0 = performance.now(); ++frame; draw(); drawAvg = drawAvg * 0.95 + (performance.now() - d0) * 0.05;
+  if (frame % 60 === 0) { if (glow && drawAvg > 14) glow = false; else if (!glow && drawAvg < 5) glow = true; }
+  if (frame % 6 === 0) inspect(false);
+  if (frame % 30 === 0) drawChart();
+  if (now - lastSave > 20000) { lastSave = now; autosave(); }
+  requestAnimationFrame(loop);
+}
+
+$('pause').onclick = (e) => { paused = !paused; e.target.textContent = paused ? T('繼續') : T('暫停'); };
+document.querySelectorAll('[data-sp]').forEach((b) => b.onclick = () => {
+  speed = +b.dataset.sp; document.querySelectorAll('[data-sp]').forEach((x) => x.classList.toggle('on', x === b));
+});
+$('reset').onclick = () => { if (!confirm(T('開一個新世界？現在這個世界會被蓋掉（想留的話先「下載存檔」）。'))) return; newWorld(); resetInsp(); syncRules(); fit(); autosave(); drawChart(); };
+$('dl').onclick = () => {
+  const blob = new Blob([JSON.stringify(world)], { type: 'application/json' }), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `zaohua_${world.step}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+$('ul').onclick = () => $('file').click();
+$('file').onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { world = World.fromJSON(JSON.parse(await f.text())); sel = selDead = null; resetInsp(); syncRules(); fit(); autosave(); drawChart(); toast(T('讀進來了：第 {0} 步', world.step.toLocaleString())); }
+  catch (err) { toast(T('這個檔案讀不了，不是造化生的存檔')); console.warn('[zaohua] load failed', err); }
+};
+addEventListener('pagehide', autosave);
+
+Object.defineProperty(window, 'zaohua', { get: () => world });   // 方便除錯：主控台打 zaohua 看世界
+start(); resetInsp(); syncRules(); $('pause').textContent = T('暫停'); fit(); drawChart(); requestAnimationFrame(loop);
+</script>
+<script src="/intro/ideas/works/bar.js?v=10" data-id="zaohua"></script>
+</body>
+</html>
