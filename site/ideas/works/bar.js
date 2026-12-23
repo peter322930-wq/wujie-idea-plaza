@@ -37,7 +37,7 @@
   window.wjUsed = () => { if (usedSent || onlySupport) return; usedSent = true; beacon({ op: 'use', id, did, s: SRC }); };
   // 12-21「真的用了」通用判斷：第一次在頁面本體打字、選檔、拖檔或按按鈕就算（工具列、推薦、回饋區不算）；頁面自己呼叫 wjUsed() 也行
   // shortcut: 按任何按鈕都算「用了」，比「真的產出結果」寬鬆；要更準就在各工具產出結果時自己呼叫 wjUsed()
-  const own = (t) => t && t.closest && t.closest('.wjbar,.wjrec,.wjsup,.wjtoast');
+  const own = (t) => t && t.closest && t.closest('.wjbar,.wjrec,.wjsup,.wjtoast,.wjfind');
   const onUse = (e) => {
     const t = e.target;
     if (own(t)) return;
@@ -74,16 +74,28 @@
     .wjsup a{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line,#3a3226);background:var(--surface,#181512);color:var(--ink,#fff);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
     .wjsup a:hover,.wjsup a:focus-visible{border-color:#c9a45a;outline:none}
     .wjsup a.sp{border-color:#c9a45a;color:#c9a45a}
-    @media print{.wjbar,.wjtoast,.wjrec,.wjsup{display:none}}`;
+    .wjfind{position:fixed;right:12px;bottom:calc(60px + env(safe-area-inset-bottom));z-index:9999;width:min(380px,calc(100vw - 24px));box-sizing:border-box;background:rgba(20,17,14,.97);border:1px solid #3a3226;border-radius:14px;padding:10px;
+      box-shadow:0 8px 28px rgba(0,0,0,.5);font:14px/1.5 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#cfc8bf;text-align:left}
+    .wjfind[hidden]{display:none}
+    .wjfind input{width:100%;box-sizing:border-box;background:#181512;color:#fff;border:1px solid #3a3226;border-radius:999px;padding:9px 14px;font:inherit;font-size:16px;margin:0}
+    .wjfind input:focus{outline:2px solid #c9a45a;outline-offset:1px}
+    .wjfind .r{display:grid;gap:2px;margin-top:6px;max-height:50vh;overflow:auto}.wjfind .r:empty{display:none}
+    .wjfind a{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;padding:8px 10px;border-radius:10px;color:#fff;text-decoration:none}
+    .wjfind a:hover,.wjfind a:focus-visible{background:rgba(201,164,90,.15);outline:none}
+    .wjfind a i{font-style:normal;font-size:20px;color:#c9a45a;grid-row:span 2;line-height:1}
+    .wjfind a b{font-size:14.5px}.wjfind a span{grid-column:2;color:#8f8a84;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .wjfind a.all{display:block;color:#c9a45a;font-weight:600;text-align:center}
+    @media print{.wjbar,.wjtoast,.wjrec,.wjsup,.wjfind{display:none}}`;
   document.head.appendChild(css);
   const heart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.6-4.7-9.7-9.3C.8 8.4 2.9 4.8 6.5 4.8c2.1 0 3.6 1.2 5.5 3.2 1.9-2 3.4-3.2 5.5-3.2 3.6 0 5.7 3.6 4.2 6.9C19.6 16.3 12 21 12 21z"/></svg>';
   const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.7.7-5 4.6 1.4 6.7L12 17.3l-6 3.4 1.4-6.7-5-4.6 6.7-.7z"/></svg>';
   const house = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg>';
+  const mag = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5l5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
   const bar = document.createElement('div');
   bar.className = 'wjbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', '按讚和收藏');
   const s = { l: 0, sN: 0, liked: false, faved: false };
   function draw() {
-    bar.innerHTML = `<button type="button" data-k="like" class="${s.liked ? 'on' : ''}" aria-pressed="${s.liked}" aria-label="按讚（目前 ${s.l}）">${heart}${fmt(s.l)}</button>
+    bar.innerHTML = `<button type="button" data-k="find" aria-label="搜尋創意廣場">${mag}</button><button type="button" data-k="like" class="${s.liked ? 'on' : ''}" aria-pressed="${s.liked}" aria-label="按讚（目前 ${s.l}）">${heart}${fmt(s.l)}</button>
       <button type="button" data-k="star" class="${s.faved ? 'on' : ''}" aria-pressed="${s.faved}" aria-label="收藏（目前 ${s.sN}）">${star}${fmt(s.sN)}</button>
       <a href="${HOME}#w/${id}">介紹・留言</a><a href="${HOME}" aria-label="回創意廣場">${house}<span class="h">創意廣場</span></a><button type="button" class="x" data-k="hide" aria-label="收起來">×</button>`;
   }
@@ -95,7 +107,8 @@
   }
   bar.addEventListener('click', async (e) => {
     const b = e.target.closest('button[data-k]'); if (!b) return;
-    if (b.dataset.k === 'hide') { bar.remove(); return; }
+    if (b.dataset.k === 'hide') { bar.remove(); if (find) find.remove(); return; }
+    if (b.dataset.k === 'find') return openFind();
     b.disabled = true;
     try {
       if (b.dataset.k === 'like') {
@@ -119,6 +132,34 @@
       sc.onload = () => ok(window.WJ_WORKS || []); sc.onerror = () => ok([]);
       document.head.appendChild(sc);
     });
+  }
+  // 12-23 搜尋：每個作品頁都能直接搜整個創意廣場（search.js 跟首頁共用，按了放大鏡才載入）；Enter 或「看全部」帶 ?q= 回首頁
+  let find, counts = {};
+  async function openFind() {
+    if (find) { find.hidden = !find.hidden; if (!find.hidden) find.querySelector('input').focus(); return; }
+    find = document.createElement('div');
+    find.className = 'wjfind'; find.setAttribute('role', 'search');
+    find.innerHTML = '<input type="search" placeholder="想找什麼？例如：壓縮照片、記帳、小遊戲" aria-label="搜尋創意廣場" enterkeyhint="search" autocomplete="off"><div class="r" aria-live="polite"></div>';
+    document.body.appendChild(find);
+    const inp = find.querySelector('input'), out = find.querySelector('.r');
+    find.addEventListener('keydown', (e) => {   // 不讓遊戲頁把打字當成操作
+      e.stopPropagation();
+      if (e.key === 'Escape') find.hidden = true;
+      else if (e.key === 'Enter' && inp.value.trim()) location.href = HOME + '?q=' + encodeURIComponent(inp.value.trim());
+    });
+    inp.focus();
+    const all = await loadWorks();
+    if (!window.wjSearch) await new Promise((ok) => { const sc = document.createElement('script'); sc.src = HOME + 'search.js?v=' + Math.floor(Date.now() / 3600e3); sc.onload = sc.onerror = ok; document.head.appendChild(sc); });
+    const pop = (w) => { const c = counts[w.id] || {}; return (c.v || 0) + (c.l || 0) * 3 + (c.s || 0) * 5; };
+    const show = () => {
+      const q = inp.value.trim();
+      if (!q || !window.wjSearch) { out.innerHTML = ''; return; }
+      const hit = window.wjSearch.rank(q, all, pop);
+      out.innerHTML = hit.slice(0, 5).map((w) => `<a href="${esc(w.url)}"${/^https:\/\/wujiegames\.com\//.test(w.url) ? '' : ' target="_blank" rel="noopener"'}><i>${w.icon}</i><b>${esc(w.title)}</b><span>${esc(w.tagline)}</span></a>`).join('')
+        + `<a class="all" href="${HOME}?q=${encodeURIComponent(q)}">${hit.length ? '在創意廣場看全部結果 →' : '這裡沒找到，到創意廣場再找找或許願 →'}</a>`;
+    };
+    inp.addEventListener('input', show);
+    show();
   }
   async function rec(cnt) {
     if (me.dataset.rec === 'off') return;
@@ -152,7 +193,6 @@
     support();
     if (onlySupport) return;
     beacon({ op: 'view', id, did, s: SRC });
-    let counts = {};
     try {
       const body = { op: 'get', did }; if (code) body.code = code;
       const r = await call(body), c = (r.c || {})[id] || {};

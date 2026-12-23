@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script>if(location.hostname==="wujiegames.com"&&location.pathname.indexOf("/intro/ideas/tools/")===0)location.replace("/"+location.pathname.split("/")[4]+"/"+location.search+location.hash)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PDF 工具箱：合併、分割、轉圖片、壓縮｜無界免費工具箱</title>
+<meta name="description" content="合併、分割 PDF，圖片和 PDF 互轉，壓縮 PDF，全部在你的瀏覽器裡完成，檔案不會上傳。">
+<meta name="theme-color" content="#0c0a08">
+<link rel="canonical" href="https://wujiegames.com/pdf/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="無界創業工作室">
+<meta property="og:url" content="https://wujiegames.com/pdf/">
+<meta property="og:title" content="PDF 工具箱：合併、分割、轉圖片、壓縮｜無界免費工具箱">
+<meta property="og:description" content="合併、分割 PDF，圖片和 PDF 互轉，壓縮 PDF，全部在你的瀏覽器裡完成，檔案不會上傳。">
+<meta property="og:image" content="https://wujiegames.com/intro/ideas/og/home.png?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/intro/ideas/works/works.css">
+<link rel="stylesheet" href="/intro/ideas/tools/tools.css?v=5">
+<script src="/intro/ideas/i18n.js?v=40" data-pack="tools"></script>
+<link rel="icon" href="/intro/ideas/icon/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/intro/ideas/icon/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/intro/ideas/icon/apple-touch-icon.png">
+</head>
+<body>
+<header><div class="wrap"><div data-langbox></div>
+  <div class="tag"><a href="/tools/">無界免費工具箱</a> · PDF</div>
+  <h1>PDF 工具箱：合併、分割、轉圖片、壓縮</h1>
+  <p class="lead">合併、分割、圖片轉 PDF、PDF 轉圖片、壓縮，五個功能放在同一頁。檔案只在你的瀏覽器裡處理，不會上傳，沒有浮水印、不限次數。</p>
+</div></header>
+
+<style>
+  .pf-rows { display: grid; gap: 8px; margin: 12px 0; }
+  .pf-row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .pf-row .no { font-family: var(--mono); color: var(--accent); font-size: 13px; min-width: 1.6em; text-align: center; }
+  .pf-row .nm { min-width: 0; overflow-wrap: anywhere; font-size: 15px; line-height: 1.4; }
+  .pf-row .nm small { display: block; color: var(--muted); font-size: 12.5px; }
+  .pf-row .act { display: flex; gap: 4px; align-items: center; }
+  .pf-row .act button { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 8px; min-width: 36px; min-height: 36px; font-size: 16px; }
+  .pf-row .act a { white-space: nowrap; min-height: 38px; padding: 8px 12px; display: inline-flex; align-items: center; text-decoration: none; }
+  .pf-row img { width: 46px; height: 60px; object-fit: contain; background: #fff; border-radius: 4px; }
+  .pf-sum { background: var(--surface); border: 1px solid var(--accent); border-radius: 12px; padding: 12px 14px; margin: 12px 0; line-height: 1.7; }
+  #rng { font-family: var(--mono); }
+</style>
+<main class="wrap">
+  <div class="seg wrapseg" role="tablist" aria-label="要做什麼" id="mode" style="margin:4px 0 2px">
+    <button type="button" data-m="merge" class="on">合併</button><button type="button" data-m="split">分割</button><button type="button" data-m="img2pdf">圖片轉 PDF</button><button type="button" data-m="pdf2img">PDF 轉圖片</button><button type="button" data-m="shrink">壓縮</button>
+  </div>
+  <p class="note" id="hint"></p>
+
+  <div class="panel" id="o-split" hidden>
+    <h2>要拿哪幾頁</h2>
+    <input type="text" id="rng" translate="no" placeholder="1-3, 5, 8-10" autocomplete="off" aria-label="頁碼範圍">
+    <p class="note">用逗號分開，連續的頁用減號，例如 1-3, 5, 8-10。留空白就是全部頁面。</p>
+    <div class="opts">
+      <label><input type="radio" name="sp" value="one" checked>這些頁存成一個 PDF</label>
+      <label><input type="radio" name="sp" value="range">每一段各存一個 PDF</label>
+      <label><input type="radio" name="sp" value="each">每一頁各存一個 PDF</label>
+    </div>
+  </div>
+  <div class="panel" id="o-img2pdf" hidden>
+    <h2>頁面大小</h2>
+    <div class="opts">
+      <label><input type="radio" name="ps" value="a4" checked>A4（圖片自動縮放置中）</label>
+      <label><input type="radio" name="ps" value="fit">跟圖片一樣大</label>
+    </div>
+  </div>
+  <div class="panel" id="o-pdf2img" hidden>
+    <h2>圖片設定</h2>
+    <div class="opts">
+      <label><input type="radio" name="fm" value="jpg" checked>JPG（檔案小）</label>
+      <label><input type="radio" name="fm" value="png">PNG（文字最清楚）</label>
+    </div>
+    <div class="opts">
+      <label><input type="radio" name="sc" value="1.5">一般</label>
+      <label><input type="radio" name="sc" value="2" checked>清楚</label>
+      <label><input type="radio" name="sc" value="3">超清楚（檔案大）</label>
+    </div>
+  </div>
+  <div class="panel" id="o-shrink" hidden>
+    <h2>壓縮程度</h2>
+    <div class="opts">
+      <label><input type="radio" name="lv" value="light">輕度（畫質好）</label>
+      <label><input type="radio" name="lv" value="mid" checked>中度</label>
+      <label><input type="radio" name="lv" value="strong">強力（檔案最小）</label>
+    </div>
+    <p class="note">壓縮的方式是把每一頁重新存成圖片，所以壓縮後的 PDF 不能再選取或搜尋文字。掃描檔、照片多的 PDF 效果最好；本來就只有文字的 PDF 可能壓不下去。</p>
+  </div>
+
+  <div class="panel" id="drop" style="text-align:center;border-style:dashed">
+    <p style="margin:0 0 12px" id="dropP"></p>
+    <button class="btn" id="pick" type="button">選擇檔案</button>
+    <input type="file" id="file" hidden>
+  </div>
+  <div id="list" class="pf-rows"></div>
+  <div class="bar"><button class="btn" id="go" type="button" disabled>開始</button><button class="btn ghost" id="clear" type="button">清空</button></div>
+  <p class="err" id="err" hidden></p>
+  <p class="note" id="prog" hidden></p>
+  <div class="pf-sum" id="sum" hidden></div>
+  <div id="out" class="pf-rows"></div>
+  <div class="bar" id="outbar" hidden><button class="btn alt" id="zip" type="button">全部下載（ZIP 壓縮包）</button></div>
+</main>
+
+<footer><div class="wrap" data-tb>PDF 和圖片只在你的瀏覽器裡處理，不會上傳。合併、分割用 pdf-lib（MIT），把頁面轉成圖片用 PDF.js（Apache-2.0），iPhone 的 HEIC 照片用 heic-to（LGPL-3.0）讀取，打包下載用 fflate（MIT）。<br>
+<a href="/tools/">← 回無界免費工具箱</a>：免費、不用註冊、不限次數。</div></footer>
+
+<script src="/intro/ideas/tools/kit.js?v=1"></script>
+<script>
+(() => {
+  'use strict';
+  const { $, T, toast } = WJK;   // 程式裡會顯示的中文一律包 T('…')（一行、不能有換行）
+  // 合併／分割／圖片轉 PDF 用 pdf-lib（MIT）；PDF 轉圖片和壓縮要把頁面畫出來，用 PDF.js（Apache-2.0）；打包用 fflate（MIT）。都放在 tools/lib，用到才載入。
+  const LIB = '/intro/ideas/tools/lib/';
+  const fmtSize = (n) => (n >= 1048576 ? (n / 1048576).toFixed(2) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
+  const loadScript = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('load')); document.head.appendChild(s); });
+  const pdfLib = async () => { if (!window.PDFLib) await loadScript(LIB + 'pdf-lib.min.js?v=1'); return window.PDFLib; };
+  let pj = null;
+  const pdfJs = async () => { if (!pj) { pj = await import(LIB + 'pdf.min.mjs?v=1'); pj.GlobalWorkerOptions.workerSrc = LIB + 'pdf.worker.min.mjs?v=1'; } return pj; };
+  const isPdf = (f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+  const isHeic = (f) => /\.(heic|heif)$/i.test(f.name) || /heic|heif/i.test(f.type);
+  const isImg = (f) => /^image\//.test(f.type) || isHeic(f);
+  const base = (name) => name.replace(/\.[^.]+$/, '') || 'file';
+  const val = (n) => document.querySelector('input[name="' + n + '"]:checked').value;
+  const MODES = {
+    merge: { pdf: true, multi: true, hint: () => T('把好幾個 PDF 接成一個。放進來之後可以用箭頭調整順序。'), drop: () => T('把要合併的 PDF 拖到這裡，可以一次選很多個。') },
+    split: { pdf: true, multi: false, hint: () => T('從一個 PDF 裡拿出想要的頁，或拆成好幾個 PDF。'), drop: () => T('把要分割的 PDF 拖到這裡（一次一個）。') },
+    img2pdf: { pdf: false, multi: true, hint: () => T('把照片、截圖合成一個 PDF，一張圖一頁。放進來之後可以用箭頭調整順序。'), drop: () => T('把圖片拖到這裡，可以一次選很多張。JPG、PNG、WebP、iPhone 的 HEIC 都可以。') },
+    pdf2img: { pdf: true, multi: false, hint: () => T('把 PDF 的每一頁存成一張圖片，可以一張一張下載，也可以全部打包成一個 ZIP 壓縮包。'), drop: () => T('把要轉成圖片的 PDF 拖到這裡（一次一個）。') },
+    shrink: { pdf: true, multi: false, hint: () => T('把 PDF 的檔案變小，方便寄信或上傳。'), drop: () => T('把要壓縮的 PDF 拖到這裡（一次一個）。') },
+  };
+  let mode = 'merge', files = [], results = [], busy = false;
+  const fileInp = $('#file'), err = $('#err'), prog = $('#prog');
+  const say = (m) => { err.textContent = m; err.hidden = !m; };
+  const step = (m) => { prog.textContent = m; prog.hidden = !m; };
+
+  function setMode(m) {
+    mode = m; clearAll();
+    document.querySelectorAll('#mode button').forEach((b) => b.classList.toggle('on', b.dataset.m === m));
+    for (const k of ['split', 'img2pdf', 'pdf2img', 'shrink']) $('#o-' + k).hidden = k !== m;
+    $('#hint').textContent = MODES[m].hint(); $('#dropP').textContent = MODES[m].drop();
+    fileInp.accept = MODES[m].pdf ? 'application/pdf,.pdf' : 'image/*,.heic,.heif'; fileInp.multiple = MODES[m].multi;
+  }
+  function clearAll() {
+    files = []; results.forEach((r) => URL.revokeObjectURL(r.url)); results = [];
+    say(''); step(''); $('#sum').hidden = true; drawList(); drawOut();
+  }
+  function add(list) {
+    if (busy) return;
+    const ok = [...list].filter((f) => (MODES[mode].pdf ? isPdf(f) : isImg(f)));
+    if (!ok.length) { if (list.length) toast(MODES[mode].pdf ? T('這裡要放 PDF 檔') : T('這裡要放圖片檔')); return; }
+    files = MODES[mode].multi ? files.concat(ok) : [ok[0]];
+    say(''); drawList();
+  }
+  function drawList() {
+    const box = $('#list'); box.textContent = '';
+    files.forEach((f, i) => {
+      const row = document.createElement('div'); row.className = 'pf-row';
+      const no = document.createElement('span'); no.className = 'no'; no.textContent = i + 1;
+      const nm = document.createElement('div'); nm.className = 'nm'; nm.setAttribute('translate', 'no'); nm.textContent = f.name;
+      const sm = document.createElement('small'); sm.textContent = fmtSize(f.size); nm.appendChild(sm);
+      const act = document.createElement('div'); act.className = 'act';
+      const btn = (txt, label, fn, off) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.setAttribute('aria-label', label); b.disabled = !!off; b.onclick = fn; act.appendChild(b); };
+      if (MODES[mode].multi) {
+        btn('↑', T('往前移'), () => { [files[i - 1], files[i]] = [files[i], files[i - 1]]; drawList(); }, i === 0);
+        btn('↓', T('往後移'), () => { [files[i + 1], files[i]] = [files[i], files[i + 1]]; drawList(); }, i === files.length - 1);
+      }
+      btn('×', T('移除'), () => { files.splice(i, 1); drawList(); });
+      row.append(no, nm, act); box.appendChild(row);
+    });
+    $('#go').disabled = busy || !files.length || (mode === 'merge' && files.length < 2);
+  }
+  function drawOut() {
+    const box = $('#out'); box.textContent = '';
+    results.forEach((r, i) => {
+      const row = document.createElement('div'); row.className = 'pf-row';
+      const left = r.img ? Object.assign(document.createElement('img'), { src: r.url, alt: '' }) : Object.assign(document.createElement('span'), { className: 'no', textContent: i + 1 });
+      const nm = document.createElement('div'); nm.className = 'nm'; nm.setAttribute('translate', 'no'); nm.textContent = r.name;
+      const sm = document.createElement('small'); sm.textContent = fmtSize(r.blob.size); nm.appendChild(sm);
+      const act = document.createElement('div'); act.className = 'act';
+      const a = document.createElement('a'); a.className = 'btn alt'; a.href = r.url; a.download = r.name; a.textContent = T('下載'); act.appendChild(a);
+      row.append(left, nm, act); box.appendChild(row);
+    });
+    $('#outbar').hidden = results.length < 2;
+  }
+  const push = (name, blob, img) => results.push({ name, blob, img: !!img, url: URL.createObjectURL(blob) });
+
+  async function openLib(f) {   // 用 pdf-lib 打開
+    const { PDFDocument } = await pdfLib();
+    try { return await PDFDocument.load(await f.arrayBuffer()); }
+    catch (e) { throw new Error(/encrypt/i.test(String(e && e.message)) ? T('「{0}」有密碼保護，沒辦法處理。請先用原本的程式解除密碼再試。', f.name) : T('「{0}」讀不出來（檔案壞了，或不是 PDF）。', f.name)); }
+  }
+  async function openJs(f) {   // 用 PDF.js 打開（要畫出頁面時）
+    const lib = await pdfJs();
+    try { return await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise; }
+    catch (e) { throw new Error(e && e.name === 'PasswordException' ? T('「{0}」有密碼保護，沒辦法處理。請先用原本的程式解除密碼再試。', f.name) : T('「{0}」讀不出來（檔案壞了，或不是 PDF）。', f.name)); }
+  }
+  function ranges(str, n) {   // "1-3, 5" → [[0,1,2],[4]]；空白＝每頁都要（一段）
+    const s = str.replace(/[,，、；;\s]+/g, ',').replace(/[～~—–]/g, '-').replace(/^,|,$/g, '');
+    if (!s) return [Array.from({ length: n }, (_, i) => i)];
+    const out = [];
+    for (const part of s.split(',')) {
+      const m = part.match(/^(\d+)(?:-(\d+))?$/);
+      if (!m) throw new Error(T('頁碼看不懂：「{0}」。請寫成 1-3, 5 這樣。', part));
+      const a = +m[1], b = m[2] ? +m[2] : a;
+      if (a < 1 || b < a || b > n) throw new Error(T('頁碼超出範圍：「{0}」。這個 PDF 只有 {1} 頁。', part, n));
+      out.push(Array.from({ length: b - a + 1 }, (_, i) => a - 1 + i));
+    }
+    return out;
+  }
+  async function pagesToPdf(src, idx) {
+    const { PDFDocument } = await pdfLib(); const d = await PDFDocument.create();
+    (await d.copyPages(src, idx)).forEach((p) => d.addPage(p));
+    return new Blob([await d.save()], { type: 'application/pdf' });
+  }
+  async function bitmap(f) {
+    if (isHeic(f)) {
+      try { return await createImageBitmap(f); } catch (e) {}   // Safari 17 以上自己會讀 HEIC
+      if (!window.HeicTo) { toast(T('第一次讀 iPhone 照片，要先下載讀取程式（約 3MB）…'), 4000); await loadScript(LIB + 'heic-to.js?v=1'); }
+      return await window.HeicTo({ blob: f, type: 'bitmap' });
+    }
+    try { return await createImageBitmap(f, { imageOrientation: 'from-image' }); } catch (e) { return await createImageBitmap(f); }
+  }
+  const toBlob = (cv, type, q) => new Promise((ok) => cv.toBlob(ok, type, q));
+  const pad = (i, n) => String(i).padStart(String(n).length, '0');
+
+  const RUN = {
+    async merge() {
+      const { PDFDocument } = await pdfLib(); const d = await PDFDocument.create(); let total = 0;
+      for (let i = 0; i < files.length; i++) {
+        step(T('正在合併第 {0}／{1} 個…', i + 1, files.length));
+        const src = await openLib(files[i]);
+        (await d.copyPages(src, src.getPageIndices())).forEach((p) => d.addPage(p)); total += src.getPageCount();
+      }
+      push(T('合併') + '.pdf', new Blob([await d.save()], { type: 'application/pdf' }));
+      return T('合併好了：{0} 個檔案、共 {1} 頁。', files.length, total);
+    },
+    async split() {
+      const f = files[0], src = await openLib(f), n = src.getPageCount(), how = val('sp');
+      let groups = ranges($('#rng').value, n);
+      if (how === 'one') groups = [groups.flat()];
+      if (how === 'each') groups = groups.flat().map((i) => [i]);
+      for (let g = 0; g < groups.length; g++) {
+        step(T('正在處理第 {0}／{1} 個…', g + 1, groups.length));
+        const idx = groups[g], tag = idx.length === 1 ? 'p' + pad(idx[0] + 1, n) : 'p' + (idx[0] + 1) + '-' + (idx[idx.length - 1] + 1);
+        push(base(f.name) + '_' + (how === 'one' && groups.length === 1 && idx.length !== n ? T('節錄') : tag) + '.pdf', await pagesToPdf(src, idx));
+      }
+      return T('分割好了：原本 {0} 頁，存成 {1} 個 PDF。', n, groups.length);
+    },
+    async img2pdf() {
+      const { PDFDocument } = await pdfLib(); const d = await PDFDocument.create(), a4 = val('ps') === 'a4';
+      for (let i = 0; i < files.length; i++) {
+        step(T('正在處理第 {0}／{1} 張…', i + 1, files.length));
+        let bm; try { bm = await bitmap(files[i]); } catch (e) { throw new Error(T('「{0}」讀不出來（格式不支援或檔案壞了）。', files[i].name)); }
+        const k = Math.min(1, 3000 / Math.max(bm.width, bm.height)), cv = document.createElement('canvas');
+        cv.width = Math.round(bm.width * k); cv.height = Math.round(bm.height * k);
+        const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(bm, 0, 0, cv.width, cv.height); if (bm.close) bm.close();
+        const jpg = await d.embedJpg(await (await toBlob(cv, 'image/jpeg', 0.9)).arrayBuffer());
+        if (a4) {
+          const land = cv.width > cv.height, pw = land ? 841.89 : 595.28, ph = land ? 595.28 : 841.89, m = 24, s = Math.min((pw - m * 2) / cv.width, (ph - m * 2) / cv.height);
+          d.addPage([pw, ph]).drawImage(jpg, { x: (pw - cv.width * s) / 2, y: (ph - cv.height * s) / 2, width: cv.width * s, height: cv.height * s });
+        } else {
+          const w = cv.width * 0.75, h = cv.height * 0.75;
+          d.addPage([w, h]).drawImage(jpg, { x: 0, y: 0, width: w, height: h });
+        }
+        cv.width = cv.height = 0;
+      }
+      push(base(files[0].name) + '.pdf', new Blob([await d.save()], { type: 'application/pdf' }));
+      return T('做好了：{0} 張圖片合成一個 PDF。', files.length);
+    },
+    async pdf2img() {
+      const f = files[0], doc = await openJs(f), n = doc.numPages, png = val('fm') === 'png', want = +val('sc');
+      for (let i = 1; i <= n; i++) {
+        step(T('正在轉第 {0}／{1} 頁…', i, n));
+        const page = await doc.getPage(i), v1 = page.getViewport({ scale: 1 });
+        const sc = Math.min(want, Math.sqrt(16e6 / (v1.width * v1.height))), vp = page.getViewport({ scale: sc }), cv = document.createElement('canvas');
+        cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+        await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+        push(base(f.name) + '_' + pad(i, n) + (png ? '.png' : '.jpg'), await toBlob(cv, png ? 'image/png' : 'image/jpeg', 0.9), true);
+        cv.width = cv.height = 0; page.cleanup();
+        if (i % 5 === 0) drawOut();
+      }
+      await doc.destroy();
+      return T('轉好了：{0} 頁變成 {0} 張圖片。', n) + (n > 1 ? ' ' + T('可以一張一張下載，或按最下面的按鈕全部打包成 ZIP。') : '');
+    },
+    async shrink() {
+      const f = files[0], doc = await openJs(f), n = doc.numPages, { PDFDocument } = await pdfLib(), d = await PDFDocument.create();
+      const [dpi, q] = { light: [150, 0.8], mid: [110, 0.65], strong: [80, 0.5] }[val('lv')];
+      for (let i = 1; i <= n; i++) {
+        step(T('正在壓縮第 {0}／{1} 頁…', i, n));
+        const page = await doc.getPage(i), v1 = page.getViewport({ scale: 1 });
+        const sc = Math.min(dpi / 72, Math.sqrt(16e6 / (v1.width * v1.height))), vp = page.getViewport({ scale: sc }), cv = document.createElement('canvas');
+        cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+        await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+        const jpg = await d.embedJpg(await (await toBlob(cv, 'image/jpeg', q)).arrayBuffer());
+        d.addPage([v1.width, v1.height]).drawImage(jpg, { x: 0, y: 0, width: v1.width, height: v1.height });
+        cv.width = cv.height = 0; page.cleanup();
+      }
+      await doc.destroy();
+      const blob = new Blob([await d.save()], { type: 'application/pdf' });
+      if (blob.size >= f.size * 0.97) return val('lv') === 'strong' ? T('這個 PDF 已經很小了（{0}），壓不下去。內容大多是文字的 PDF 本來就不大，用這個方法沒辦法再小。', fmtSize(f.size)) : T('這個 PDF 已經很小了（{0}），用這個程度壓不下去。可以改選更強的壓縮程度再試一次。', fmtSize(f.size));
+      push(base(f.name) + '_' + T('壓縮') + '.pdf', blob);
+      return T('壓縮好了：{0} → {1}，小了 {2}%。', fmtSize(f.size), fmtSize(blob.size), Math.round((1 - blob.size / f.size) * 100));
+    },
+  };
+  async function go() {
+    if (busy || !files.length) return;
+    busy = true; say(''); $('#sum').hidden = true; results.forEach((r) => URL.revokeObjectURL(r.url)); results = []; drawOut(); drawList();
+    try {
+      const msg = await RUN[mode]();
+      $('#sum').textContent = msg; $('#sum').hidden = false;
+      if (window.wjUsed) window.wjUsed();
+    } catch (e) {
+      say(e && e.message && /[一-鿿]|protected|PDF/.test(e.message) ? e.message : T('處理失敗了。檔案可能太大、壞了，或這個瀏覽器不支援。') + (e && e.message ? '（' + e.message + '）' : ''));
+    }
+    busy = false; step(''); drawOut(); drawList();
+  }
+  async function zipAll() {
+    if (!results.length) return;
+    if (!window.fflate) await loadScript(LIB + 'fflate.js?v=1');
+    const o = {}; for (const r of results) o[r.name] = [new Uint8Array(await r.blob.arrayBuffer()), { level: 0 }];
+    const url = URL.createObjectURL(new Blob([window.fflate.zipSync(o)], { type: 'application/zip' }));
+    const a = document.createElement('a'); a.href = url; a.download = base(files[0] ? files[0].name : 'pdf') + '.zip'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
+  $('#mode').addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (b && !busy) { setMode(b.dataset.m); history.replaceState(null, '', '#' + b.dataset.m); } });
+  $('#pick').onclick = () => fileInp.click();
+  fileInp.onchange = () => { add(fileInp.files); fileInp.value = ''; };
+  const drop = $('#drop');
+  ['dragenter', 'dragover'].forEach((k) => drop.addEventListener(k, (e) => { e.preventDefault(); drop.style.borderColor = 'var(--accent)'; }));
+  ['dragleave', 'drop'].forEach((k) => drop.addEventListener(k, (e) => { e.preventDefault(); drop.style.borderColor = ''; }));
+  drop.addEventListener('drop', (e) => add(e.dataTransfer.files));
+  $('#go').onclick = go; $('#zip').onclick = zipAll;
+  $('#clear').onclick = () => { if (!busy) clearAll(); };
+  setMode(MODES[location.hash.slice(1)] ? location.hash.slice(1) : 'merge');
+  window.WJPDF = { add, go, get results() { return results; }, get busy() { return busy; } };   // 給自動測試用
+})();
+</script>
+<!-- 一定要留：按讚／收藏／回創意廣場／你可能也喜歡／意見回饋／贊助 都靠這行 -->
+<script src="/intro/ideas/works/bar.js?v=11" data-id="pdf"></script>
+</body>
+</html>

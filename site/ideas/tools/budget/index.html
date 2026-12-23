@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script>if(location.hostname==="wujiegames.com"&&location.pathname.indexOf("/intro/ideas/tools/")===0)location.replace("/"+location.pathname.split("/")[4]+"/"+location.search+location.hash)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>每月理財試算表｜無界免費工具箱</title>
+<meta name="description" content="輸入每月收入，馬上算出該存多少、能花多少、緊急預備金和財富自由要準備多少。">
+<meta name="theme-color" content="#0c0a08">
+<link rel="canonical" href="https://wujiegames.com/budget/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="無界創業工作室">
+<meta property="og:url" content="https://wujiegames.com/budget/">
+<meta property="og:title" content="每月理財試算表｜無界免費工具箱">
+<meta property="og:description" content="輸入每月收入，馬上算出該存多少、能花多少、緊急預備金和財富自由要準備多少。">
+<meta property="og:image" content="https://wujiegames.com/intro/ideas/og/home.png?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/intro/ideas/works/works.css">
+<link rel="stylesheet" href="/intro/ideas/tools/tools.css?v=5">
+<script src="/intro/ideas/i18n.js?v=40" data-pack="tools"></script>
+<link rel="icon" href="/intro/ideas/icon/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/intro/ideas/icon/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/intro/ideas/icon/apple-touch-icon.png">
+</head>
+<body>
+<header><div class="wrap"><div data-langbox></div>
+  <div class="tag"><a href="/tools/">無界免費工具箱</a> · 生活</div>
+  <h1>每月理財試算表</h1>
+  <p class="lead">輸入每月收入，照常見的理財經驗法則，算出每月該存多少、開支上限、緊急預備金、財富自由和五年保障各要準備多少。比例和報酬率都可以自己調。</p>
+</div></header>
+
+<style>
+  .bg-in { display: grid; gap: 6px; }
+  .bg-in label { font-size: 14px; color: var(--muted); }
+  .bg-in input { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .bg-list { display: grid; gap: 10px; margin: 16px 0; padding: 0; list-style: none; }
+  .bg-list li { display: grid; grid-template-columns: 38px 1fr; gap: 4px 12px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .bg-no { grid-row: span 3; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: 18px; }
+  .bg-list h3 { margin: 0; font-size: 16px; }
+  .bg-val { font-size: clamp(24px, 7vw, 32px); font-weight: 800; color: var(--accent); line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .bg-how { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.6; }
+  .bg-set { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px 14px; margin: 16px 0; }
+  .bg-set summary { cursor: pointer; padding: 10px 0; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+  .bg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; padding-bottom: 14px; }
+  .bg-grid label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+</style>
+<main class="wrap">
+  <div class="panel bg-in">
+    <label for="income">每月收入</label>
+    <input type="text" id="income" inputmode="decimal" translate="no" placeholder="50000" autocomplete="off">
+    <p class="err" id="err" hidden>請輸入大於 0 的數字</p>
+  </div>
+
+  <ol class="bg-list" id="list">
+    <li><span class="bg-no" translate="no">1</span><h3>每月投資或儲蓄</h3><div class="bg-val" id="v1" translate="no">—</div><p class="bg-how" id="h1"></p></li>
+    <li><span class="bg-no" translate="no">2</span><h3>每月開支上限</h3><div class="bg-val" id="v2" translate="no">—</div><p class="bg-how" id="h2"></p></li>
+    <li id="flexli"><span class="bg-no" translate="no">＋</span><h3>彈性運用資金</h3><div class="bg-val" id="v6" translate="no">—</div><p class="bg-how" id="h6"></p></li>
+    <li><span class="bg-no" translate="no">3</span><h3>緊急預備金</h3><div class="bg-val" id="v3" translate="no">—</div><p class="bg-how" id="h3"></p></li>
+    <li><span class="bg-no" translate="no">4</span><h3>財富自由需要的本金</h3><div class="bg-val" id="v4" translate="no">—</div><p class="bg-how" id="h4"></p></li>
+    <li><span class="bg-no" translate="no">5</span><h3>無法工作時的生活保障金</h3><div class="bg-val" id="v5" translate="no">—</div><p class="bg-how" id="h5"></p></li>
+  </ol>
+
+  <details class="bg-set" open>
+    <summary>調整假設（比例、月數、報酬率）</summary>
+    <div class="bg-grid">
+      <label>投資或儲蓄比例（%）<input type="text" id="pSave" inputmode="decimal" translate="no" autocomplete="off"></label>
+      <label>開支上限比例（%）<input type="text" id="pSpend" inputmode="decimal" translate="no" autocomplete="off"></label>
+      <label>緊急預備金（幾個月收入）<input type="text" id="pMonths" inputmode="decimal" translate="no" autocomplete="off"></label>
+      <label>假設的年化報酬率（%）<input type="text" id="pRate" inputmode="decimal" translate="no" autocomplete="off"></label>
+      <label>保障金（幾年收入）<input type="text" id="pYears" inputmode="decimal" translate="no" autocomplete="off"></label>
+    </div>
+    <div class="bar" style="margin-top:0"><button class="btn ghost" id="reset">回到預設值</button></div>
+  </details>
+
+  <div class="bar"><button class="btn alt" id="copy">複製結果</button></div>
+
+  <p class="note">這是常見的理財經驗法則，用來抓一個大方向，不是投資建議。年化報酬率只是假設：實際的投資報酬每年都不一樣，也可能虧損；這裡也沒有計算通貨膨脹和稅。每個人的收入、家庭和負債狀況不同，請照自己的情況調整上面的假設。</p>
+</main>
+
+<footer><div class="wrap" data-tb>全部在你的瀏覽器裡處理，不會上傳。<br>
+<a href="/tools/">← 回無界免費工具箱</a>：免費、不用註冊、不限次數。</div></footer>
+
+<script src="/intro/ideas/tools/kit.js?v=1"></script>
+<script>
+(() => {
+  'use strict';
+  const { $, T, copy, store } = WJK;   // 程式裡會顯示的中文一律包 T('…')（一行、不能有換行）
+  // 五條經驗法則的預設值：存 30%、花 60%、預備金 3 個月、年化報酬 6%、保障 5 年
+  const DEF = { pSave: 30, pSpend: 60, pMonths: 3, pRate: 6, pYears: 5 };
+  const income = $('#income'), err = $('#err');
+  const parse = (s) => { const v = parseFloat(String(s).replace(/[,，\s]/g, '')); return isFinite(v) ? v : NaN; };
+  const money = (v) => Math.round(v).toLocaleString('en-US');
+  const trim = (v) => String(Math.round(v * 100) / 100);
+  const P = {};
+  for (const k in DEF) { P[k] = $('#' + k); P[k].value = store.get('budget_' + k, String(DEF[k])); }
+  income.value = store.get('budget_income', '');
+  let text = '';
+  function run() {
+    const inc = parse(income.value), a = {};
+    for (const k in DEF) { const v = parse(P[k].value); a[k] = isFinite(v) && v >= 0 ? v : DEF[k]; }
+    const ok = inc > 0;
+    err.hidden = ok || income.value.trim() === '';
+    const set = (i, val, how) => { $('#v' + i).textContent = ok && isFinite(val) ? money(val) : '—'; $('#h' + i).textContent = how; };
+    const save = inc * a.pSave / 100, spend = inc * a.pSpend / 100, left = 100 - a.pSave - a.pSpend;
+    const free = a.pRate > 0 ? inc * 12 / (a.pRate / 100) : NaN;
+    // 照每月投資金額、同樣的年化報酬率複利，要幾年存到第 4 項
+    let yrs = NaN;
+    if (ok && save > 0 && a.pRate > 0) { const r = Math.pow(1 + a.pRate / 100, 1 / 12) - 1; yrs = Math.log(1 + free * r / save) / Math.log(1 + r) / 12; }
+    set(1, save, T('收入 × {0}%。先存下來，再花剩下的。', trim(a.pSave)));
+    set(2, spend, T('收入 × {0}%。食衣住行和娛樂加起來不要超過這個數字。', trim(a.pSpend)) + (left < 0 ? ' ' + T('注意：兩個比例加起來超過 100% 了。') : ''));
+    $('#flexli').hidden = !(left > 0);
+    set(6, inc * left / 100, T('收入 × {0}%。扣掉儲蓄和開支後剩下的，可以拿來進修、孝親、旅遊，或再多存一點。', trim(left)));
+    set(3, inc * a.pMonths, T('收入 × {0} 個月。放在隨時領得出來的地方，超過的錢再拿去投資。', trim(a.pMonths)));
+    set(4, free, a.pRate > 0 ? T('收入 × 12 ÷ {0}%。這筆錢如果每年有 {0}% 的報酬，一年的收益就等於你現在一年的收入。', trim(a.pRate)) + (isFinite(yrs) ? ' ' + T('照第 1 項每月投入、同樣的報酬率複利計算，大約要 {0} 年。', (Math.round(yrs * 10) / 10).toFixed(1)) : '') : T('報酬率要大於 0 才算得出來。'));
+    set(5, inc * 12 * a.pYears, T('收入 × 12 × {0} 年。萬一生病或受傷不能工作，這筆錢能撐 {0} 年的生活。', trim(a.pYears)));
+    text = ok ? [T('每月收入') + '：' + money(inc), '1. ' + T('每月投資或儲蓄') + '：' + money(save), '2. ' + T('每月開支上限') + '：' + money(spend), (left > 0 ? '＋ ' + T('彈性運用資金') + '：' + money(inc * left / 100) : ''), '3. ' + T('緊急預備金') + '：' + money(inc * a.pMonths),
+      '4. ' + T('財富自由需要的本金') + '：' + (isFinite(free) ? money(free) : '—'), '5. ' + T('無法工作時的生活保障金') + '：' + money(inc * 12 * a.pYears), 'https://wujiegames.com/budget/'].filter(Boolean).join('\n') : '';
+    store.set('budget_income', income.value);
+    for (const k in DEF) store.set('budget_' + k, P[k].value);
+  }
+  income.addEventListener('input', run);
+  for (const k in DEF) P[k].addEventListener('input', run);
+  $('#reset').onclick = () => { for (const k in DEF) P[k].value = String(DEF[k]); run(); };
+  $('#copy').onclick = () => copy(text);
+  run();
+})();
+</script>
+<!-- 一定要留：按讚／收藏／回創意廣場／你可能也喜歡／意見回饋／贊助 都靠這行 -->
+<script src="/intro/ideas/works/bar.js?v=11" data-id="budget"></script>
+</body>
+</html>

@@ -35,7 +35,7 @@
   })();
   if (!PREVIEW && !NOTRACK) { try { navigator.sendBeacon(API, new Blob([JSON.stringify({ op: 'view', id: '_home', did, s: SRC })], { type: 'application/json' })); } catch (e) {} }
 
-  const st ={ c: {}, mine: new Set(), fav: [], tab: 'hot', q: '', cat: 'all' };
+  const st ={ c: {}, mine: new Set(), fav: [], tab: 'hot', q: '', cat: 'all', sub: 'all' };
 
   async function call(body) {
     if (PREVIEW) throw new Error('preview');
@@ -83,15 +83,75 @@
     { k: 'other', icon: 'ellipsis', name: '其他' },
   ];
   const catOf = (w) => CATS.find((c) => c.k === w.cat) || CATS[CATS.length - 1];
+  // 12-23 主人：小工具太多（17 個），點「小工具」後下面多一排小分類；作品的 sub 寫在 works_data.js
+  const SUBS = [
+    { k: 'pdf', name: 'PDF' },
+    { k: 'image', name: '圖片與 QR' },
+    { k: 'life', name: '生活' },
+    { k: 'dev', name: '開發者' },
+    { k: 'text', name: '文字' },
+    { k: 'think', name: '思考' },
+  ];
+  const subName = (w) => (SUBS.find((s) => s.k === w.sub) || {}).name || '';
   function renderCats() {
-    const pool = st.tab === 'fav' ? st.fav.map((id) => WORKS.find((w) => w.id === id)).filter(Boolean) : WORKS;
+    const qr = qRank();   // 搜尋中：分類上的數字跟著變成「這個詞在這一類中了幾個」
+    const pool = (st.tab === 'fav' ? st.fav.map((id) => WORKS.find((w) => w.id === id)).filter(Boolean) : WORKS).filter((w) => !qr || qr.has(w.id));
     const n = (k) => pool.filter((w) => k === 'all' || catOf(w).k === k).length;
     $('#cats').innerHTML = [{ k: 'all', icon: '', name: '全部' }, ...CATS].map((c) =>
       `<button type="button" data-cat="${c.k}" aria-pressed="${st.cat === c.k}">${c.icon ? wjIcon(c.icon) : ''}${c.name}<i>${n(c.k)}</i></button>`).join('');
+    const sb = $('#subs'), tools = pool.filter((w) => catOf(w).k === 'tool');
+    sb.hidden = st.cat !== 'tool' || !tools.length;
+    if (!sb.hidden) sb.innerHTML = [{ k: 'all', name: '全部' }, ...SUBS].map((s) =>
+      `<button type="button" data-sub="${s.k}" aria-pressed="${st.sub === s.k}">${s.name}<i>${tools.filter((w) => s.k === 'all' || w.sub === s.k).length}</i></button>`).join('');
   }
+  // 12-23 搜尋：相關度交給 search.js（同義詞、打錯字、順序不同都找得到；說明在那個檔）。qRank()＝這次搜尋中了哪些作品、各排第幾（沒在搜尋回 null）
+  const SE = window.wjSearch;
+  let qKey = null, qMap = null;
+  function qRank() {
+    const q = st.q.trim();
+    if (!q) return null;
+    if (qKey !== q) {
+      qKey = q;
+      const hit = SE ? SE.rank(q, WORKS, score) : WORKS.filter((w) => [w.title, w.tagline, w.by, catOf(w).name, subName(w)].join(' ').toLowerCase().includes(q.toLowerCase()));
+      qMap = new Map(hit.map((w, i) => [w.id, i]));
+    }
+    return qMap;
+  }
+  const qText = (q, parts) => (SE ? SE.text(q, parts) > 0 : parts.map((p) => p[1]).join(' ').toLowerCase().includes(q.toLowerCase()));
   function match(w) {
-    const q = st.q.trim().toLowerCase();
-    return (st.cat === 'all' || catOf(w).k === st.cat) && (!q || [w.title, w.tagline, w.by, catOf(w).name].join(' ').toLowerCase().includes(q));
+    const r = qRank();
+    return (st.cat === 'all' || catOf(w).k === st.cat) && (st.cat !== 'tool' || st.sub === 'all' || w.sub === st.sub) && (!r || r.has(w.id));
+  }
+  // 搜尋框下面那一行：沒打字時給幾個常找的詞；有打字時提醒「另一邊也有」（作品 ↔ 點子牆），一次搜尋兩邊都看得到
+  const TRY = ['壓縮照片', 'PDF 合併', 'QR Code', '記帳', '小遊戲'];
+  const wallHits = (q) => (wl.list || []).filter((x) => qText(q, [[3, x.title], [1, x.body], [1, x.who], [1, x.ref]])).length;
+  // 搜了但一個作品都沒中：停手 2 秒後記一次（伺服器只記「哪一天、哪個詞、幾次」，不記是誰；主人裝置 ?notrack=1 不記）。拿來當許願清單。
+  let missT = 0; const missSent = new Set();
+  function missLog(q) {
+    clearTimeout(missT);
+    if (PREVIEW || NOTRACK || q.length < 2 || q.length > 40 || missSent.has(q)) return;
+    missT = setTimeout(() => {
+      if (st.q.trim() !== q || qRank().size) return;
+      missSent.add(q);
+      try { navigator.sendBeacon(API, new Blob([JSON.stringify({ op: 'miss', q })], { type: 'application/json' })); } catch (e) {}
+    }, 2000);
+  }
+  function qx() {
+    const box = $('#qx'); if (!box) return;
+    const q = st.q.trim();
+    if (q && !qRank().size) missLog(q); else clearTimeout(missT);
+    if (!q) { box.innerHTML = `<span>${esc(wjTr('試試看：'))}</span>` + TRY.map((t) => `<button type="button" data-try>${esc(wjTr(t))}</button>`).join(''); return; }
+    if (st.tab === 'wall') {
+      const n = qRank().size;
+      box.innerHTML = n ? `<a href="#hot">${esc(wjT('作品裡也有 {0} 個符合，去看看 →', n))}</a>` : '';
+      return;
+    }
+    if (!wl.list && !wl.busy && !PREVIEW && q.length >= 2) {   // 第一次搜尋才去拿點子牆（跟點「點子牆」分頁是同一個請求）
+      wl.busy = true; wl.acct = id8.acct;
+      call({ op: 'wall', acct: id8.acct || undefined }).then((r) => { wl.list = r.list || []; }).catch(() => {}).then(() => { wl.busy = false; if (wl.list) qx(); });
+    }
+    const n = wallHits(q);
+    box.innerHTML = n ? `<a href="#wall">${esc(wjT('點子牆也有 {0} 則符合的點子，去看看 →', n))}</a>` : '';
   }
 
   function render() {
@@ -101,11 +161,12 @@
     if (st.tab !== 'submit' && st.tab !== 'creator') renderCats();
     const catName = st.cat === 'all' ? '' : CATS.find((c) => c.k === st.cat).name;
     if (st.tab === 'hot' || st.tab === 'new') {
-      const ws = WORKS.filter(match).sort(st.tab === 'hot'
+      const qr = qRank();   // 搜尋中照相關度排，不照熱門／最新
+      const ws = WORKS.filter(match).sort(qr ? (a, b) => qr.get(a.id) - qr.get(b.id) : st.tab === 'hot'
         ? (a, b) => score(b) - score(a) || b.date.localeCompare(a.date)
         : (a, b) => b.date.localeCompare(a.date) || score(b) - score(a));
       list.innerHTML = ws.map((x) => card(x)).join('') + (st.q && !ws.length
-        ? '<div class="empty"><b>找不到符合的作品</b>換個關鍵字或分類試試看。</div>'
+        ? '<a class="empty" href="#submit"><b>找不到符合的作品</b>換個關鍵字試試看；還是沒有的話，告訴我們你想要什麼，下一個可能就做它。→ 去許願</a>'
         : !ws.length ? `<a class="empty" href="#submit"><b>「${catName}」這一區還沒有作品</b>有想看的${catName}？投稿給我們 → 去投稿</a>`
         : st.q ? '' : '<a class="empty" href="#submit"><b>下一個可能就是你的</b>投稿被做出來的，會放在這裡。→ 去投稿</a>');
     }
@@ -141,9 +202,10 @@
     $('#cbtn').toggleAttribute('aria-current', tab === 'creator'); if (tab === 'creator') $('#cbtn').setAttribute('aria-current', 'page');
     if (tab === 'creator') renderCreator();
     $('#sbox').classList.toggle('na', solo && tab !== 'wall');
-    $('#cats').hidden = solo;
+    $('#cats').hidden = solo; if (solo) $('#subs').hidden = true;
     if (tab === 'work') { renderWork(true); window.scrollTo(0, 0); } else if (tab === 'user') { renderUser(); window.scrollTo(0, 0); } else render();
     if (anchor) { const el = document.getElementById(anchor); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 0); }
+    qx();
   }
   function fromHash() {
     const h = location.hash.slice(1);
@@ -177,8 +239,8 @@
       }
     }
     if (st.tab !== 'wall' || wl.sort !== 'troll') return;
-    const q = st.q.trim().toLowerCase();
-    const rows = wl.trolls.filter((x) => !q || [x.title, x.body].join(' ').toLowerCase().includes(q));
+    const q = st.q.trim();
+    const rows = wl.trolls.filter((x) => !q || qText(q, [[3, x.title], [1, x.body]]));
     const head = '<p class="note">一看就是來亂的投稿，工作室挑出來給大家看看。名字一律是「某位路人」，網址、電話、聯絡方式都遮掉了。</p>';
     if (!rows.length) { L.innerHTML = head + '<div class="empty"><b>目前沒有人來亂</b>大家都很乖。</div>'; return; }
     L.innerHTML = head + rows.map((x, i) => `<article class="card idea troll" data-ti="${i}">
@@ -195,9 +257,9 @@
     if (resort || !wl.order) {   // 只有載入、換排序時重排；投完票不跳位置
       wl.order = wl.list.slice().sort(wl.sort === 'top' ? (a, b) => b.votes - a.votes || b.t - a.t : (a, b) => b.t - a.t).map((x) => x.sid);
     }
-    const q = st.q.trim().toLowerCase();
+    const q = st.q.trim();
     const rows = wl.order.map((s) => wl.list.find((x) => x.sid === s)).filter(Boolean)
-      .filter((x) => !q || [x.title, x.body, x.who, x.ref].join(' ').toLowerCase().includes(q));
+      .filter((x) => !q || qText(q, [[3, x.title], [1, x.body], [1, x.who], [1, x.ref]]));
     if (!rows.length) {
       L.innerHTML = q ? '<div class="empty"><b>找不到符合的點子</b>換個關鍵字試試看。</div>'
         : '<a class="empty" href="#submit"><b>點子牆還是空的</b>投稿時勾「願意公開到點子牆」，工作室看過就會出現在這裡。→ 去投稿</a>';
@@ -750,9 +812,24 @@
     });
     $('#p-work').addEventListener('submit', onWorkBug);
     $('#p-wall').addEventListener('click', onWallClick);
-    $('#sbtn').onclick = () => { const b = $('#sbox'); b.hidden = !b.hidden; $('#sbtn').setAttribute('aria-expanded', String(!b.hidden)); if (!b.hidden) $('#q').focus(); else { st.q = ''; $('#q').value = ''; render(); } };
-    $('#q').addEventListener('input', (e) => { st.q = e.target.value; render(); });
-    $('#cats').addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; st.cat = b.dataset.cat; render(); });
+    const setQ = (v) => {   // 開始搜尋時先回到「全部」分類（搜尋是找整個廣場；之後再點分類可以縮小範圍）
+      const was = st.q.trim(); st.q = v;
+      if (!was && v.trim() && st.tab !== 'fav' && st.tab !== 'wall') { st.cat = 'all'; st.sub = 'all'; }
+      render(); qx();
+    };
+    $('#sbtn').onclick = () => {
+      const b = $('#sbox'); b.hidden = !b.hidden; $('#sbtn').setAttribute('aria-expanded', String(!b.hidden));
+      if (b.hidden) { $('#q').value = ''; return setQ(''); }
+      if (b.classList.contains('na')) { history.replaceState(null, '', '#hot'); show('hot'); }   // 在投稿、作品介紹這些沒有清單的頁按搜尋：先回作品清單，不然搜尋框出不來
+      $('#q').focus();
+    };
+    $('#q').addEventListener('input', (e) => setQ(e.target.value));
+    $('#qx').addEventListener('click', (e) => { const b = e.target.closest('[data-try]'); if (!b) return; $('#q').value = b.textContent; setQ(b.textContent); $('#q').focus(); });
+    // 別的頁面（作品頁工具列的搜尋）帶 ?q=關鍵字 過來：直接打開搜尋框搜好；用完把 ?q= 從網址列拿掉
+    { const u = new URL(location.href), q0 = (u.searchParams.get('q') || '').slice(0, 60);
+      if (q0.trim()) { $('#sbox').hidden = false; $('#sbtn').setAttribute('aria-expanded', 'true'); $('#q').value = st.q = q0; u.searchParams.delete('q'); try { history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) {} } }
+    $('#cats').addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; st.cat = b.dataset.cat; st.sub = 'all'; render(); });
+  $('#subs').addEventListener('click', (e) => { const b = e.target.closest('[data-sub]'); if (!b) return; st.sub = b.dataset.sub; render(); });
     $('#codeForm').addEventListener('submit', useCode);
     $('#copyCode').onclick = () => navigator.clipboard.writeText(code).then(() => toast('已複製收藏碼')).catch(() => prompt('收藏碼', code));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('#shareMenu').hidden = true; if (!$('#pSheet').hidden) closeProfile(); else if (!$('#cSheet').hidden) closeComments(); } });

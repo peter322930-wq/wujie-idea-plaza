@@ -1178,6 +1178,75 @@ def _sreport(args):
                     print("    花費 %.0f → 每個進來的 %.1f、每個真的用了的 %s" % (cost, cost / n if n else 0, "%.1f" % (cost / used) if used else "（沒有人用）"))
 
 
+# ---- 12-23 搜了但找不到的詞（op: miss）：當許願清單用。只記「哪一天、哪個詞、幾次」，不記是誰搜的。----
+# 防濫用：同一個網路一小時 20 次、同網路同一個詞一天只算一次（只放記憶體）、一天最多 MISS_DAY_MAX 個不同的詞、留 MISS_KEEP 天。
+# 看起來像個資的（網址、email、很長的數字）整筆不記。報表：python3 studio_api.py miss [天數]；每日報表也會列。
+MISSF = os.path.join(HERE, "studio_miss.json")
+MISS_DAY_MAX = 300
+MISS_KEEP = 60
+_miss = {"d": None, "day": "", "seen": set()}
+
+
+def _mload():
+    if _miss["d"] is None:
+        try:
+            _miss["d"] = json.load(open(MISSF, encoding="utf-8"))
+            if not isinstance(_miss["d"], dict): _miss["d"] = {}
+        except Exception:
+            _miss["d"] = {}
+    return _miss["d"]
+
+
+def _miss_q(s):
+    """整理查詢詞；不該記的回 ''"""
+    if not isinstance(s, str) or len(s) > 200:
+        return ""
+    q = " ".join(unicodedata.normalize("NFKC", _plain(s, 60)).lower().split())[:40]
+    if len(q) < 2 or re.search(r"@|://|www\.|\d{7,}|[<>{}\\]", q):
+        return ""
+    return q
+
+
+def _miss_op(h, d):
+    q = _miss_q(d.get("q"))
+    ip = h.ip()
+    if not q or _limited(("miss", ip), 20, 3600):
+        return h.json_out(200, {"ok": 1})     # 不告訴對方有沒有記
+    day = time.strftime("%Y-%m-%d", time.gmtime(time.time() + 8 * 3600))   # 台灣日期
+    if _miss["day"] != day:
+        _miss["day"] = day; _miss["seen"] = set()
+    key = _h(wj_safe.ip_key(ip) + "|" + q)
+    if key in _miss["seen"] or len(_miss["seen"]) > 50_000:
+        return h.json_out(200, {"ok": 1})
+    _miss["seen"].add(key)
+    M = _mload(); m = M.setdefault(day, {})
+    if q not in m and len(m) >= MISS_DAY_MAX:
+        return h.json_out(200, {"ok": 1})
+    m[q] = m.get(q, 0) + 1
+    for k in sorted(M)[:-MISS_KEEP]:
+        M.pop(k, None)
+    wj_safe.write_json_atomic(MISSF, M)
+    return h.json_out(200, {"ok": 1})
+
+
+def _miss_top(days, n=15, end=None):
+    """最近 days 天（到 end 那天為止，預設今天）最多人搜不到的詞 → [(詞, 次數)]"""
+    end = end or time.strftime("%Y-%m-%d", time.gmtime(time.time() + 8 * 3600))
+    t1 = calendar_ts(end)
+    want = {time.strftime("%Y-%m-%d", time.gmtime(t1 - 86400 * i)) for i in range(days)}
+    tot = {}
+    for day, m in _mload().items():
+        if day in want and isinstance(m, dict):
+            for q, c in m.items():
+                tot[q] = tot.get(q, 0) + int(c)
+    return sorted(tot.items(), key=lambda kv: (-kv[1], kv[0]))[:n]
+
+
+def calendar_ts(day):
+    import calendar
+    return calendar.timegm(time.strptime(day, "%Y-%m-%d"))
+
+
 ERRLOG = os.path.join(HERE, "studio_api.log")
 _err = {"last": 0}
 
@@ -1229,6 +1298,8 @@ def _handle(h, path):
             return _ideas(h, d)
         if op == "adm":
             return _admin(h, d, items)
+        if op == "miss":
+            return _miss_op(h, d)
         if op in ("areg", "ame", "aname", "aprof", "aview", "areport", "aquit"):
             return _account(h, d)
         if op in ("clist", "cpost", "cdel", "creport"):
@@ -1303,6 +1374,11 @@ if __name__ == "__main__":   # 主人管理留言：python3 studio_api.py clist 
         print("ok" if hit else "找不到 " + a[1])
     elif a[0] == "src":   # 來源成效：python3 studio_api.py src [來源] [--id 作品] [--cost 花費]
         _sreport(a[1:])
+    elif a[0] == "miss":   # 搜了但找不到的詞：python3 studio_api.py miss [天數，預設 7]
+        n = int(a[1]) if len(a) > 1 and a[1].isdigit() else 7
+        rows = _miss_top(n, 50)
+        print("最近 %d 天搜了但找不到的詞（%d 個）：" % (n, len(rows)))
+        for q, c in rows: print("  %3d 次  %s" % (c, q))
     elif a[0] == "ilist":   # 投稿：python3 studio_api.py ilist [全部]
         rows = _iload()["list"]
         for x in (rows if len(a) > 1 else rows[-30:]):

@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/intro/ideas/works/works.css">
 <link rel="stylesheet" href="/intro/ideas/tools/tools.css?v=5">
-<script src="/intro/ideas/i18n.js?v=31" data-pack="tools"></script>
+<script src="/intro/ideas/i18n.js?v=40" data-pack="tools"></script>
 <link rel="icon" href="/intro/ideas/icon/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/intro/ideas/icon/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/intro/ideas/icon/apple-touch-icon.png">
 </head>
 <body>
@@ -88,6 +88,10 @@
     <input type="file" id="file" accept="image/*,video/*,audio/*,.heic,.heif,.mov,.mkv,.mp3,.m4a,.wav,.flac,.ogg,.opus" multiple hidden>
   </div>
   <p class="err" id="err" hidden></p>
+
+  <div id="packBox" class="bar" style="margin:18px 0 0;align-items:center" hidden>
+    <button class="btn alt" id="packAll">全部打包下載（ZIP）</button><span id="packInfo" class="note" style="margin:0"></span>
+  </div>
 
   <div id="vresBox" hidden>
     <h2 id="vsum" style="margin:18px 0 8px;font-size:17px"></h2>
@@ -238,7 +242,8 @@
     if (it.err) { sz.textContent = fmtSize(it.file.size); st.textContent = it.err; st.className = 'st bad'; return; }
     if (!it.out) { sz.textContent = fmtSize(it.file.size); st.textContent = T('壓縮中…'); st.className = 'st'; return; }
     sz.textContent = `${fmtSize(it.file.size)} → ${fmtSize(it.out.size)}　${it.w}×${it.h}`;
-    if (it.ok) { st.textContent = T('在限制以內（畫質 {0}%）', Math.round(it.q * 100)); st.className = 'st good'; }
+    if (it.same) { sz.textContent = `${fmtSize(it.file.size)}　${it.w}×${it.h}`; st.textContent = T('原本就比限制小，再壓反而變大，保留原檔'); st.className = 'st good'; }
+    else if (it.ok) { st.textContent = T('在限制以內（畫質 {0}%）', Math.round(it.q * 100)); st.className = 'st good'; }
     else { st.textContent = T('已經縮到很小還是超過，試試大一點的限制或 WebP'); st.className = 'st bad'; }
     const a = document.createElement('a'); a.className = 'btn alt'; a.textContent = T('下載');
     a.href = it.url; a.download = it.dl; act.appendChild(a);
@@ -249,6 +254,7 @@
       : T('{0} 張，{1} → {2}（省下 {3}%）', items.length, fmtSize(before), fmtSize(after), before ? Math.max(0, Math.round((1 - after / before) * 100)) : 0);
     $('#zip').disabled = !done.length || done.length < items.length;
     $('#resBox').hidden = !items.length;
+    packUpdate();
   }
   function uniqueName(name, list) {
     const used = new Set(list.filter((x) => x.dl).map((x) => x.dl));
@@ -267,8 +273,12 @@
         if (!it.src) it.src = await decode(it.file);
         const r = await compress(it.src, target, fmt, side);
         if (it.url) URL.revokeObjectURL(it.url);
-        it.out = r.blob; it.w = r.w; it.h = r.h; it.q = r.q; it.ok = r.ok; it.url = URL.createObjectURL(r.blob);
-        it.dl = ''; it.dl = uniqueName(`${baseName(it.name)}_${label}${ext(fmt)}`, items); if (window.wjUsed) wjUsed();
+        // 12-23 原本就比限制小、壓完反而變大（小 PNG 轉 JPG 常這樣）、尺寸也沒被縮：保留原檔，不要給使用者一個更大的檔。
+        // HEIC 例外（大多數地方不能用，還是轉出來）；使用者指定了最長邊而且真的縮了尺寸的也照壓。
+        it.same = r.blob.size >= it.file.size && it.file.size <= target && !isHeicName(it.file)
+          && /^image\/(jpeg|png|webp|gif)$/.test(it.file.type) && r.w === (it.src.width || it.src.naturalWidth);
+        it.out = it.same ? it.file : r.blob; it.w = r.w; it.h = r.h; it.q = r.q; it.ok = r.ok; it.url = URL.createObjectURL(it.out);
+        it.dl = ''; it.dl = uniqueName(it.same ? it.name : `${baseName(it.name)}_${label}${ext(fmt)}`, items); if (window.wjUsed) wjUsed();
       } catch (e) {
         it.err = isHeicName(it.file) ? T('這張 iPhone 照片讀不出來，可以先在手機上改用「最相容」格式再拍') : T('這張讀不出來（格式不支援或檔案壞了）');
       }
@@ -276,7 +286,7 @@
       row(it); summary();
       await new Promise((r) => setTimeout(r, 0));
     }
-    busy = false;
+    busy = false; packUpdate();
     if (dirty) $('#redo').hidden = false;
   }
   $('#zip').onclick = async () => {
@@ -433,6 +443,7 @@
       : before ? T('{0} 個影片，{1} → {2}', vitems.length, fmtSize(before), fmtSize(after)) : '';   // 全部失敗時不要顯示「1 KB → 1 KB」
     $('#vresBox').hidden = !vitems.length;
     $('#vstop').hidden = !vbusy;
+    packUpdate();
   }
   async function vprocessAll() {
     if (!canVideo) { $('#vNoSupport').hidden = false; $('#vNoSupport').scrollIntoView({ block: 'center' }); return; }
@@ -565,6 +576,7 @@
     $('#asum').textContent = done < aitems.length ? T('音檔處理中 {0}／{1} 個…', done, aitems.length)
       : before ? T('{0} 個音檔，{1} → {2}', aitems.length, fmtSize(before), fmtSize(after)) : '';
     $('#aresBox').hidden = !aitems.length;
+    packUpdate();
   }
   async function aprocessAll() {
     if (!canAudio) { $('#aNoSupport').hidden = false; $('#aNoSupport').scrollIntoView({ block: 'center' }); return; }
@@ -605,6 +617,47 @@
     aitems.length = 0; $('#alist').innerHTML = ''; asummary();
   };
 
+  // ================= 全部打包（2026-12-23）：壓好的照片、影片、音檔包成一個 ZIP =================
+  // 有影片或音檔、而且壓好的檔案有兩個以上才出現（只有照片時用照片區原本那顆）。
+  // 檔案都已經壓過，ZIP 只打包不再壓（ZipPassThrough）；一段一段組起來，不用先在記憶體裡拼出一整塊。
+  const PACK_MAX = 1500 * 1048576;   // shortcut: 全部在記憶體裡組，超過 1.5 GB 就請使用者分開下載；真的有人需要再改成邊組邊寫檔
+  const packList = () => [...items, ...vitems, ...aitems].filter((x) => x.out && x.dl);
+  let packing = false;
+  function packUpdate() {
+    const ok = packList(), nv = vitems.filter((x) => x.out).length, na = aitems.filter((x) => x.out).length;
+    $('#packBox').hidden = !(nv + na) || ok.length < 2;
+    if ($('#packBox').hidden) return;
+    const working = busy || vbusy || abusy;
+    $('#packAll').disabled = packing || working;
+    $('#packInfo').textContent = working ? T('還有檔案在處理，全部壓完就能打包')
+      : T('照片 {0}、影片 {1}、音檔 {2}，共 {3}', ok.length - nv - na, nv, na, fmtSize(ok.reduce((s, x) => s + x.out.size, 0)));
+  }
+  $('#packAll').onclick = async () => {
+    const ok = packList();
+    if (ok.length < 2 || packing) return;
+    if (ok.reduce((s, x) => s + x.out.size, 0) > PACK_MAX) { toast(T('加起來超過 1.5 GB，太大了，請分開下載')); return; }
+    packing = true; packUpdate();
+    try {
+      if (!window.fflate) await loadScript(LIB + 'fflate.js?v=1');
+      const chunks = [], used = new Set();
+      let fail = null, end;
+      const fin = new Promise((r) => { end = r; });
+      const zip = new window.fflate.Zip((err, chunk, final) => { if (err) fail = err; else chunks.push(chunk); if (err || final) end(); });
+      for (const it of ok) {
+        let name = it.dl;   // 照片、影片、音檔各自的檔名不會重複，混在一起才可能撞名
+        for (let i = 2; used.has(name.toLowerCase()); i++) name = it.dl.replace(/(\.[^.]+)?$/, (e) => `(${i})${e}`);
+        used.add(name.toLowerCase());
+        const f = new window.fflate.ZipPassThrough(name);
+        zip.add(f); f.push(new Uint8Array(await it.out.arrayBuffer()), true);
+      }
+      zip.end(); await fin;
+      if (fail) throw fail;
+      const url = URL.createObjectURL(new Blob(chunks, { type: 'application/zip' }));
+      dl(url, `compressed_${ok.length}.zip`); setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (e) { toast(T('打包失敗，請一個一個下載')); }
+    packing = false; packUpdate();
+  };
+
   // ================= 放檔案進來（自動分圖片／影片） =================
   function add(files) {
     const all = Array.from(files || []);
@@ -633,6 +686,6 @@
 })();
 </script>
 <!-- 一定要留：按讚／收藏／回創意廣場／你可能也喜歡／意見回饋／贊助 都靠這行 -->
-<script src="/intro/ideas/works/bar.js?v=10" data-id="compress"></script>
+<script src="/intro/ideas/works/bar.js?v=11" data-id="compress"></script>
 </body>
 </html>

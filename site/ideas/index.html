@@ -103,6 +103,11 @@ header h1{font-size:clamp(26px,5.5vw,36px);margin:6px 0 0}
 #sbox{padding-top:14px}#sbox.na{display:none}
 #sbox input{width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:11px 18px;font:inherit;font-size:16px}
 #sbox input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.qx{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 4px 0;font-size:14px;color:var(--muted)}
+.qx:empty{display:none}
+.qx button{background:none;border:1px solid var(--line);border-radius:999px;color:#d8d3cc;font:inherit;padding:0 12px;min-height:34px;cursor:pointer}
+.qx button:hover,.qx button:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+.qx a{color:var(--accent);text-decoration:none;font-weight:600}.qx a:hover{text-decoration:underline}
 .panel{padding:20px 0 8px}
 #p-submit>.lead{padding:8px 0 4px}
 .cards{display:grid;gap:14px}
@@ -146,6 +151,7 @@ a.empty{display:block;text-decoration:none}a.empty:hover{border-color:var(--acce
 .cats button i{font-style:normal;font-size:12px;color:var(--muted);font-family:var(--mono)}
 .cats button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .cats button[aria-pressed=true] i{color:var(--accent-ink)}
+.subs{padding:8px 0 0}.subs button{min-height:34px;font-size:13.5px;padding:0 11px;background:transparent}
 /* 創作者中心（12-19）*/
 .hbtns{display:flex;gap:8px;align-items:center;flex:none}
 .pill{display:inline-flex;align-items:center;gap:6px;height:46px;padding:0 14px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-weight:700;font-size:14.5px;background:var(--surface)}
@@ -265,7 +271,7 @@ body.noscroll{overflow:hidden}
 @media (max-width:480px){.tabrow{gap:0}.tabs button{font-size:14.5px;padding:12px 4px 10px}}
 </style>
 <style>.langsel{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;font:inherit;font-size:14px;padding:0 10px;height:46px;cursor:pointer;width:auto}.hbtns>*{flex:none}@media (max-width:420px){.langsel{font-size:13px;padding:0 2px 0 8px;width:64px;max-width:64px}.hbtns{gap:5px}.bar>:first-child{min-width:0}}</style>
-<script src="i18n.js?v=31"></script>
+<script src="i18n.js?v=40"></script>
 <link rel="icon" href="/intro/ideas/icon/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/intro/ideas/icon/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/intro/ideas/icon/apple-touch-icon.png">
 </head>
 <body>
@@ -285,8 +291,9 @@ body.noscroll{overflow:hidden}
   <button type="button" role="tab" data-tab="submit" aria-selected="false">創意投稿</button>
   <button type="button" role="tab" data-tab="fav" aria-selected="false">我的收藏</button>
 </div></nav>
+<div id="sbox" class="wrap" hidden><input type="search" id="q" placeholder="想找什麼？例如：壓縮照片、記帳、小遊戲" aria-label="搜尋作品和點子" enterkeyhint="search" autocomplete="off"><div id="qx" class="qx" aria-live="polite"></div></div>
 <div class="wrap"><div id="cats" class="cats" role="group" aria-label="作品分類"></div></div>
-<div id="sbox" class="wrap" hidden><input type="search" id="q" placeholder="搜尋作品名稱、介紹、創意提供者…" aria-label="搜尋作品"></div>
+<div class="wrap"><div id="subs" class="cats subs" role="group" aria-label="小工具分類" hidden></div></div>
 
 <main class="wrap">
 <div id="p-list" class="panel"><div id="cards" class="cards"></div></div>
@@ -448,8 +455,9 @@ body.noscroll{overflow:hidden}
 <footer><div class="wrap">無界 · wujiegames.com　｜　投稿內容只用在挑選和製作作品；明顯來亂的可能匿名放進「來亂區」。　｜　<a href="terms/">規則與條款</a>・<a href="terms/#privacy">隱私政策</a></div></footer>
 
 <script src="studio.js?v=8"></script>
-<script src="works_data.js?v=15"></script>
-<script src="plaza.js?v=27"></script>
+<script src="works_data.js?v=21"></script>
+<script src="search.js?v=1"></script>
+<script src="plaza.js?v=30"></script>
 <script src="share.js?v=6" defer></script>
 <script src="social.js?v=1" data-after="footer .wrap" data-theme="dark" defer></script>
 </body>

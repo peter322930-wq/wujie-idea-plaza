@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script>if(location.hostname==="wujiegames.com"&&location.pathname.indexOf("/intro/ideas/works/isekai")===0)location.replace("/isekai/"+location.search+location.hash)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>異世界人生重開模擬器｜無界創業工作室</title>
+<meta name="description" content="分配 100 點天生資質、抽三個詞條，然後看你在異世界怎麼過完這一生，或者怎麼死掉。33 種職業、一百多種死法，每次重開都不一樣。">
+<meta name="theme-color" content="#0c0a08">
+<link rel="canonical" href="https://wujiegames.com/isekai/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="無界創業工作室">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://wujiegames.com/isekai/">
+<meta property="og:title" content="異世界人生重開模擬器｜無界創業工作室">
+<meta property="og:description" content="分配資質、抽詞條，看你在異世界怎麼過完這一生，或者怎麼死掉。33 種職業、一百多種死法。">
+<meta property="og:image" content="https://wujiegames.com/intro/ideas/og/isekai.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="異世界人生重開模擬器｜無界創業工作室">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="異世界人生重開模擬器｜無界創業工作室">
+<meta name="twitter:description" content="分配資質、抽詞條，看你在異世界怎麼過完這一生，或者怎麼死掉。33 種職業、一百多種死法。">
+<meta name="twitter:image" content="https://wujiegames.com/intro/ideas/og/isekai.png?v=2">
+<script src="/intro/ideas/i18n.js?v=40" data-pack="isekai"></script>
+<link rel="icon" href="/intro/ideas/icon/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/intro/ideas/icon/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/intro/ideas/icon/apple-touch-icon.png">
+<style>
+:root {
+  --paper: #f4ecd8; --paper2: #eadfc3; --card: #fbf6e8; --txt: #2b2118; --mute: #7d6c56; --rule: #cdbb96;
+  --seal: #a8322a; --g1: #1b6a86; --g2: #6a3d9f; --g3: #b06d12; --world: #2f4a3a;
+  --serif: "Noto Serif TC", "Source Han Serif TC", "Songti TC", "PMingLiU", serif;
+  --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--paper2); color: var(--txt); font-family: var(--sans); -webkit-text-size-adjust: 100%; }
+body { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; }
+#app { width: 100%; max-width: 560px; flex: 1; background: var(--paper); border-left: 1px solid var(--rule); border-right: 1px solid var(--rule); display: flex; flex-direction: column; }
+.screen { padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
+h1 { font-family: var(--serif); font-size: 30px; line-height: 1.25; margin: 28px 0 0; letter-spacing: .04em; }
+h1 small { display: block; font-size: 14px; color: var(--seal); letter-spacing: .3em; margin-bottom: 6px; font-family: var(--sans); }
+h2 { font-family: var(--serif); font-size: 20px; margin: 0; }
+p { margin: 0; line-height: 1.7; }
+.lead { font-family: var(--serif); font-size: 17px; color: var(--mute); }
+.hint { font-size: 13px; color: var(--mute); }
+:where(#app,.veil) button { font: inherit; color: inherit; cursor: pointer; border: 1px solid var(--txt); background: var(--card); border-radius: 4px; padding: 12px 16px; min-height: 46px; }
+:where(#app,.veil) button.primary { background: var(--txt); color: var(--paper); font-weight: 700; letter-spacing: .1em; }
+:where(#app,.veil) button.ghost { border-color: var(--rule); color: var(--mute); }
+:where(#app,.veil) button:disabled { opacity: .4; cursor: not-allowed; }
+:where(#app,.veil) button:focus-visible, :where(#app,.veil) input:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
+.row { display: flex; gap: 10px; } .row > * { flex: 1; }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+.push { margin-top: auto; }
+.record { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+.record div { background: var(--card); padding: 10px 12px; } .record b { display: block; font-size: 22px; font-family: var(--serif); } .record span { font-size: 12px; color: var(--mute); }
+.g1 { color: var(--g1); } .g2 { color: var(--g2); } .g3 { color: var(--g3); }
+/* 詞條卡 */
+.traits { display: grid; gap: 8px; }
+.trait { text-align: left; border-color: var(--rule); display: grid; gap: 2px; padding: 10px 12px; border-left-width: 4px; }
+.trait b { font-family: var(--serif); font-size: 16px; } .trait span { font-size: 13px; color: var(--mute); line-height: 1.5; }
+.trait.g1 { border-left-color: var(--g1); } .trait.g2 { border-left-color: var(--g2); } .trait.g3 { border-left-color: var(--g3); }
+.trait.on { background: var(--txt); border-color: var(--txt); } .trait.on b { color: var(--paper); } .trait.on span { color: #d9ccb0; }
+/* 分配點數 */
+.alloc { display: grid; gap: 6px; }
+.alloc label { display: grid; grid-template-columns: 4.2em 1fr 2.2em; align-items: center; gap: 10px; font-size: 15px; }
+.alloc output { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+:where(#app,.veil) input[type=range] { width: 100%; accent-color: var(--seal); height: 28px; }
+.left { font-family: var(--serif); font-size: 18px; } .left b { font-size: 28px; color: var(--seal); font-variant-numeric: tabular-nums; }
+/* 人生 */
+.play { padding: 0; gap: 0; flex: none; height: 100dvh; overflow: hidden; }
+.badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.top { padding: 10px 12px 8px; border-bottom: 1px solid var(--rule); background: var(--card); }
+.who { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.who b { font-family: var(--serif); font-size: 22px; font-variant-numeric: tabular-nums; }
+.badge { font-size: 12px; padding: 2px 8px; border: 1px solid var(--rule); border-radius: 99px; color: var(--mute); }
+.badge.w { background: var(--world); border-color: var(--world); color: #e8f0e4; }
+.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.stats div { text-align: center; padding: 3px 0; border: 1px solid var(--rule); border-radius: 3px; background: var(--paper); }
+.stats span { display: block; font-size: 11px; color: var(--mute); } .stats b { font-size: 15px; font-variant-numeric: tabular-nums; }
+.stats .up b { color: #1f7a3d; } .stats .down b { color: var(--seal); }
+.log { list-style: none; margin: 0; padding: 12px 12px 24px; overflow-y: auto; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.log > li { flex: none; }
+.year { display: grid; grid-template-columns: 3.4em 1fr; gap: 8px; }
+.year > span { font-size: 13px; color: var(--mute); padding-top: 3px; text-align: right; font-variant-numeric: tabular-nums; }
+.year p { font-family: var(--serif); font-size: 16.5px; line-height: 1.75; }
+.year p + p { margin-top: 4px; }
+.tag { font-family: var(--sans); font-size: 12px; margin-right: 6px; padding: 1px 6px; border: 1px solid currentColor; border-radius: 3px; vertical-align: 2px; }
+p.world { background: var(--world); color: #e8f0e4; padding: 6px 10px; border-radius: 3px; font-size: 15px; }
+p.death { border: 2px solid var(--seal); color: var(--seal); padding: 10px 12px; border-radius: 3px; }
+p.death b { display: block; font-size: 19px; margin-bottom: 2px; }
+p.picked { font-family: var(--sans); font-size: 13px; color: var(--mute); }
+.ctrl { padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--rule); background: var(--card); }
+/* 選擇卡 */
+.veil { position: fixed; inset: 0; background: rgba(43, 33, 24, .55); display: flex; align-items: flex-end; justify-content: center; z-index: 10; }
+.sheet { width: 100%; max-width: 560px; background: var(--paper); border-top: 3px solid var(--seal); padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; max-height: 86dvh; overflow-y: auto; }
+.sheet .q { font-family: var(--serif); font-size: 17px; line-height: 1.7; }
+/* 總結 */
+.verdict { border: 2px solid var(--seal); padding: 14px; text-align: center; }
+.verdict small { color: var(--seal); letter-spacing: .3em; } .verdict b { display: block; font-family: var(--serif); font-size: 26px; color: var(--seal); margin: 4px 0; }
+.verdict p { font-family: var(--serif); }
+.new { background: var(--seal); color: #fff; font-size: 11px; padding: 1px 6px; border-radius: 3px; margin-left: 6px; vertical-align: 3px; font-family: var(--sans); }
+dl { margin: 0; display: grid; grid-template-columns: 5.5em 1fr; gap: 6px 10px; font-size: 15px; } dt { color: var(--mute); } dd { margin: 0; }
+.codex { display: grid; gap: 6px; } .codex div { padding: 8px 10px; background: var(--card); border: 1px solid var(--rule); font-size: 14px; line-height: 1.6; }
+.codex b { font-family: var(--serif); font-size: 15px; } .codex .no { color: var(--rule); }
+footer { width: 100%; max-width: 560px; padding: 10px 16px 16px; font-size: 12px; color: var(--mute); text-align: center; background: var(--paper); border: 1px solid var(--rule); border-top: 0; }
+footer a { color: inherit; }
+@media (prefers-reduced-motion: no-preference) { .year { animation: in .25s ease-out; } @keyframes in { from { opacity: 0; transform: translateY(6px); } } }
+/* ---- 創意廣場外框（深色桌面上放一本羊皮紙書） ---- */
+html, body { background: #0c0a08; color: #e9e4dc; }
+body { display: block; min-height: 0; }
+#app { margin: 0 auto; flex: none; min-height: calc(100dvh - 52px); color: var(--txt); }
+.veil { color: var(--txt); }
+.hd { max-width: 560px; margin: 0 auto; padding: 10px 16px 8px; min-height: 52px; }
+.hd::after { content: ""; display: block; clear: both; }
+.hd-tag { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px; letter-spacing: .12em; color: #c9a45a; line-height: 34px; }
+.hd-tag a { color: inherit; text-decoration: none; }
+.hd-note { clear: both; font-size: 13px; color: #b9b2a8; padding-bottom: 6px; }
+footer { width: auto; max-width: 560px; margin: 40px auto 0; padding: 20px 16px 32px; font-size: 13px; line-height: 1.7; color: #8f8a84; text-align: left; background: none; border: 0; border-top: 1px solid #2a2520; }
+footer a { color: #c9a45a; }
+/* 右下角工具列在的時候，底部的按鈕和選擇卡往上讓 */
+body:has(.wjbar) .screen:not(.play) { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+body:has(.wjbar) .ctrl { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+body:has(.wjbar) .sheet { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+
+</style>
+</head>
+<body data-share-name="異世界人生重開模擬器">
+<header class="hd"><div data-langbox></div>
+  <div class="hd-tag"><a href="/intro/ideas/">無界創業工作室</a> · 小遊戲</div>
+  <p class="hd-note" id="zhonly" hidden>遊戲內文還在翻譯中，還沒翻好的部分會先顯示繁體中文。</p>
+</header>
+
+
+<main id="app" translate="no"></main>
+
+<footer>這個小遊戲全部在你的瀏覽器裡跑，紀錄只存在你自己的裝置上，不會上傳。<p>遊戲架構參考 <a href="https://github.com/VickScarlet/remake" target="_blank" rel="noopener">VickScarlet/remake</a>（MIT）；事件、死法、詞條都是自己寫的。</p><p><a href="/intro/ideas/">← 回無界創業工作室・創意廣場</a></p></footer>
+
+<script src="engine.js?v=15"></script>
+<script src="data.js?v=15"></script>
+<script src="data_jobs.js?v=15"></script>
+<script src="data_more.js?v=15"></script>
+<script src="data_jobs2.js?v=15"></script>
+<script src="data_xiuxian.js?v=15"></script>
+<script>if (window.WJ_LANG && WJ_LANG !== "zh-Hant") document.write('<script src="lang.' + WJ_LANG + '.js?v=15"><\/script>');</script>
+<script>if (window.WJ_LANG && WJ_LANG !== "zh-Hant" && !(window.IsekaiLangPct >= 100)) document.getElementById("zhonly").hidden = false;</script>
+<script src="ui.js?v=15"></script>
+<script src="/intro/ideas/share.js?v=6" defer></script>
+<script src="/intro/ideas/works/bar.js?v=11" data-id="isekai"></script>
+</body>
+</html>

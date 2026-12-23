@@ -22,6 +22,7 @@
 - 五種語言：繁中、簡中、英文、日文、韓文，右上角切換（v1.1 加的，下面有說明）
 - 免費工具箱（v1.2 加的）：13 個小工具，全部在瀏覽器裡跑、檔案不會上傳。字數統計、隨機密碼、Base64、URL 編碼、色碼轉換、時間戳、JSON 格式化、單位轉換、QR Code 產生和讀取、Markdown／HTML 互轉、CSV／JSON 互轉、圖片和影片壓縮到指定大小
 - 新作品（v1.2 加的）：造化生（一群會自己演化的人工生命）、夾湯圓（冬至小遊戲，美術全部用 canvas 畫；v1.4 起可以換湯底，薑湯、油、水銀、紅茶、海水、綠茶的浮力和手感都不一樣）
+- v1.5 加的：廣場搜尋重寫（打錯字、只記得一半、用英日韓文找都找得到，作品頁工具列也能直接搜；搜不到的詞伺服器只記「詞和次數」，不記是誰搜的）、兩個新工具（PDF 合併／拆分／轉圖片、每月理財試算表）、壓縮工具可以把壓好的照片、影片、音檔一起打包成一個 ZIP（原本就夠小的圖不會再被壓大）、新作品「異世界人生重開模擬器」
 
 前端是純 HTML／CSS／JavaScript，沒有框架。後端是一支 Python 小伺服器，只用標準函式庫，資料存成 JSON 檔。
 
@@ -31,9 +32,10 @@
 site/ideas/     網站前端（直接放到靜態網站的 /intro/ideas/ 底下）
   admin/        管理後台
   terms/        規則與條款
-  works/        作品（做決定前檢查表、認真思考、網頁拆解實驗室、造化生、夾湯圓）
+  works/        作品（做決定前檢查表、認真思考、網頁拆解實驗室、造化生、夾湯圓、異世界人生重開模擬器）
   tools/        免費工具箱（每個工具一個資料夾；lib/ 是第三方函式庫）
   works_data.js 作品清單（新作品加在這裡）
+  search.js     搜尋（新作品在裡面的 KW 補一行關鍵字），v1.5 加的
   _template/    新工具頁的範本
   _icons/       用到的 Lucide 圖示
   og/           分享預覽圖
@@ -122,5 +124,7 @@ python i18n/translate.py en       英文（ja、ko 一樣），只翻新加的�
 The "Idea Plaza" of Wujie Studio: people submit ideas for small web games and tools, I build the ones I like and put them on the plaza. Works list with views, likes, favorites and sharing to Threads / X / LINE / IG / Discord; idea submissions with reference images; a public idea wall with voting; name-only accounts; avatars, bios and shareable author pages; an admin panel. Plain HTML/CSS/JS front end, a small Python (standard library only) back end storing JSON files. I can't code; it was vibe coded. Since v1.1 the UI comes in Traditional Chinese, Simplified Chinese, English, Japanese and Korean (`i18n.js` + dictionaries in `site/ideas/lang/`; translation tools in `i18n/`, using OpenCC and DeepSeek).
 
 v1.2 adds a free toolbox (13 small tools that run entirely in the browser, nothing is uploaded) and two new works: Zaohua (artificial life that evolves on its own) and a Winter Solstice tangyuan mini-game.
+
+v1.5 rewrites the plaza search (typo-tolerant, works in all five languages, also available from the toolbar on every work page; queries with no result are counted on the server as "term + count" only, with no IP or device id), adds two tools (PDF merge / split / to images, a monthly budget sheet), lets the compress tool pack finished photos, videos and audio into one ZIP, and adds a new work: Isekai Life Restart Simulator.
 
 License: [PolyForm Noncommercial 1.0.0](LICENSE). Personal, educational and non-profit use is fine; commercial use is not allowed without asking me first (open an issue). The demos in `site/ideas/works/lab/` are MIT; the third-party libraries in `site/ideas/tools/lib/` keep their own licenses (see the README.txt there).

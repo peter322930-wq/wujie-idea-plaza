@@ -207,6 +207,8 @@ PACKS = {
     "think": lambda: (from_html("works/think/index.html", True), from_title("works/think/index.html"), from_js("works/think/think.js"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
     "lab": lambda: (from_html("works/lab/index.html", True), from_title("works/lab/index.html"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
     "zaohua": lambda: (from_html("works/zaohua/index.html", True), from_title("works/zaohua/index.html"), from_js("works/zaohua/sim.mjs"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
+    # 12-23 異世界人生重開模擬器：遊戲本體只有中文（#app 標 translate="no"），字典只收外框、工具列、卡片
+    "isekai": lambda: (from_html("works/isekai/index.html", True), from_title("works/isekai/index.html"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
     "tangyuan": lambda: (from_html("works/tangyuan/index.html", True), from_title("works/tangyuan/index.html"), from_js("works/tangyuan/tangyuan.js"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
     # 12-20 無界免費工具箱：所有工具頁共用一份字典（tools/<工具>/index.html 都用 data-pack="tools"）
     "tools": lambda: ([(from_html(f"tools/{t}index.html", True), from_title(f"tools/{t}index.html"))
