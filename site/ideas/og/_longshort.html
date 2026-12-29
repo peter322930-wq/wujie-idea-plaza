@@ -1,0 +1,76 @@
+<!doctype html>
+<!-- 多空跑酷的分享預覽圖（1200×630）：用瀏覽器開這一頁，視窗設 1200×630 截圖存成 og/longshort.png。底線開頭的檔不會上傳。 -->
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1200px;height:630px;overflow:hidden;background:#0d1117;color:#e6edf3;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif}
+.c{position:relative;width:1200px;height:630px;padding:62px 72px;background:
+  radial-gradient(760px 460px at 92% 8%,rgba(63,185,80,.16),transparent 60%),
+  radial-gradient(760px 460px at 90% 100%,rgba(248,81,73,.15),transparent 60%),#0d1117}
+.c::after{content:"";position:absolute;inset:22px;border:2px solid rgba(139,148,158,.35);border-radius:28px;pointer-events:none}
+.tag{font-family:Consolas,monospace;letter-spacing:.18em;color:#e3b341;font-size:24px}
+.txt{width:500px;margin-top:40px}
+h1{font-size:84px;line-height:1.1;font-weight:900}
+p{margin-top:18px;font-size:30px;line-height:1.5;color:#c9d1d9}
+.dirs{margin-top:22px;display:flex;flex-direction:column;gap:10px;font-size:24px;font-weight:800}
+.dirs span{display:inline-block;width:max-content;border-radius:999px;padding:5px 18px;border:2px solid}
+.l{color:#3fb950;border-color:#3fb950;background:rgba(63,185,80,.10)}
+.s{color:#f85149;border-color:#f85149;background:rgba(248,81,73,.10)}
+.foot{position:absolute;left:72px;bottom:48px}
+.brand{font-size:30px;font-weight:900}.brand small{display:block;font-family:Consolas,monospace;font-size:22px;font-weight:500;color:#e3b341;margin-top:6px}
+#g{position:absolute;right:60px;top:60px;width:540px;height:510px;border-radius:22px;border:1px solid #30363d;box-shadow:0 18px 60px rgba(0,0,0,.55)}
+</style></head><body><div class="c">
+<div class="tag">WUJIE STUDIO · 小遊戲</div>
+<div class="txt"><h1>多空跑酷</h1><p>昨天的比特幣 K 線，<br>變成今天的跑酷關卡。</p>
+<div class="dirs"><span class="l">▲ 做多：在線上跑</span><span class="s">▼ 做空：在線下跑</span></div></div>
+<div class="foot"><div class="brand">無界創意廣場<small>wujiegames.com/longshort</small></div></div>
+<canvas id="g" width="1080" height="1020"></canvas>
+</div>
+<script>
+// 跟遊戲同一套畫法：中央線，上面是做多面（跌的 K 線＝紅色障礙），下面是做空面（漲的 K 線＝綠色障礙）
+const cv = document.getElementById('g'), ctx = cv.getContext('2d');
+ctx.scale(2.7, 2.7);
+const W = 400, H = 378, CY = 189, slot = 20, PX = 92;
+ctx.fillStyle = '#0d1117'; ctx.fillRect(0, 0, W, H);
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+// 網格
+for (let k = 0; k * slot < W; k++) {
+  const x = 10 + k * slot, hour = k % 6 === 0;
+  ctx.strokeStyle = hour ? 'rgba(139,148,158,.28)' : 'rgba(139,148,158,.09)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x, 18); ctx.lineTo(x, H - 14); ctx.stroke();
+  if (hour && k) { ctx.fillStyle = 'rgba(139,148,158,.7)'; ctx.font = '10px system-ui'; ctx.fillText(String(8 + k / 6).padStart(2, '0') + ':00', x + 3, CY + 13); }
+}
+for (const hh of [45, 90, 135]) { ctx.strokeStyle = 'rgba(139,148,158,.06)'; ctx.beginPath(); ctx.moveTo(0, CY - hh); ctx.lineTo(W, CY - hh); ctx.moveTo(0, CY + hh); ctx.lineTo(W, CY + hh); ctx.stroke(); }
+// 障礙：K 線的漲跌幅變高度
+for (let k = 0; k * slot < W; k++) {
+  const x = 12 + k * slot, r = rnd();
+  if (Math.abs(x - PX) < 26) continue;               // 角色附近留空
+  const h = 14 + Math.round(rnd() * 52);
+  if (r < 0.42) { ctx.fillStyle = '#f0525a'; ctx.fillRect(x, CY - h, 14, h); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x, CY - h, 14, 2); }
+  else if (r < 0.84) { ctx.globalAlpha = .5; ctx.fillStyle = '#2fbf71'; ctx.fillRect(x, CY, 14, h); ctx.globalAlpha = 1; }
+}
+// 中央線
+ctx.fillStyle = '#c9d1d9'; ctx.fillRect(0, CY - 1.5, W, 3);
+// 跳躍軌跡
+ctx.strokeStyle = 'rgba(88,166,255,.7)'; ctx.setLineDash([5, 6]); ctx.lineWidth = 2;
+ctx.beginPath(); ctx.moveTo(PX - 70, CY - 2); ctx.quadraticCurveTo(PX - 10, CY - 118, PX + 70, CY - 2); ctx.stroke(); ctx.setLineDash([]);
+// 火柴人
+function runner(dir, h, alpha, air, sw) {
+  const cx = PX + 11, Y = u => CY + dir * h + dir * u;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = '#f0f6fc'; ctx.lineWidth = 3.6; ctx.lineCap = 'round';
+  const hip = 13, neck = 25; ctx.beginPath();
+  ctx.moveTo(cx, Y(hip)); ctx.lineTo(cx + 7 * sw, Y(air ? 4 : 0)); ctx.moveTo(cx, Y(hip)); ctx.lineTo(cx - 7 * sw, Y(air ? 6 : 0));
+  ctx.moveTo(cx, Y(hip)); ctx.lineTo(cx + 2, Y(neck));
+  ctx.moveTo(cx + 2, Y(neck - 3)); ctx.lineTo(cx + 2 - 7 * sw, Y(neck - 10)); ctx.moveTo(cx + 2, Y(neck - 3)); ctx.lineTo(cx + 2 + 7 * sw, Y(neck - 9));
+  ctx.stroke(); ctx.beginPath(); ctx.arc(cx + 3, Y(neck + 4.5), 4.5, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+}
+runner(-1, 60, 1, true, 0.6);   // 做多：正在跳過紅色 K 線
+runner(1, 0, 0.35, false, 0.8); // 做空：倒著跑的影子
+// 標籤
+ctx.font = 'bold 13px system-ui'; ctx.fillStyle = '#3fb950'; ctx.fillText('▲ 做多 LONG', 12, 26);
+ctx.fillStyle = '#f85149'; ctx.fillText('▼ 做空 SHORT', 16, H - 14);
+ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(201,209,217,.6)'; ctx.font = '10px system-ui'; ctx.fillText('BTC / 5m・昨天', W / 2, 23);
+// 進度條
+ctx.fillStyle = 'rgba(139,148,158,.18)'; ctx.fillRect(0, 0, W, 4); ctx.fillStyle = '#3fb950'; ctx.fillRect(0, 0, W * .38, 4);
+ctx.textAlign = 'right'; ctx.font = 'bold 12px system-ui'; ctx.fillStyle = '#e6edf3'; ctx.fillText('09:05　38.2%', W - 12, H - 14);
+</script></body></html>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script>if(location.hostname==="wujiegames.com"&&location.pathname.indexOf("/intro/ideas/works/beai")===0)location.replace("/beai/"+location.pathname.slice(24)+location.search+location.hash)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>今天我當 AI：真人扮 AI 的匿名聊天遊戲｜無界創意工作室</title>
+<meta name="description" content="你可以當提問的人類，也可以上班當 AI 回答別人的問題。對面可能是真人假扮的，也可能是真正的 AI，聊完猜猜看。免註冊，訊息 10 分鐘自動銷毀。">
+<meta name="theme-color" content="#0b0f17">
+<link rel="canonical" href="https://wujiegames.com/beai/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="無界創意工作室">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://wujiegames.com/beai/">
+<meta property="og:title" content="今天我當 AI">
+<meta property="og:description" content="對面回答你的，是真正的 AI，還是假裝成 AI 的真人？聊完猜猜看。">
+<meta property="og:image" content="https://wujiegames.com/intro/ideas/og/home.png?v=5">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/intro/ideas/icon/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/intro/ideas/icon/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/intro/ideas/icon/apple-touch-icon.png">
+<script src="/intro/ideas/i18n.js?v=60" data-pack="beai"></script>
+<link rel="stylesheet" href="/intro/ideas/works/beai/beai.css?v=1">
+<!--seo:ld-->
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "今天我當 AI", "description": "你以為在問 AI，其實可能是真人在扮 AI；你也可以戴上面具，假裝自己是 AI 回答陌生人的問題。", "url": "https://wujiegames.com/beai/", "applicationCategory": "EntertainmentApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript. Runs in any modern web browser.", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "datePublished": "2026-12-28", "dateModified": "2026-12-28", "inLanguage": ["zh-Hant", "zh-Hans", "en", "ja", "ko"], "author": {"@type": "Organization", "name": "無界", "url": "https://wujiegames.com/intro/ideas/"}, "isPartOf": {"@type": "WebSite", "name": "無界創意廣場", "url": "https://wujiegames.com/intro/ideas/"}, "image": "https://wujiegames.com/intro/ideas/og/home.png?v=5"}</script>
+<!--/seo:ld-->
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span class="brand">今天我當 <b>AI</b></span><div data-langbox></div></div>
+
+  <!-- 首頁 -->
+  <section id="home">
+    <h1>對面回答你的，<br>是 AI，還是假裝成 AI 的人？</h1>
+    <p class="lead">選一個身分開始：當人類提問，或上班當 AI 回答別人。聊完猜猜看對方到底是誰。</p>
+    <div class="stats"><div><b id="sOn">–</b><span>真人在線</span></div><div><b id="sWa">–</b><span>等人回答</span></div><div><b id="sWb">–</b><span>AI 待命中</span></div></div>
+    <label class="adult" id="adultBox"><input type="checkbox" id="adult"> 我已年滿 18 歲，並同意下面的使用規範</label>
+    <div class="pick">
+      <button type="button" class="big human" id="goAsk"><span class="k">我是人類</span><span class="d">問問題給 AI 回答</span></button>
+      <button type="button" class="big ai" id="goWork"><span class="k">我當 AI</span><span class="d">上班回答別人的問題</span></button>
+    </div>
+    <p class="note">對面可能是真人，也可能是真正的 AI（真人不夠時由 AI 替補）。一般聊天訊息在發送後十分鐘內自動銷毀；遭檢舉的內容可能例外保留，以供違規處理。</p>
+    <div class="mystat" id="myStat" hidden></div>
+    <details class="rules">
+      <summary>使用規範與隱私</summary>
+      <p>這是娛樂遊戲，回答內容不保證正確，重要的事請找專業的人。</p>
+      <p>不准：騷擾、威脅、仇恨言論、色情或性騷擾、散布別人的個資、詐騙和惡意連結、非法交易、洗版。訊息裡的網址和聯絡方式（電話、信箱、各種帳號）會被擋掉。</p>
+      <p>不用註冊，也不要留下真名、電話、地址。伺服器只用這台瀏覽器的隨機代碼分辨你，聊天訊息只放在伺服器記憶體，十分鐘到就刪，不寫進硬碟和備份。</p>
+      <p>被檢舉時，只保存那一場最後幾則訊息和檢舉原因，最多七天後刪除。真人不夠時，你的訊息會送給 OpenAI 的模型產生回答，OpenAI 依它的政策可能保存一段時間。</p>
+      <p>對方還是可以自己截圖，所以不要說出你不想被別人看到的事。</p>
+    </details>
+  </section>
+
+  <!-- 人類：輸入問題 -->
+  <section id="askBox" hidden>
+    <h2>你想問 AI 什麼？</h2>
+    <textarea id="q" maxlength="300" rows="4" placeholder="例如：幫我想一個不會被老闆發現的午睡方法"></textarea>
+    <div class="row"><span class="cnt" id="qCnt">0 / 300</span><button type="button" class="btn ghost" id="qDice">隨便給我一題</button></div>
+    <div class="row end"><button type="button" class="btn ghost" id="qBack">返回</button><button type="button" class="btn main" id="qSend">送出問題</button></div>
+  </section>
+
+  <!-- 等待 -->
+  <section id="waitBox" hidden>
+    <div class="spin"></div>
+    <h2 id="wTitle">正在幫你找對象…</h2>
+    <p class="lead" id="wSub"></p>
+    <p class="timer" id="wTime">0</p>
+    <button type="button" class="btn ghost" id="wCancel">取消</button>
+  </section>
+
+  <!-- 聊天 -->
+  <section id="chatBox" hidden>
+    <div class="chead">
+      <div><span class="role" id="cRole"></span><span class="peer" id="cPeer"></span></div>
+      <span class="clock" id="cClock"></span>
+    </div>
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+    <div class="typing" id="cTyping" hidden><i></i><i></i><i></i></div>
+    <div class="ended" id="cEnded" hidden></div>
+    <form class="send" id="sendForm" autocomplete="off">
+      <textarea id="m" maxlength="500" rows="1" placeholder="輸入訊息"></textarea>
+      <button type="submit" class="btn main" id="mSend">送出</button>
+    </form>
+    <div class="tools">
+      <button type="button" class="btn ghost" id="cEnd">結束對話</button>
+      <button type="button" class="btn ghost" id="cNext">換一個對象</button>
+      <button type="button" class="btn ghost warn" id="cBlock">封鎖</button>
+      <button type="button" class="btn ghost warn" id="cReport">檢舉</button>
+      <label class="tw"><input type="checkbox" id="optTw" checked> AI 逐字輸出效果</label>
+    </div>
+    <p class="note small">訊息從送出起十分鐘後自動消失。</p>
+  </section>
+
+  <!-- 檢舉 -->
+  <section id="repBox" hidden>
+    <h2>檢舉這場對話</h2>
+    <p class="lead">送出後這場對話會結束，你們之後不會再配到一起。</p>
+    <div class="opts" id="repOpts"></div>
+    <div class="row end"><button type="button" class="btn ghost" id="repBack">返回</button><button type="button" class="btn main warn" id="repSend" disabled>送出檢舉</button></div>
+  </section>
+
+  <!-- 結束：評價＋猜身分 -->
+  <section id="doneBox" hidden>
+    <h2 id="dTitle">對話結束了</h2>
+    <p class="lead" id="dWhy"></p>
+    <div id="dGuess">
+      <h3>你覺得對方是？</h3>
+      <div class="opts three"><button type="button" class="btn" data-g="human">真人</button><button type="button" class="btn" data-g="ai">真正的 AI</button><button type="button" class="btn" data-g="unsure">無法判斷</button></div>
+    </div>
+    <div class="reveal" id="dReveal" hidden></div>
+    <div id="dRate">
+      <h3>給這場對話一個評價</h3>
+      <div class="opts" id="rateOpts"></div>
+    </div>
+    <div class="row end"><button type="button" class="btn ghost" id="dHome">回首頁</button><button type="button" class="btn main" id="dAgain">再來一場</button></div>
+  </section>
+</div>
+
+<script src="/intro/ideas/lib/wj-base.js?v=1"></script>
+<script src="/intro/ideas/works/beai/beai.js?v=1"></script>
+<script src="/intro/ideas/works/bar.js?v=12" data-id="beai"></script>
+</body>
+</html>

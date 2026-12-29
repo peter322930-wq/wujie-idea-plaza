@@ -78,6 +78,19 @@
   const SRC = s0 && Date.now() - Number(t0) < 30 * 864e5 ? s0 : '';
   const beacon = (op) => { try { navigator.sendBeacon('/api/studio', new Blob([JSON.stringify({ op, id, did, s: SRC })], { type: 'application/json' })); } catch (e) {} };
   beacon('view');
+  // 12-26 停留時長：跟 works/bar.js 的 stayTimer 同一套（畫面在前景才算，切走／關掉／每 5 分鐘送一段秒數）
+  // 這支檔的網址 ?v=7 寫在 Codex 的頁面裡、不改它們，所以改完要清 Cloudflare 快取（C:\AI\stay_track_20261226\cf_purge.py）
+  {
+    let acc = 0, ts = document.visibilityState === 'visible' ? Date.now() : 0;
+    const flush = () => {
+      if (ts) { acc += Date.now() - ts; ts = document.visibilityState === 'visible' ? Date.now() : 0; }
+      const sec = Math.floor(acc / 1000);
+      if (sec >= 1) { acc -= sec * 1000; try { navigator.sendBeacon('/api/studio', new Blob([JSON.stringify({ op: 'stay', id, did, sec: Math.min(sec, 1800) })], { type: 'application/json' })); } catch (e) {} }
+    };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (!ts) ts = Date.now(); } else flush(); });
+    addEventListener('pagehide', flush);
+    setInterval(() => { if (ts) flush(); }, 300000);
+  }
   // 第一次在頁面上按下（滑鼠、手指、鍵盤）就算「用了」；點我們自己的 🏠 和回饋列不算
   const onUse = (e) => {
     if (e.target && e.target.closest && e.target.closest('.wjhome,.wjsup2')) return;

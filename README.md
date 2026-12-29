@@ -1,4 +1,4 @@
-# 無界創業工作室・創意廣場（wujie-idea-plaza）
+# 無界創意工作室・創意廣場（wujie-idea-plaza）
 
 ![創意廣場](site/ideas/og/home.png)
 
@@ -23,6 +23,7 @@
 - 免費工具箱（v1.2 加的）：13 個小工具，全部在瀏覽器裡跑、檔案不會上傳。字數統計、隨機密碼、Base64、URL 編碼、色碼轉換、時間戳、JSON 格式化、單位轉換、QR Code 產生和讀取、Markdown／HTML 互轉、CSV／JSON 互轉、圖片和影片壓縮到指定大小
 - 新作品（v1.2 加的）：造化生（一群會自己演化的人工生命）、夾湯圓（冬至小遊戲，美術全部用 canvas 畫；v1.4 起可以換湯底，薑湯、油、水銀、紅茶、海水、綠茶的浮力和手感都不一樣）
 - v1.5 加的：廣場搜尋重寫（打錯字、只記得一半、用英日韓文找都找得到，作品頁工具列也能直接搜；搜不到的詞伺服器只記「詞和次數」，不記是誰搜的）、兩個新工具（PDF 合併／拆分／轉圖片、每月理財試算表）、壓縮工具可以把壓好的照片、影片、音檔一起打包成一個 ZIP（原本就夠小的圖不會再被壓大）、新作品「異世界人生重開模擬器」
+- v1.6 加的：工作室改名叫「無界創意工作室」（原本叫無界創業工作室，覺得「創意」比較貼切），分享預覽圖跟著重做；新作品「星願之泉」（線上許願池）、「領取你的那一份」（時事惡搞）、「今天我當 AI」（真人扮 AI 的匿名聊天，這裡只有前端，配對和 AI 替補的後端沒放）；新工具「人生圓滿度」；共用小函式庫 `lib/`；PDF 工具併進「圖片與 QR」分類
 
 前端是純 HTML／CSS／JavaScript，沒有框架。後端是一支 Python 小伺服器，只用標準函式庫，資料存成 JSON 檔。
 
@@ -32,8 +33,9 @@
 site/ideas/     網站前端（直接放到靜態網站的 /intro/ideas/ 底下）
   admin/        管理後台
   terms/        規則與條款
-  works/        作品（做決定前檢查表、認真思考、網頁拆解實驗室、造化生、夾湯圓、異世界人生重開模擬器）
+  works/        作品（做決定前檢查表、認真思考、網頁拆解實驗室、造化生、夾湯圓、異世界人生重開模擬器、星願之泉、領取你的那一份、今天我當 AI）
   tools/        免費工具箱（每個工具一個資料夾；lib/ 是第三方函式庫）
+  lib/          共用小函式庫（提示訊息、下載、存檔、畫布、音效…），v1.6 加的
   works_data.js 作品清單（新作品加在這裡）
   search.js     搜尋（新作品在裡面的 KW 補一行關鍵字），v1.5 加的
   _template/    新工具頁的範本
@@ -51,6 +53,15 @@ server/         後端 API
   tg.env.example      Telegram 通知設定範例
 i18n/           翻譯工具（抽字串、簡體轉換、DeepSeek 翻英日韓、檢查漏翻、本機測試伺服器）
 ```
+
+## 比較大的作品另外放
+
+比較複雜、會一直改版的作品各自開了 repo，這裡就不重複放：
+
+- 異世界人生重開模擬器：[isekai-life-restart](https://github.com/peter322930-wq/isekai-life-restart)（這裡也有一份，但以那邊為準）
+- 多空跑酷：[long-short-runner](https://github.com/peter322930-wq/long-short-runner)
+- 圖片序列動畫工作室：[image-motion-studio](https://github.com/peter322930-wq/image-motion-studio)
+- 一筆之間：[between-the-lines](https://github.com/peter322930-wq/between-the-lines)
 
 ## 自己架起來
 
@@ -73,7 +84,7 @@ location = /api/studio {
 幾個要自己改的地方：
 
 - `server/studio_api.py` 的 `SITE`（分享卡片用的網址）、`AV_DIR`／`UPAGE_DIR`（頭像和作者主頁要寫到網站的哪個資料夾）
-- `site/ideas/studio.js` 的 `PAY`（贊助方式，現在是範例）
+- `site/ideas/studio.js` 的 `PAY`、`site/ideas/works/wishwell/data.js` 的 `pay`（贊助方式，現在是範例）
 - 贊助登記和意見回饋表單是送到另一支 `/api/feedback`，那支不在這個 repo 裡，要自己接或拿掉
 
 ## 多語（v1.1）
@@ -126,5 +137,7 @@ The "Idea Plaza" of Wujie Studio: people submit ideas for small web games and to
 v1.2 adds a free toolbox (13 small tools that run entirely in the browser, nothing is uploaded) and two new works: Zaohua (artificial life that evolves on its own) and a Winter Solstice tangyuan mini-game.
 
 v1.5 rewrites the plaza search (typo-tolerant, works in all five languages, also available from the toolbar on every work page; queries with no result are counted on the server as "term + count" only, with no IP or device id), adds two tools (PDF merge / split / to images, a monthly budget sheet), lets the compress tool pack finished photos, videos and audio into one ZIP, and adds a new work: Isekai Life Restart Simulator.
+
+v1.6 renames the studio to 無界創意工作室 ("creative" instead of "startup") with new share images, and adds Wishwell (an online wishing well), Claim Your Share (a satire piece), Today I'm the AI (front end only), the Life Fulfillment tool and a small shared library in `site/ideas/lib/`. Bigger works have their own repos: [isekai-life-restart](https://github.com/peter322930-wq/isekai-life-restart), [long-short-runner](https://github.com/peter322930-wq/long-short-runner), [image-motion-studio](https://github.com/peter322930-wq/image-motion-studio), [between-the-lines](https://github.com/peter322930-wq/between-the-lines).
 
 License: [PolyForm Noncommercial 1.0.0](LICENSE). Personal, educational and non-profit use is fine; commercial use is not allowed without asking me first (open an issue). The demos in `site/ideas/works/lab/` are MIT; the third-party libraries in `site/ideas/tools/lib/` keep their own licenses (see the README.txt there).

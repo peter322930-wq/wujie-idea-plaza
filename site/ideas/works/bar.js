@@ -32,7 +32,20 @@
   const q0 = new URL(location.href).searchParams.get('notrack');
   if (q0 === '1' || q0 === '0') ls.set('wj_notrack', q0 === '1' ? '1' : '');
   const NOTRACK = ls.get('wj_notrack') === '1';
-  const beacon = (b) => { if (NOTRACK && (b.op === 'view' || b.op === 'use')) return; try { navigator.sendBeacon(API, new Blob([JSON.stringify(b)], { type: 'application/json' })); } catch (e) {} };
+  const beacon = (b) => { if (NOTRACK && (b.op === 'view' || b.op === 'use' || b.op === 'stay')) return; try { navigator.sendBeacon(API, new Blob([JSON.stringify(b)], { type: 'application/json' })); } catch (e) {} };
+  // 12-26 v12 停留時長：只算畫面在前景的秒數，切走／關掉／每 5 分鐘送一段 {op:'stay', sec}，後端加總（報表 python3 studio_api.py stay）
+  // shortcut: 畫面開著但人走開也算，後端一台裝置一天一作品最多 4 小時；要更準再加「幾分鐘沒操作就停」
+  const stayTimer = () => {
+    let acc = 0, t0 = document.visibilityState === 'visible' ? Date.now() : 0;
+    const flush = () => {
+      if (t0) { acc += Date.now() - t0; t0 = document.visibilityState === 'visible' ? Date.now() : 0; }
+      const sec = Math.floor(acc / 1000);
+      if (sec >= 1) { acc -= sec * 1000; beacon({ op: 'stay', id, did, sec: Math.min(sec, 1800) }); }
+    };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (!t0) t0 = Date.now(); } else flush(); });
+    addEventListener('pagehide', flush);
+    setInterval(() => { if (t0) flush(); }, 300000);
+  };
   let usedSent = false;
   window.wjUsed = () => { if (usedSent || onlySupport) return; usedSent = true; beacon({ op: 'use', id, did, s: SRC }); };
   // 12-21「真的用了」通用判斷：第一次在頁面本體打字、選檔、拖檔或按按鈕就算（工具列、推薦、回饋區不算）；頁面自己呼叫 wjUsed() 也行
@@ -193,6 +206,7 @@
     support();
     if (onlySupport) return;
     beacon({ op: 'view', id, did, s: SRC });
+    stayTimer();
     try {
       const body = { op: 'get', did }; if (code) body.code = code;
       const r = await call(body), c = (r.c || {})[id] || {};

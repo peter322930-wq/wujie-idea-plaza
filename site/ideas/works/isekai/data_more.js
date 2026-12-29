@@ -241,5 +241,213 @@
     if (/^m_(a|old)\d/.test(e.id)) e.w = (e.w || 1) * 0.55;
     else if (/^(g_meet|g_date|g_marry|g_child|fam\d|fam_|sl\d|gr\d|dog\d|rv\d|bw\d|j_)/.test(e.id)) e.w = (e.w || 1) * 1.8;
   });
+
+  // ---------- 多代傳承（12-24）：上一次轉生在這個世界留下的東西（墓、雕像、回憶錄、傳聞）。
+  // 條件一定要有 PRV=1（舊存檔沒有上一輩子的紀錄）；{pjob} {page} {pdeath}＝上一輩子的職業、享年、死法名稱。 ----------
+  D.events.push(
+    { id: 'lg_grave', age: [6, 18], w: 5, if: 'PRV=1', text: '你在{home}的墓園看到一塊墓碑，上面刻著：「{pjob}，享年 {page} 歲。死因：{pdeath}。」你站了很久，總覺得有人欠你一束花。', eff: { WIL: 1, SAN: -1 }, grade: 1 },
+    { id: 'lg_grave2', age: [19, 70], w: 0.9, if: 'PRV=1&EVT?[lg_grave]', text: '你每年都去掃那塊墓。守墓人問你是死者的什麼人。你想了很久，說是熟人。', eff: { KRM: 2, SAN: 2 } },
+    { id: 'lg_past', age: [1, 80], w: 30, if: 'PRV=1&PPAST>=1&PPAST<=2&PAGE<=60', text: '你活過了 {page} 歲，比上一次轉生活得久。女神託夢來恭喜你，語氣聽起來有點意外。', eff: { WIL: 1, SAN: 2 }, grade: 1 },
+    { id: 'lg_statue', age: [8, 45], w: 1.5, if: 'PRV=1&PREP>=20', text: '廣場上有一座雕像，底座刻著「偉大的{pjob}」。鼻子雕得太大了。你想抗議，但找不到立場。', eff: { SAN: -1, REP: 1 }, grade: 2 },
+    { id: 'lg_statue2', age: [10, 70], w: 0.9, if: 'PRV=1&EVT?[lg_statue]', text: '鴿子在那座雕像的頭上築了巢。{all}說這是吉兆。你覺得被冒犯了，而且是兩輩子的份。', eff: { LUK: 1, SAN: -1 } },
+    { id: 'lg_bard', age: [8, 40], w: 1.2, if: 'PRV=1&PREP>=10', text: '吟遊詩人在唱一位{pjob}的故事。故事裡的你身高八尺，一拳打倒過龍。你聽完，默默多給了一枚銅幣。', eff: { MNY: -1, SAN: 3 }, grade: 1 },
+    { id: 'lg_nobody', age: [10, 40], w: 1.8, if: 'PRV=1&PREP<=3&PAGE>=30', text: '你到處打聽上一次轉生的自己，沒有人記得。有個老人想了很久，說好像有這個人，然後開始講別人的事。', eff: { SAN: -2, WIL: 2 } },
+    { id: 'lg_infamy', age: [4, 30], w: 1.8, if: 'PRV=1&PKRM<=-3', text: '大人嚇小孩的時候會說：「再不睡，那個{pjob}就會回來找你。」你睡得很好。畢竟已經回來了。', eff: { WIL: 2 }, grade: 1 },
+    { id: 'lg_saint', age: [10, 50], w: 1.2, if: 'PRV=1&PKRM>=12', text: '神殿想把一位過世的{pjob}列為聖人，正在到處收集生前的神蹟。你知道一件也沒有，但你沒有說。', eff: { FTH: 3, KRM: -1 }, grade: 1 },
+    { id: 'lg_memoir', age: [10, 45], w: 1.2, if: 'PRV=1&PAGE>=50', text: '書店在賣一本《{pjob}回憶錄》。你翻了幾頁，內容跟你記得的差很多，作者把自己寫得很帥。作者是你。', grade: 1, branch: [
+      ['INT>=12', { text: '你在書頁邊緣寫滿了勘誤。老闆要你把書買下來。', eff: { MNY: -1, INT: 1 } }],
+      ['', { text: '你買了一本。這本書的銷量因此變成三本。', eff: { MNY: -1, CHR: 1 } }]] },
+    { id: 'lg_heir', age: [16, 45], w: 1.2, if: 'PRV=1&PMNY>=16', text: '聽說有位{pjob}留下一筆遺產，至今沒人領。你去領。承辦員問你跟死者是什麼關係，你說是本人。', grade: 1, branch: [
+      ['CHR>=14', { text: '你改口說是遠房親戚，還背得出死者的生日。承辦員半信半疑，分了你一點。', eff: { MNY: 3, KRM: -1 } }],
+      ['', { text: '你被請了出去。承辦員很有禮貌，門關得很用力。', eff: { SAN: -2 } }]] },
+    { id: 'lg_debt', age: [14, 45], w: 1.8, if: 'PRV=1&PMNY<=5&PAGE>=20', text: '有個討債的人在找一位已經過世的{pjob}。你低著頭走過去。那筆錢你記得，利息你不記得有這麼多。', eff: { AGI: 1, SAN: -1 } },
+    { id: 'lg_acc', age: [6, 40], w: 1.2, if: 'PRV=1&PDK?[acc]', text: '路邊立著一塊警告牌：「此處曾發生事故（{pdeath}），請小心。」牌子還很新。你繞了路。', eff: { LUK: 1, WIL: 1 }, grade: 1 },
+    { id: 'lg_br', age: [6, 18], w: 1.8, if: 'PRV=1&PDK?[br]', text: '老師上課講了一個反面教材，標題是「{pdeath}」。全班都笑了。你沒有笑。', eff: { SAN: -2, INT: 1 }, grade: 1 },
+    { id: 'lg_nat', age: [8, 45], w: 1.2, if: 'PRV=1&PDK?[nat]', text: '你路過一間老房子，窗台上的花還有人澆。鄰居說以前住在這裡的人走得很安詳。你覺得這句話聽起來不錯。', eff: { SAN: 3 } },
+    { id: 'lg_file_hi', age: [0, 3], w: 1.2, if: 'PRV=1&PSCO>=200', text: '女神翻了翻你上一次轉生的紀錄，點了點頭，說這次可以期待一下。你第一次感覺到壓力。', eff: { WIL: 1, SAN: -1 }, grade: 1 },
+    { id: 'lg_file_lo', age: [0, 3], w: 1.2, if: 'PRV=1&PSCO<140', text: '女神翻了翻你上一次轉生的紀錄。她翻得很快，因為很薄。', eff: { WIL: 2 } },
+    { id: 'lg_same', age: [14, 70], w: 1.8, if: 'PRV=1&PSAME=1', text: '這份工作你做起來特別順手，前輩說你有天分。你沒有天分。你只是已經做過一輩子了。', eff: { INT: 1, WIL: 1 }, grade: 1 },
+    { id: 'lg_relic', age: [14, 50], w: 0.9, if: 'PRV=1&PJOB![none]', text: '二手攤上有一件舊東西，標籤寫著「某{pjob}的遺物，保證真品」。你一眼就知道是假的。你的品味沒有這麼差。', branch: [
+      ['RND<50', { text: '你還是買了。你想知道別人眼中的你是什麼樣子。', eff: { MNY: -1, CRE: 1 } }],
+      ['', { text: '你告訴老闆這是假的。老闆問你憑什麼。你答不出來。', eff: { SAN: -1 } }]] },
+    { id: 'lg_friend', age: [18, 60], w: 0.9, if: 'PRV=1&PAGE>=30', text: '酒館裡有個老人盯著你看，說你很像他一位過世的朋友。他請你喝了一杯，然後講了那位朋友一整晚的壞話。', eff: { SAN: -1, CHR: 1 } },
+    { id: 'lg_commoner', age: [8, 40], w: 2.4, if: 'PRV=1&PJOB?[none]', text: '你想找找上一次轉生留下了什麼。找了半天，只找到一把鋤頭，而且已經是別人的了。', eff: { WIL: 1 } }
+  );
+
+  // ---------- 異世界套路（12-24）：把 research\TROPES.md 的研究成果寫進來（追放、外掛技能、公會、現代知識、婚約破棄、聖女召喚、回歸／系統、慢活，
+  // 和各國讀者的吐槽點）。只取套路，文字全部自己寫。編號 tp_（事件）、tp_t_（通用詞條）、d_tp_（死法）；只能往後加、不要改編號。
+  // 新職業候選（付與術師、馴獸師、藥師、領主、獵人、惡役千金）先用事件的形式出現，還不是能轉職的職業。 ----------
+  D.traits.push(
+    { id: 'tp_t_exiled', pool: 'common', grade: 0, name: '被踢出隊伍的人', desc: '你有被趕走的經驗，而且不只一次。意志 +3、精神狀態 −5', eff: { WIL: 3, SAN: -5 } },
+    { id: 'tp_t_trash', pool: 'common', grade: 1, name: '垃圾技能', desc: '大家都說沒用。大家說得對，大部分時候。幸運 +2、潛能 +2', eff: { LUK: 2, POT: 2 } },
+    { id: 'tp_t_status', pool: 'common', grade: 1, name: '狀態欄', desc: '你看得到自己的數值，但沒辦法改。智力 +3、精神狀態 −5', eff: { INT: 3, SAN: -5 } },
+    { id: 'tp_t_lang', pool: 'common', grade: 0, name: '語言通', desc: '你聽得懂所有人說的話，包括你不想聽的。容顏 +2、精神狀態 −5', eff: { CHR: 2, SAN: -5 } },
+    { id: 'tp_t_canon', pool: 'common', grade: 2, name: '原作知識', desc: '你知道接下來會發生什麼，前三章為止。智力 +2、幸運 +2', eff: { INT: 2, LUK: 2 } },
+    { id: 'tp_t_extra', pool: 'common', grade: 0, name: '路人臉', desc: '沒有人記得你來過。敏捷 +3、容顏 −1', eff: { AGI: 3, CHR: -1 } },
+    { id: 'tp_t_ontime', pool: 'common', grade: 0, name: '準時下班', desc: '太陽下山以後你什麼都不做。壽命 +10、財富 −2', eff: { LSP: 10, MNY: -2 } },
+    { id: 'tp_t_corp', pool: 'common', grade: 1, name: '前世是社畜', desc: '你對痛苦的標準跟別人不一樣。意志 +4、健康 −2', eff: { WIL: 4, HLT: -2 } },
+    { id: 'tp_t_mayo', pool: 'common', grade: 0, name: '美乃滋配方', desc: '你記得怎麼做，就這一樣。財富 +1、創造力 +2', eff: { MNY: 1, CRE: 2 } },
+    { id: 'tp_t_nitpick', pool: 'common', grade: 0, name: '考據黨', desc: '你看到不合理的東西會睡不著。智力 +2、意志 +1、精神狀態 −5', eff: { INT: 2, WIL: 1, SAN: -5 } },
+    { id: 'tp_t_dragged', pool: 'common', grade: 1, name: '被捲進來的', desc: '召喚的本來不是你。神殿到現在還在道歉。信仰 +8、幸運 −3、潛能 +3', eff: { FTH: 8, LUK: -3, POT: 3 } },
+    { id: 'tp_t_checkin', pool: 'common', grade: 0, name: '簽到', desc: '每天都有一點點獎勵，真的只有一點點。財富 +2', eff: { MNY: 2 } },
+    { id: 'tp_t_fluffy', pool: 'common', grade: 0, name: '毛茸茸緣', desc: '動物都喜歡你，包括不該喜歡你的那些。容顏 +1、精神狀態 +5', eff: { CHR: 1, SAN: 5 } },
+    { id: 'tp_t_fodder', pool: 'common', grade: 0, name: '炮灰相', desc: '你長得就像會在第三章退場。幸運 −2、意志 +3', eff: { LUK: -2, WIL: 3 } }
+  );
+
+  D.deaths.push(
+    { id: 'd_tp_toolate', kind: 'br', name: '太遲了', text: '你終於說出了那句台詞。講得太用力。', grade: 1 },
+    { id: 'd_tp_lvcap', kind: 'br', name: '等級上限', text: '你升到了 2 級。然後就沒有然後了。', grade: 1 },
+    { id: 'd_tp_ch3', kind: 'br', name: '第三章', text: '小說寫你在這一章退場，你躲過了。作者補寫了一篇「第三章之二」。', grade: 2 },
+    { id: 'd_tp_close', kind: 'br', name: '按了關閉', text: '那顆按鈕關掉的是你。', grade: 2 },
+    { id: 'd_tp_duty', kind: 'br', name: '值日生', text: '全班都去打魔王了，你們留下來鎖門。城堡塌的時候，你們還在找鑰匙。', grade: 1 },
+    { id: 'd_tp_mayo', kind: 'br', name: '蛋油', text: '你的美乃滋放了三天。你覺得應該還可以。', grade: 1 },
+    { id: 'd_tp_inflation', kind: 'br', name: '通貨膨脹', text: '你抱著一袋金幣，餓死在麵包店門口。', grade: 1 },
+    { id: 'd_tp_trial', kind: 'br', name: '斷罪', text: '證據太厚。倒下來的時候，你坐在第一排。', grade: 1 },
+    { id: 'd_tp_checkin', kind: 'acc', w: 3, age: [40, 999], if: 'TAG?[checkin]', name: '簽到獎勵', text: '連續簽到一萬天的大獎從天而降。沒有說是什麼，很重。', grade: 2 },
+    { id: 'd_tp_nitpick', kind: 'br', name: '考據', text: '你堅持這個年代不該有火藥，並且親自去確認。', grade: 1 },
+    { id: 'd_tp_offscript', kind: 'acc', w: 3, if: 'TAG?[offscript]', name: '番外', text: '你避開了小說裡寫的每一種結局。帶走你的這一種，小說裡沒有寫。', grade: 2 }
+  );
+
+  const TP = list => list.forEach(e => D.events.push(Object.assign({ w: 0.55 }, e)));
+  TP([
+    // ---- 追放（三步小連鎖：被踢 → 原隊伍回來 → 被寫成小說）----
+    { id: 'tp_exile', age: [16, 45], w: 1.1, if: 'JOB![none]', text: '隊長說你沒用，把你踢出了隊伍。他說這種事很常見，真的。', tag: ['exiled'], grade: 1, branch: [
+      ['RND<50', { text: '他們隔週就滅團了。原因跟你無關，但大家都算在你頭上，你的名聲意外地變好了。', eff: { REP: 4, SAN: -2 } }],
+      ['', { text: '你拿到一筆很合理的遣散費，和一封推薦信。你想恨他們，但找不到理由。', eff: { MNY: 3, WIL: 1 } }]] },
+    { id: 'tp_exile2', age: [17, 60], w: 5, if: 'TAG?[exiled]', text: '原本的隊伍回來找你。「現在才說已經太遲了」這句話，你準備了很久。', branch: [
+      ['RND<4', 'd_tp_toolate'],
+      ['RND<52', { text: '他們只是來還你的鍋子。', eff: { MNY: 1, SAN: -3 } }],
+      ['', { text: '他們真的是來求你回去的。你把那句話說完，才發現自己其實有點想回去。', eff: { WIL: 2, REP: 3 } }]] },
+    { id: 'tp_exile3', age: [20, 75], w: 5, if: 'EVT?[tp_exile2]', text: '你被踢出隊伍的事被人寫成了小說，書名有四十個字。主角比你帥，隊長比實際上壞。版稅沒有你的份。', eff: { REP: 5, SAN: -1 }, grade: 2, untag: ['exiled'] },
+    { id: 'tp_kick', age: [20, 45], if: 'JOB![none]&(CHR>=12|WIL>=14)', text: '你是隊長。你把隊上最沒用的人踢了出去。三個月後，他開了全王國最大的商會。', grade: 1, choose: [
+      ['去道歉', { text: '你去道歉。他很客氣，請人送上茶，然後請你抽號碼牌。你是第四十七號。', eff: { KRM: 3, SAN: -2 } }],
+      ['裝不認識', { text: '你裝作不認識他，他也裝作不認識你。你們在同一場宴會上，互相不認識了一整晚。', eff: { WIL: 2, SAN: -1 } }]] },
+    { id: 'tp_tavern', age: [16, 70], text: '你在酒館聽到五桌人都在講自己被踢出隊伍的故事，內容一模一樣。第六桌坐著一個踢過人的隊長，他也覺得自己很委屈。', branch: [
+      ['TRT?[tp_t_exiled]', { text: '你坐到了第七桌。', eff: { SAN: 2, WIL: 1 } }],
+      ['', { text: '你聽完六個版本，覺得每個人都沒有錯。這讓你更困惑了。', eff: { INT: 1 } }]] },
+    { id: 'tp_enchanter', age: [16, 50], if: 'JOB![none]', text: '隊上的付與術師被踢出去了。隔天大家才發現，劍變鈍了、鎧甲變重了，連湯都變難喝了。', eff: { INT: 1, STR: -1 } },
+
+    // ---- 外掛技能、狀態欄 ----
+    { id: 'tp_storage', age: [6, 15], w: 0.8, text: '神殿鑑定出你的天賦是「收納」。大家都笑了，直到搬家那天。', eff: { REP: 2, MNY: 1 } },
+    { id: 'tp_unknown', age: [10, 999], rep: true, cd: 30, text: ['你的技能覺醒了。說明欄寫著「效果不明」。', '幾十年過去，你的技能說明還是「效果不明」。你已經不想知道了。'], eff: { POT: 1 } },
+    { id: 'tp_window', age: [10, 50], text: '你眼前出現一個只有你看得見的視窗。上面什麼都沒寫，只有一顆「關閉」按鈕。', grade: 2, choose: [
+      ['按下去', { text: '你按了下去。', branch: [
+        ['RND<6', 'd_tp_close'],
+        ['', { text: '視窗關掉了。你有點失落，那是這輩子唯一只屬於你的東西。', eff: { SAN: -2, WIL: 1 } }]] }],
+      ['不按', { text: '你決定不按。它就這樣停在你視野的右上角，一停就是一輩子。你後來習慣了，偶爾還會跟它說早安。', eff: { WIL: 2, SAN: 2 }, tag: ['window'] }]] },
+    { id: 'tp_status', age: [8, 40], not: 'TRT?[tp_t_status]', text: '狀態欄出現了。你的「幸運」旁邊有個小星號，底下的註解用的是你看不懂的字。', eff: { INT: 1, SAN: -1 }, tag: ['status'] },
+    { id: 'tp_status_t', age: [8, 60], w: 2.5, if: 'TRT?[tp_t_status]', text: '你的狀態欄今天多了一欄「備註」。上面寫著：「此人常常偷看自己的數值。」', eff: { INT: 1, SAN: -1 }, tag: ['status'] },
+    { id: 'tp_lvcap', age: [10, 30], text: '你發現自己的等級上限是 2。你現在 1。', eff: { WIL: 1 }, tag: ['lvcap'] },
+    { id: 'tp_lv2', age: [25, 85], w: 4, if: 'TAG?[lvcap]', text: '你的經驗值終於滿了。', untag: ['lvcap'], branch: [
+      ['RND<10', 'd_tp_lvcap'],
+      ['', { text: '你升到 2 級。什麼事都沒發生。你這輩子再也不用練等了，意外地輕鬆。', eff: { SAN: 5, STR: 1 } }]] },
+    { id: 'tp_trash_t', age: [14, 70], w: 2.5, if: 'TRT?[tp_t_trash]', text: '你的垃圾技能今年終於派上用場了。它可以讓湯保溫。', eff: { SAN: 2, CRE: 1 } },
+    { id: 'tp_free', age: [5, 30], text: '神說要送你一個外掛技能，不用錢。你問代價是什麼。神沉默了一下，說你是第一個問的。', eff: { INT: 1, LUK: 1 }, grade: 1 },
+    { id: 'tp_passive', age: [15, 45], w: 1.5, if: 'LUK>=16', text: '這一年，寶劍、師父和委託都是自己送上門來的。你什麼都沒做。你開始懷疑這樣算不算努力。', eff: { STR: 1, LUK: 1, WIL: -1 } },
+
+    // ---- 公會、協會 ----
+    { id: 'tp_crystal', age: [14, 30], text: '公會測魔力的水晶被你一摸就破了。不是因為你魔力太強，是它本來就有裂痕。公會要你賠。', branch: [
+      ['MAG>=20', { text: '你賠了錢，又摸了新的那顆。這次是真的因為魔力太強。公會說這顆也要賠。', eff: { MNY: -3, REP: 4 }, grade: 1 }],
+      ['', { text: '你賠了三個月的收入。新的水晶上貼了一張紙：「請輕摸」。', eff: { MNY: -2 } }]] },
+    { id: 'tp_senior', age: [15, 30], if: 'JOB![none]', text: '進公會第一天，前輩來找你的碴。他找得很累，因為你是今天第九個新人。你倒了一杯水給他。', eff: { KRM: 2, CHR: 1 } },
+    { id: 'tp_herb', age: [12, 30], text: '你的第一個委託是採藥草。你採回來的全是長得很像的雜草，其中一種後來以你命名。', eff: { REP: 1, INT: 1 } },
+    { id: 'tp_exam', age: [15, 30], if: 'JOB![none]', text: '公會的臨時登記到期那天，你才想起來要考試。考官也忘了。你們約好當作考過了。', eff: { LUK: 1 } },
+    { id: 'tp_slimecase', age: [15, 55], text: '公會規定不能搶別人的獵物。那隻史萊姆是自己跑來讓你打的。雙方吵到公會仲裁，史萊姆出庭作證。', eff: { REP: 1, SAN: -1 } },
+    { id: 'tp_clerk', age: [18, 60], w: 2, if: 'JOB?[clerk]', text: '你為了準時下班，偷偷去把那張沒人接的委託解決了。隔天委託板上多了十張，都指名「那位不知名的高手」。', eff: { STR: 2, REP: 2, SAN: -3 }, grade: 1 },
+    { id: 'tp_appraiser', age: [18, 70], w: 2, if: 'JOB?[appraiser]', text: '你回老家過年。親戚說鑑定這種能力，做生意是不錯，就是不太起眼。你鑑定了一下年菜，沒有說話。', eff: { SAN: -2, WIL: 1 } },
+    { id: 'tp_gate', age: [14, 60], text: '{home}的上空開了一道傳送門。協會派人來量了尺寸、填了三張表，說下個月再來。門自己先關了。', eff: { WIL: 1 } },
+    { id: 'tp_rank', age: [14, 40], text: '協會替你判定等級。', branch: [
+      ['MAG>=22|STR>=22', { text: '儀器冒煙了，上面顯示「EX」。協會的人說這是「例外」的意思，請你補填一張表。', eff: { REP: 5 }, grade: 2 }],
+      ['', { text: '結果是 F。隔天他們來道歉，說儀器拿反了。重測之後還是 F。', eff: { SAN: -2, WIL: 2 } }]] },
+
+    // ---- 現代知識 ----
+    { id: 'tp_mayo', age: [14, 50], w: 0.8, text: '你做出了美乃滋，準備靠它發財。隔壁攤已經賣了三百年，叫「蛋油」。', branch: [
+      ['TRT?[tp_t_mayo]', { text: '你的配方比較好吃。蛋油攤的老闆跑來拜師，你成了三百年來第一個改良蛋油的人。', eff: { MNY: 4, REP: 3 }, grade: 1 }],
+      ['RND<4', 'd_tp_mayo'],
+      ['CRE>=14', { text: '你改賣「加了檸檬的蛋油」。這次真的沒有人做過，因為這裡的檸檬會咬人。', eff: { MNY: 3, CRE: 1, HLT: -1 } }],
+      ['', { text: '你把剩下的自己吃完了，吃了一個月。', eff: { MNY: -1, HLT: 1 } }]] },
+    { id: 'tp_othello', age: [8, 50], text: '你發明了黑白棋。{all}迷上了一個月，然後有人發明了作弊。', eff: { CRE: 1, REP: 2 } },
+    { id: 'tp_soap', age: [8, 80], w: 8, if: 'EVT?[c_soap]&WLD?[plague]', text: '灰咳病流行的這幾年，{home}沒什麼人生病。沒有人把這件事跟你做的肥皂連在一起。{chief}說是他祈禱有用。', eff: { KRM: 5, HLT: 1, SAN: -1 }, grade: 2 },
+    { id: 'tp_tech', age: [12, 45], text: '你想複製前世的科技，才發現自己只會用，不會做。你花了三年，做出一個不會亮的燈泡。', eff: { CRE: 1, SAN: -2 }, skip: 3 },
+    { id: 'tp_potato', age: [12, 60], text: '你種出了馬鈴薯。一位路過的學者堅持這個年代不該有這種東西，跟你吵了三天。他走的時候帶了一袋。', eff: { HLT: 1, WIL: 1 } },
+    { id: 'tp_weekend', age: [16, 60], text: '你試著向領主解釋什麼是「週休二日」。領主聽完，把你列為危險思想人物。', eff: { REP: 2, KRM: 2, SAN: -1 } },
+    { id: 'tp_gunpowder', age: [16, 70], if: 'INT>=10|TRT?[tp_t_nitpick]', text: '有個鍊金術師說他發明了一種會爆炸的黑色粉末。你堅持這個年代不該有這種東西。', branch: [
+      ['TRT?[tp_t_nitpick]&RND<25', 'd_tp_nitpick'],
+      ['RND<5', 'd_tp_nitpick'],
+      ['', { text: '你吵贏了。他把粉末收起來，改行做煙火。你對煙火也有意見。', eff: { INT: 1, REP: 1 } }]] },
+    { id: 'tp_shoyu', age: [25, 70], text: '你花了十年，試著做出前世的醬油。成品很像，{all}都說好吃。只有你知道不對，但你已經忘了對的是什麼味道。', eff: { CRE: 2, SAN: -2 }, grade: 1 },
+    { id: 'tp_narou', age: [12, 70], text: '一位歷史學者說，這個王國的建築、服裝和食物分別來自三個不同的時代。沒有人在意，包括你。', eff: { INT: 1 } },
+
+    // ---- 語言、金錢這些讀者吐槽 ----
+    { id: 'tp_lang', age: [5, 40], text: '你一直沒想過，為什麼自己聽得懂這裡的話。今天你想到了。', branch: [
+      ['TRT?[tp_t_lang]', { text: '想完之後，你連鴿子說的話都聽得懂了。牠們一直在講你。', eff: { INT: 1, SAN: -3 }, grade: 1 }],
+      ['', { text: '接下來三天，你一個字都聽不懂。', eff: { INT: 1, SAN: -2 } }]] },
+    { id: 'tp_calendar', age: [6, 40], text: '你發現這個世界的一年剛好也是三百六十五天，一週也是七天。你決定不要深究。', eff: { WIL: 1 } },
+    { id: 'tp_gold', age: [14, 70], text: '有個外地人帶了一整車黃金進城。隔天麵包漲了十倍。他還是很有錢，只是買不到麵包。', branch: [
+      ['MNY>=20&RND<10', 'd_tp_inflation'],
+      ['MNY>=14', { text: '你的存款也跟著不值錢了。你第一次認真去數家裡還有幾袋麵粉。', eff: { MNY: -3 } }],
+      ['', { text: '你本來就沒什麼錢，所以沒什麼差。這是你第一次覺得窮也有好處。', eff: { SAN: 2 } }]] },
+    { id: 'tp_metal', age: [12, 60], text: '鐵匠說世上最好的金屬只有兩種，他爺爺那時候也是這兩種。你問有沒有第三種。他覺得你在找麻煩。', eff: { INT: 1 } },
+    { id: 'tp_armor', age: [14, 60], text: '你問一位冒險者，為什麼她的鎧甲只遮那麼一點。她說遮得多的比較貴。', eff: { INT: 1 } },
+    { id: 'tp_noreinc', age: [30, 75], text: '你算了一下，前世的記憶這輩子總共派上用場兩次。兩次都是算找零。', eff: { INT: 1, SAN: -1 } },
+    { id: 'tp_antitrope', age: [14, 70], text: '吟遊詩人說他的新故事完全不照套路走。你聽了開頭就猜到結局，因為現在大家都不照套路走。', eff: { INT: 1 } },
+    { id: 'tp_bandit', age: [14, 45], text: '你在路上遇到一輛被山賊圍住的馬車，衝上去救人。車上的人說他們是在談生意，請你不要打擾。', eff: { KRM: 2, SAN: -1 } },
+    { id: 'tp_goback', age: [20, 65], text: '女神託夢問你，想不想回原本的世界。你想了三秒，說不用。她說只是照規定問一下，目前還沒有人說過想。', eff: { SAN: 3 } },
+    { id: 'tp_cannon', age: [14, 50], text: '你發現自己不是這個故事的主角。主角住在隔壁鎮，每天都有事發生。你這邊很安靜。你覺得這樣也不錯。', eff: { SAN: 3, WIL: 1 } },
+
+    // ---- 婚約破棄、惡役千金、原作劇情 ----
+    { id: 'tp_engage', age: [15, 50], if: 'MNY>=10|REP>=8|CHR>=12', text: '王子在宴會上當眾宣布解除婚約。對象不是你，你只是剛好站在兩人中間，被當成證人問了三小時。問到一半，一位自稱鄰國貴族的人跳出來作證。沒有人認識他。', eff: { REP: 2, SAN: -2 } },
+    { id: 'tp_engage2', age: [14, 65], text: '{home}的千金被未婚夫當眾解除婚約。她當場拿出一份早就寫好的同意書，連見證人都帶來了。', eff: { INT: 1 } },
+    { id: 'tp_breakoff', age: [15, 35], text: '有人帶著一群人，當眾來你家退婚。你不記得自己訂過婚。對方也發現走錯了，但還是堅持把話講完。', eff: { WIL: 2, SAN: -1 } },
+    { id: 'tp_novel', age: [10, 25], w: 0.8, text: '你突然想起來，這個世界是你前世看過的一本小說。你是第三章就退場的角色。現在是第二章。', eff: { INT: 2, SAN: -5 }, grade: 2, tag: ['novel'] },
+    { id: 'tp_novel2', age: [11, 45], w: 6, if: 'TAG?[novel]', text: '你努力避開小說裡寫的結局，每一步都算好了。', untag: ['novel'], branch: [
+      ['TRT?[tp_t_fodder]&RND<25', 'd_tp_ch3'],
+      ['RND<10', 'd_tp_ch3'],
+      ['', { text: '你平安活過了第三章。接下來的劇情你沒看過，因為你當年就是看到這裡棄追的。', eff: { WIL: 3, LUK: 2, SAN: 3 }, grade: 1, tag: ['offscript'] }]] },
+    { id: 'tp_canon_t', age: [18, 50], w: 2.5, if: 'TRT?[tp_t_canon]', text: '你知道的劇情只到今年為止。從明天開始，你跟其他人一樣什麼都不知道。你意外地睡得很好。', eff: { SAN: 4 } },
+    { id: 'tp_trial', age: [16, 65], text: '你去旁聽一場斷罪大會。被告拿出了一疊證據，原告拿出了更厚的一疊。', branch: [
+      ['RND<4', 'd_tp_trial'],
+      ['', { text: '大會開了四年。結束的時候，已經沒有人記得當初在吵什麼。', eff: { WIL: 1, SAN: -1 } }]] },
+    { id: 'tp_propose', age: [16, 40], w: 1.5, if: 'CHR>=16', text: '有人當眾向你求婚，又當眾反悔，前後不到一首曲子的時間。樂隊很敬業，把曲子演奏完了。', eff: { REP: 2, SAN: -3 } },
+    { id: 'tp_villainess', age: [6, 14], w: 1.5, if: 'MNY>=18', text: '家庭教師說你笑起來很像故事裡的反派千金。你練了一整年別的笑法，最後還是只會那一種。', eff: { CHR: 1, WIL: 1 } },
+    { id: 'tp_harem', age: [16, 40], w: 1.5, if: 'CHR>=18', text: '你身邊不知不覺圍了一群長得很好看的人。他們每一個都有悲慘的過去，而且都很想講。', eff: { CHR: 1, SAN: -3 } },
+
+    // ---- 聖女、召喚 ----
+    { id: 'tp_class', age: [12, 50], text: '王國舉行勇者召喚，一次叫來了一整班的人。每個人都拿到厲害的職業，只有一個人是「值日生」。', tag: ['dutykid'] },
+    { id: 'tp_class2', age: [13, 60], w: 4, if: 'TAG?[dutykid]', text: '那一整班的人都去打魔王了。值日生留下來鎖門，請你幫忙找鑰匙。', untag: ['dutykid'], branch: [
+      ['RND<6', 'd_tp_duty'],
+      ['', { text: '你們找到了鑰匙。後來魔王城的大門也是他鎖的，聽說這才是魔王輸的原因。', eff: { REP: 3, LUK: 1 }, grade: 1 }]] },
+    { id: 'tp_summon', age: [14, 50], text: '你路過的時候，被捲進了別人的召喚陣。那個王國說很抱歉，他們只訂了一位。', branch: [
+      ['TRT?[tp_t_dragged]', { text: '這是你第二次被捲進來。他們認得你，直接幫你叫了回程的馬車。', eff: { LUK: 1, SAN: 1 } }],
+      ['', { text: '他們請你自己走回家。你走了兩個月。', eff: { AGI: 1, SAN: -2 } }]] },
+    { id: 'tp_saint', age: [12, 50], text: '神殿判定你不是聖女，請你離開。你本來就只是來問路的。', eff: { WIL: 1, SAN: -1 } },
+    { id: 'tp_heresy', age: [14, 70], text: '神殿在同一天宣布了某位聖女的異端罪名、剝奪頭銜、解除婚約和驅逐出境。承辦的神官說，併在一起辦比較省紙。', eff: { INT: 1, FTH: -2 } },
+    { id: 'tp_puppy', age: [8, 60], text: '一隻小狗跟著你回家。', branch: [
+      ['TRT?[tp_t_fluffy]', { text: '後面還跟著一隻熊。牠們都沒有變成美少年。你也沒有很失望，只是伙食費很驚人。', eff: { SAN: 6, MNY: -2 } }],
+      ['', { text: '牠一直沒有變成美少年。你也沒有很失望。', eff: { SAN: 5 } }]] },
+    { id: 'tp_tamer', age: [8, 60], text: '{home}來了一位馴獸師。他的獅鷲很聽話。他的貓不聽。', eff: { SAN: 1 } },
+
+    // ---- 回歸、系統 ----
+    { id: 'tp_dream', age: [12, 60], text: '你夢到自己已經活過這一年了。醒來之後，一切都照夢裡演。你靠這個贏了一場賭局，然後夢就不來了。', eff: { MNY: 3, LUK: 1 }, grade: 1 },
+    { id: 'tp_checkin', age: [8, 40], not: 'TRT?[tp_t_checkin]', text: '腦中有個聲音說：「簽到成功。獎勵：一枚銅幣。」它從此每天都來，你沒辦法關掉。', eff: { MNY: 1, SAN: -2 }, tag: ['checkin'] },
+    { id: 'tp_checkin_t', age: [8, 60], w: 2.5, if: 'TRT?[tp_t_checkin]', text: '今天的簽到獎勵是兩枚銅幣。你高興了一整天，然後覺得自己很可悲。', eff: { MNY: 1, SAN: -1 }, tag: ['checkin'] },
+    { id: 'tp_regress', age: [14, 65], text: '有個自稱從未來回來的人警告你，明年會有大災難。', eff: { SAN: -2 } },
+    { id: 'tp_regress2', age: [15, 70], w: 6, if: 'EVT?[tp_regress]', text: '他說的那一年到了。什麼都沒發生。那個從未來回來的人，看起來比誰都困惑。', eff: { SAN: 2, LUK: 1 } },
+    { id: 'tp_author', age: [14, 60], text: '你把一本小說罵了三天三夜。隔天醒來，你還在原地。作者倒是搬到你隔壁了。', eff: { SAN: -2, CRE: 1 } },
+    { id: 'tp_admin', age: [12, 70], w: 4, if: 'TAG?[checkin]|TAG?[window]|TAG?[status]', text: '一個自稱「系統管理員」的人來敲門，說你的帳號有異常。他查了半天，結論是你本來就不該有帳號。', eff: { LUK: 2, SAN: -2 }, grade: 2 },
+
+    // ---- 慢活、生產、內政 ----
+    { id: 'tp_frontier', age: [25, 70], text: '你決定搬到邊境過安靜的日子。那裡已經住滿了來過安靜日子的退休勇者，非常吵。', eff: { SAN: -2, REP: 1 } },
+    { id: 'tp_potion', age: [14, 55], text: '你隨手做的藥水大賣了。你不敢公開配方，因為你不記得那天加了什麼。', eff: { MNY: 3 }, tag: ['potion'] },
+    { id: 'tp_potion2', age: [20, 75], w: 4, if: 'TAG?[potion]', text: '你在鄉下開了一間藥局。招牌藥水你再也沒做出來過，但客人說店裡的椅子很好坐。', eff: { MNY: 2, SAN: 3, REP: 2 }, untag: ['potion'] },
+    { id: 'tp_lord', age: [25, 55], w: 1.5, if: 'REP>=15|MNY>=22', text: '國王把一塊邊境的領地封給你。那裡有三戶人家、一口井，和一筆沒還完的債。', grade: 1, branch: [
+      ['INT>=16', { text: '你修了路，開了市集。十年後那裡有三十戶人家。債還是沒還完。', eff: { REP: 5, MNY: 1 } }],
+      ['', { text: '你管了三年，三戶人家變成兩戶。你想把領地還回去，國王不收。', eff: { SAN: -3, WIL: 1 } }]] },
+
+    // ---- 帶著套路詞條才會遇到 ----
+    { id: 'tp_corp_t', age: [16, 60], w: 2.5, if: 'TRT?[tp_t_corp]', text: '同行的人抱怨這個地下城的工時太長。你算了一下，一天才十二個小時。你不懂他們在抱怨什麼。', eff: { WIL: 1, HLT: -1 } },
+    { id: 'tp_ontime_t', age: [16, 70], w: 2.5, if: 'TRT?[tp_t_ontime]', text: '魔物在傍晚襲擊了{town}。你已經下班了。隔天早上你準時到場，事情已經結束了。', eff: { LUK: 2, SAN: 2 } },
+    { id: 'tp_extra_t', age: [14, 70], w: 2.5, if: 'TRT?[tp_t_extra]', text: '你混進一場貴族的宴會，吃了三輪。沒有人發現你沒被邀請。你離開的時候，門口的衛兵還謝謝你來。', eff: { HLT: 1, MNY: 1 } }
+  ]);
   if (typeof module === 'object' && module.exports) module.exports = D;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

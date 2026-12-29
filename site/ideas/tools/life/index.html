@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script>if(location.hostname==="wujiegames.com"&&location.pathname.indexOf("/intro/ideas/tools/")===0)location.replace("/"+location.pathname.split("/")[4]+"/"+location.search+location.hash)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>人生圓滿度｜無界免費工具箱</title>
+<meta name="description" content="定義你的幸福、健康、自由與其他人生目標，記錄每一天的變化，生成專屬的人生圓滿圖。">
+<meta name="theme-color" content="#0c0a08">
+<link rel="canonical" href="https://wujiegames.com/life/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="無界創意工作室">
+<meta property="og:url" content="https://wujiegames.com/life/">
+<meta property="og:title" content="人生圓滿度｜無界免費工具箱">
+<meta property="og:description" content="定義你的幸福、健康、自由與其他人生目標，記錄每一天的變化，生成專屬的人生圓滿圖。">
+<meta property="og:image" content="https://wujiegames.com/intro/ideas/og/life.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wujiegames.com/intro/ideas/og/life.png?v=1">
+<link rel="stylesheet" href="/intro/ideas/works/works.css">
+<link rel="stylesheet" href="/intro/ideas/tools/tools.css?v=5">
+<script src="/intro/ideas/i18n.js?v=60" data-pack="tools"></script>
+<link rel="icon" href="/intro/ideas/icon/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/intro/ideas/icon/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/intro/ideas/icon/apple-touch-icon.png">
+<style>
+/* 圖的底色照分享小卡的「極簡紙感」（主人 12-23 的示意圖）；其他主題第三段做 */
+.stage{--paper:#f3efe4;--stageink:#2f3a33;--psub:#5b655e;background:var(--paper);color:var(--stageink);border-radius:22px;padding:22px 14px 16px;margin:14px 0;text-align:center}
+.stage h2{margin:0 0 4px;font-size:clamp(22px,6.4vw,30px);letter-spacing:.04em;color:var(--stageink)}
+.stage svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto;touch-action:manipulation}
+.stage .c{cursor:pointer;transition:r .28s ease}
+.stage .c:focus-visible{outline:none;stroke:var(--stageink);stroke-width:2}
+.stage text{font-family:var(--font);text-anchor:middle;pointer-events:none}
+.stage .hint{margin:6px 0 0;font-size:13px;color:var(--psub)}
+@media (prefers-reduced-motion:reduce){.stage .c{transition:none}}
+.dim{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.dim:first-child{border-top:0;padding-top:2px}
+.dim .dot{width:16px;height:16px;border-radius:50%;flex:none}
+.dim .nm{font-weight:700;font-size:16px;min-width:0;overflow-wrap:anywhere}
+.dim .nm small{display:block;font-weight:400;color:var(--muted);font-size:12px;line-height:1.45}
+.edrow{flex-wrap:wrap}.edrow input[type=text].ds{flex:1 1 100%;margin:0 0 4px}
+.tleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin:6px 0 0}.tleg[hidden]{display:none}.tleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.tleg span{overflow-wrap:anywhere}
+.dim .sc{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);color:var(--muted)}
+.dim .sc input{width:76px;text-align:right;padding:8px 10px}
+.dim input[type=range]{grid-column:1 / -1;height:36px;margin:0}
+.total{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 6px}
+.total b{font-family:var(--mono);font-size:30px;color:var(--accent)}
+.edrow{display:flex;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.edrow:first-child{border-top:0}
+.edrow .sw{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid var(--line);padding:0}
+.edrow input[type=text]{flex:1;min-width:0;font-size:16px;padding:9px 10px}
+.edrow .ib{flex:none;width:40px;height:40px;min-height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.chips button{background:var(--surface2);border:1px solid var(--line);color:var(--ink);border-radius:99px;padding:8px 12px;min-height:38px;font-size:14px}
+.chips button:hover,.chips button:focus-visible{border-color:var(--accent);outline:none}
+.addrow{display:flex;gap:8px;margin:12px 0 0}.addrow input{flex:1;min-width:0;font-size:16px}
+details.panel>summary{cursor:pointer;font-weight:700;font-size:17px;list-style-position:inside}
+details.panel[open]>summary{margin-bottom:10px}
+.ta{display:block;width:100%;box-sizing:border-box;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;font-size:16px;line-height:1.6;resize:vertical}
+.dim .more{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:13px;color:var(--muted)}
+.dim .more button{background:none;border:0;color:var(--accent);padding:6px 0;min-height:32px;font-size:13px;text-decoration:underline}
+.dim .ta{grid-column:1 / -1;font-size:15px}
+.up{color:var(--ok)}.down{color:#9fb4d8}.flat{color:var(--muted)}
+.cmp{display:grid;gap:2px;font-size:14px;color:var(--muted);margin:0 0 8px;padding:10px 12px;background:var(--surface2);border-radius:10px}
+.cmp b{font-weight:600}
+.wrow{display:flex;gap:10px;align-items:center;padding:6px 0}.wrow span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.wrow input{width:80px;text-align:right;padding:8px 10px}.wrow em{font-style:normal;font-family:var(--mono);color:var(--muted);width:52px;text-align:right}
+.rec{border-top:1px solid var(--line);padding:4px 0}.rec:first-child{border-top:0}
+.rec summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:8px 0;list-style:none}.rec summary::-webkit-details-marker{display:none}
+.rec summary>b{font-family:var(--mono);font-size:18px;color:var(--accent)}.rec summary time{font-family:var(--mono)}.rec summary span{font-size:13px}
+.rec .rd{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:baseline;font-size:14px;padding:3px 0}.rec .rd i{width:10px;height:10px;border-radius:50%;display:inline-block}.rec .rd q{grid-column:2 / -1;quotes:none;color:var(--muted);overflow-wrap:anywhere;white-space:pre-wrap}
+.rec .rn{font-size:14px;color:var(--ink);background:var(--surface2);border-radius:8px;padding:8px 10px;margin:6px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.seam{font-size:12px;color:var(--muted);text-align:center;padding:6px 0;border-top:1px dashed var(--line)}
+#trend{margin:0 0 12px;padding:0 0 12px;border-bottom:1px solid var(--line)}
+.trow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:10px 0 6px}
+.trow select{flex:1;min-width:140px;font-size:16px}
+#cardCv{display:block;width:100%;max-width:360px;height:auto;margin:14px auto 0;border-radius:14px;border:1px solid var(--line)}
+#cMotto{display:block;width:100%;box-sizing:border-box;font-size:16px}
+#tsvg{display:block;width:100%;height:auto;margin:4px 0 0}
+#tsvg text{font-family:var(--mono);font-size:10px;fill:var(--muted)}
+.redit{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.redit:first-child{border-top:0}
+.redit span{min-width:0;overflow-wrap:anywhere;font-weight:600}
+.redit input{width:80px;text-align:right;padding:8px 10px}
+.redit .ta{grid-column:1 / -1;font-size:15px}
+#impBox span{overflow-wrap:anywhere}
+</style>
+<!--seo:ld-->
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "人生圓滿度", "description": "定義你自己的圓滿人生：替每件在乎的事打分數，記錄每天的變化，做成專屬的人生圓滿圖。", "url": "https://wujiegames.com/life/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript. Runs in any modern web browser.", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "datePublished": "2026-12-24", "dateModified": "2026-12-24", "inLanguage": ["zh-Hant", "zh-Hans", "en", "ja", "ko"], "author": {"@type": "Organization", "name": "無界", "url": "https://wujiegames.com/intro/ideas/"}, "isPartOf": {"@type": "WebSite", "name": "無界創意廣場", "url": "https://wujiegames.com/intro/ideas/"}, "image": "https://wujiegames.com/intro/ideas/og/life.png?v=1"}</script>
+<!--/seo:ld-->
+</head>
+<body>
+<header><div class="wrap"><div data-langbox></div>
+  <div class="tag"><a href="/tools/">無界免費工具箱</a> · 生活</div>
+  <h1>人生圓滿度</h1>
+  <p class="lead">人生沒有標準答案，但你可以親手定義自己的圓滿。替你在乎的每件事打個分數，看看現在的人生長什麼樣子。</p>
+</div></header>
+
+<main class="wrap">
+  <div class="stage">
+    <h2>我心中的圓滿人生</h2>
+    <svg id="fig" viewBox="0 0 400 380" role="img" aria-labelledby="figT"><title id="figT"></title></svg>
+    <p class="hint">圓越大代表分數越高。重疊的地方只是好看，不拿來算分。</p>
+  </div>
+
+  <div class="panel">
+    <div class="total"><h2 style="margin:0">現在的分數</h2><span><span class="note" style="margin:0">人生圓滿度</span> <b id="total" translate="no">–</b></span></div>
+    <p class="note" id="unconf" style="margin:0 0 6px" hidden>50 分只是還沒動過的起始位置，不代表你的狀態。把每一項拉到你自己覺得對的地方。</p>
+    <div class="cmp" id="cmp" hidden></div>
+    <div id="dims"></div>
+    <label class="note" for="note" style="display:block;margin:14px 0 4px">今天的心得（可以不寫）</label>
+    <textarea class="ta" id="note" maxlength="1000" rows="2" translate="no"></textarea>
+    <div class="bar" style="margin:12px 0 0;align-items:center"><button class="btn alt" id="saveRec">儲存今日紀錄</button><span class="note" id="lastRec" style="margin:0"></span></div>
+    <div class="opts" style="margin:12px 0 0"><label><input type="checkbox" id="showRef">顯示 100 分的參考線</label></div>
+  </div>
+
+  <details class="panel" id="card">
+    <summary>分享小卡</summary>
+    <p class="note" style="margin:0 0 10px">把現在的圓滿圖做成一張圖，存下來或分享給朋友。小卡上只有項目名稱和分數，不會有你寫的原因和心得。</p>
+    <div class="seg wrapseg" id="cTheme" role="group" aria-label="小卡主題"><button type="button" data-v="paper">極簡紙感</button><button type="button" data-v="night">深夜星空</button><button type="button" data-v="soft">溫柔日系</button><button type="button" data-v="forest">自然森林</button></div>
+    <div class="seg wrapseg" id="cSize" role="group" aria-label="小卡尺寸" style="margin-top:8px"><button type="button" data-v="square">正方形 1:1</button><button type="button" data-v="story">直式 9:16</button></div>
+    <div class="opts"><label><input type="checkbox" id="cTotal">顯示總圓滿度</label><label><input type="checkbox" id="cDate">顯示日期</label></div>
+    <div class="trow"><label class="note" for="cSrc" style="margin:0">用哪一天的分數</label><select id="cSrc" translate="no"></select></div>
+    <div class="trow"><label class="note" for="cCmp" style="margin:0">跟之前比</label><select id="cCmp"></select></div>
+    <label class="note" for="cMotto" style="display:block;margin:10px 0 4px">寄語（一句話，可以改）</label>
+    <input type="text" id="cMotto" maxlength="60" translate="no">
+    <canvas id="cardCv" width="1080" height="1080" role="img" aria-label="分享小卡預覽"></canvas>
+    <div class="bar" style="margin:12px 0 0"><button class="btn alt" id="cDl">下載圖片</button><button class="btn ghost" id="cShare" hidden>分享</button><button class="btn ghost" id="cUrl">複製網址</button></div>
+    <div class="bar" style="margin:8px 0 0"><a class="btn ghost" id="cTh" target="_blank" rel="noopener">分享到 Threads</a><a class="btn ghost" id="cX" target="_blank" rel="noopener">分享到 X</a></div>
+    <p class="note" style="margin:8px 0 0">分享到 Threads 或 X 只會帶一句話和這個工具的網址。圖片要自己附上：先按「下載圖片」，再到貼文裡把圖加進去。</p>
+  </details>
+
+  <details class="panel" id="edit">
+    <summary>自訂我的人生維度</summary>
+    <p class="note" style="margin:0 0 8px">什麼才算圓滿由你決定：可以改名、換顏色、調順序、刪掉，或加上自己在乎的事（最多 12 項）。有些項目本來就會互相影響，重疊是你的選擇。</p>
+    <div id="edlist"></div>
+    <div class="addrow"><input type="text" id="newName" maxlength="24" placeholder="自己取一個，例如：自由" aria-label="新維度的名稱"><button class="btn alt" id="add">加進去</button></div>
+    <div class="chips" id="chips" aria-label="常見的人生維度"></div>
+    <h2 style="margin:18px 0 8px;font-size:16px">每一項有多重要</h2>
+    <div class="seg wrapseg" id="wmode" role="group" aria-label="重要程度怎麼算"><button type="button" data-w="equal">每一項一樣重要</button><button type="button" data-w="custom">自己調</button></div>
+    <div id="wlist" hidden></div>
+    <p class="note" id="wnote" hidden>填 0 到 10，數字越大越重要。填 0 的項目照樣可以打分數和畫在圖上，只是不算進總分。</p>
+    <p class="note" id="defNote" hidden>改了項目或重要程度之後，新的紀錄不會拿來跟舊紀錄直接比總分；舊紀錄不會被改動。</p>
+  </details>
+
+  <div class="panel" id="hist">
+    <h2>我的紀錄</h2>
+    <div id="trend" hidden>
+      <div class="seg wrapseg" id="trange" role="group" aria-label="看多久的變化"><button type="button" data-r="7">7 天</button><button type="button" data-r="30">30 天</button><button type="button" data-r="90">90 天</button><button type="button" data-r="all">全部</button></div>
+      <div class="trow"><label class="note" for="tser" style="margin:0">看哪一項</label><select id="tser"></select></div>
+      <svg id="tsvg" viewBox="0 0 360 190" role="img"></svg>
+      <div class="tleg" id="tleg" hidden></div>
+      <p class="note" id="tnote" style="margin:6px 0 0"></p>
+    </div>
+    <div id="histList"></div>
+  </div>
+
+  <details class="panel" id="data">
+    <summary>備份與資料</summary>
+    <p class="note" style="margin:0 0 10px">資料只存在這個瀏覽器，清掉瀏覽器資料或換手機就會不見。想留著就先匯出一份備份；備份檔裡有你的分數和寫的字，沒有加密，自己收好。</p>
+    <div class="bar"><button class="btn alt" id="exp">匯出備份</button><button class="btn ghost" id="imp">匯入備份</button></div>
+    <div class="cmp" id="impBox" style="margin:12px 0 0" hidden>
+      <div id="impInfo" style="display:grid;gap:2px"></div>
+      <div class="bar" style="margin:8px 0 0"><button class="btn alt" id="impMerge">合併進來</button><button class="btn ghost" id="impReplace">整個換成備份的內容</button><button class="btn ghost" id="impCancel">取消</button></div>
+    </div>
+    <h2 style="margin:20px 0 6px;font-size:16px">清除全部</h2>
+    <p class="note" style="margin:0 0 10px">刪掉這個瀏覽器裡全部的紀錄和你自訂的項目，回到一開始的樣子。</p>
+    <button class="btn ghost" id="wipe">清除全部資料</button>
+  </details>
+
+  <p class="note">這是你自己對生活的主觀紀錄，不是心理測驗，也不是醫療或專業評估。分數低不代表失敗。</p>
+  <p class="err" id="saveErr" hidden>這個瀏覽器現在沒辦法存資料（可能是無痕模式或空間滿了），關掉這一頁後剛才的調整會不見。</p>
+</main>
+
+<footer><div class="wrap" data-tb>分數和你寫的字只存在你自己的瀏覽器裡，不會上傳。<br>
+<a href="/tools/">← 回無界免費工具箱</a>：免費、不用註冊、不限次數。</div></footer>
+
+<script src="/intro/ideas/lib/wj-base.js?v=1"></script>
+<script>
+(() => {
+  'use strict';
+  const { $, T, toast, esc } = WJ;   // 程式裡會顯示的中文一律包 T('…')（一行、不能有換行）
+  const db = WJ.store('life');
+  const SCHEMA = 1, MAX_DIMS = 12, NAME_MAX = 24;
+
+  // 內建維度（企劃 4.2）。存的是中文鍵，畫面上顯示翻譯過的；使用者改過名字就照使用者的
+  const PRESET = { '快樂': T('快樂'), '健康': T('健康'), '富有': T('富有'), '身體健康': T('身體健康'), '心理健康': T('心理健康'), '經濟安全': T('經濟安全'), '心靈富足': T('心靈富足'), '自由': T('自由'), '親情': T('親情'), '友情': T('友情'), '愛情': T('愛情'), '安全感': T('安全感'), '成就感': T('成就感'), '自我實現': T('自我實現'), '學習': T('學習'), '創造力': T('創造力'), '工作': T('工作'), '事業': T('事業'), '生活品質': T('生活品質'), '休息': T('休息'), '興趣': T('興趣'), '生活意義': T('生活意義'), '信仰': T('信仰') };
+  // 顏色：前三個是示意圖的暖金、薄荷綠、霧藍
+  const COLORS = ['#e9c46f', '#9fcdb6', '#a9b4dd', '#e8a9a4', '#c6b1dd', '#f0b98d', '#9ccfe0', '#bfcf8f', '#ee9c8b', '#a8b8c8', '#e3c9a0', '#d7a3c4'];
+  // 分享小卡的主題（主人 12-23 的示意圖）。pal＝這個主題自己的 12 色，照項目原本顏色的位置對過去；沒有 pal 就用項目自己的顏色
+  const THEMES = {
+    paper: { bg: '#f3efe4', ink: '#2f3a33', sub: '#77807a', accent: '#3f8f72', line: '#d9d4c6', alpha: 0.72 },
+    night: { bg: '#171d33', ink: '#f1f2f7', sub: '#a4abc4', accent: '#9fd3c2', line: '#2f3756', alpha: 0.8, light: true, stars: true, pal: ['#c79a6b', '#5fb3a6', '#8f8fe0', '#d98a94', '#b08fd6', '#e0a070', '#6bb6d6', '#a9bf6a', '#e08a72', '#8fa3bd', '#d6bd85', '#cf8fb8'] },
+    soft: { bg: '#f8e7e6', ink: '#6b4b52', sub: '#a48890', accent: '#b96a7c', line: '#ecd3d3', alpha: 0.74, pal: ['#f0b5c8', '#bcd3df', '#f3d1a6', '#f4c2b8', '#d6c3e6', '#f6cfa9', '#bfe0e6', '#d5e0b0', '#f2b3a6', '#c8d0dc', '#eeddbb', '#e6bcd6'] },
+    forest: { bg: '#24423a', ink: '#eef3e6', sub: '#a9bfae', accent: '#e3c56f', line: '#3a5a50', alpha: 0.8, light: true, pal: ['#c9a556', '#6f9f7c', '#b9cdc0', '#d08f7a', '#a79bc0', '#d9a066', '#7fb3b8', '#a8b86a', '#cf8466', '#93a8a0', '#d8c69a', '#c090a8'] },
+  };
+  const MOTTO_MAX = 60;
+  // 小卡的設定（存在 preferences.card）。motto 是 null＝用預設那句（會跟著語言換）
+  function cleanCard(c) {
+    c = c && typeof c === 'object' ? c : {};
+    return { theme: THEMES[c.theme] ? c.theme : 'paper', size: c.size === 'story' ? 'story' : 'square', showTotal: c.showTotal !== false, showDate: c.showDate !== false,
+      cmp: ['none', 'week', 'day'].includes(c.cmp) ? c.cmp : 'auto', motto: typeof c.motto === 'string' ? c.motto.slice(0, MOTTO_MAX) : null };
+  }
+  let cardRaf = 0;
+  const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+  const clamp = (n) => Math.max(0, Math.min(100, Math.round(Number(n) || 0)));
+  const dimName = (d) => d.name || PRESET[d.preset] || T('未命名');
+  // 每一項的簡短說明（企劃 4.2）：使用者自己寫的優先；預設三項沒寫就用內建的那句
+  const DESC_MAX = 60;
+  const PRESET_DESC = { '快樂': T('現在是不是享受生活、覺得滿足和開心'), '健康': T('身體和心理的狀態，照自己的感覺'), '富有': T('錢夠不夠用、有沒有選擇的自由、心裡富不富足') };
+  const dimDesc = (d) => d.desc || PRESET_DESC[d.preset] || '';
+  // 程式裡直接拼的標點：中文、日文用全形，其他語言用半形
+  const LANG = document.documentElement.lang || 'zh-Hant', WIDE = /^(zh|ja)/.test(LANG);
+  const PU = WIDE ? { o: '（', c: '）', col: '：', sep: '、', dot: '。' } : { o: ' (', c: ')', col: ': ', sep: ', ', dot: '. ' };
+  // 日期照使用者的語言顯示（存檔裡一律是 2026-12-24 這種）
+  const DF = (() => { try { return { full: new Intl.DateTimeFormat(LANG, { year: 'numeric', month: 'short', day: 'numeric' }), md: new Intl.DateTimeFormat(LANG, { month: 'numeric', day: 'numeric' }) }; } catch (e) { return null; } })();
+  const fmtDate = (s, k) => { const [y, m, d] = s.split('-').map(Number); return DF ? DF[k || 'full'].format(new Date(y, m - 1, d)) : s; };
+
+  // ---------- 資料（結構照企劃 11.2，之後加紀錄、權重介面不用改格式） ----------
+  function fresh() {
+    const dims = ['快樂', '健康', '富有'].map((p, i) => ({ id: uid(), name: '', desc: '', preset: p, color: COLORS[i], weight: 1, order: i, meaningVersion: 1 }));
+    return { schemaVersion: SCHEMA, dimensions: dims, records: [], draft: { scores: dims.map((d) => ({ dimensionId: d.id, score: 50, confirmed: false, reason: '' })), overallNote: '', forDate: '', updatedAt: '' }, preferences: { showRef: true, weightMode: 'equal', card: cleanCard() } };
+  }
+  const REASON_MAX = 300, NOTE_MAX = 1000, MAX_RECORDS = 4000;
+  const str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
+  const okWeight = (w) => (Number.isFinite(w) && w >= 0 && w <= 10 ? w : 1);
+  // 一筆紀錄檢查過才收（讀自己的存檔、之後匯入備份都走這裡）。格式不對回 null
+  function cleanRecord(r) {
+    if (!r || typeof r !== 'object' || !/^\d{4}-\d{2}-\d{2}$/.test(r.localDate) || !Array.isArray(r.dimensionsSnapshot) || !Array.isArray(r.scores)) return null;
+    const snap = r.dimensionsSnapshot.filter((d) => d && typeof d.id === 'string' && d.id).slice(0, MAX_DIMS).map((d, i) => ({
+      id: d.id.slice(0, 64), name: str(d.name, NAME_MAX), desc: str(d.desc, DESC_MAX), preset: PRESET[d.preset] ? d.preset : '', color: /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : COLORS[i % COLORS.length], weight: okWeight(d.weight), order: i, meaningVersion: Number(d.meaningVersion) || 1 }));
+    const ids = new Set(snap.map((d) => d.id));
+    const scores = r.scores.filter((s) => s && ids.has(s.dimensionId) && Number.isFinite(s.score)).map((s) => { const o = { dimensionId: s.dimensionId, score: clamp(s.score) }, why = str(s.reason, REASON_MAX); if (why) o.reason = why; return o; });
+    if (!snap.length || scores.length !== snap.length) return null;   // 少了哪一項的分數就不收，不拿 0 去補
+    let a = 0, w = 0; for (const d of snap) { a += scores.find((s) => s.dimensionId === d.id).score * d.weight; w += d.weight; }
+    if (!(w > 0)) return null;
+    const rec = { id: str(r.id, 64) || uid(), localDate: r.localDate, timeZone: str(r.timeZone, 64), createdAt: str(r.createdAt, 40), updatedAt: str(r.updatedAt, 40), definitionVersion: str(r.definitionVersion, 40), dimensionsSnapshot: snap, scores, overallScore: a / w };   // 總分自己重算，不信檔案裡寫的
+    const note = str(r.overallNote, NOTE_MAX); if (note) rec.overallNote = note;
+    return rec;
+  }
+  // 讀進來的資料一律檢查過才用（被改壞或舊版就整理成合法的樣子）
+  // 自己的存檔和匯入的備份都走這裡；格式不對回 null
+  function normalize(raw) {
+    if (!raw || typeof raw !== 'object' || raw.schemaVersion !== SCHEMA || !Array.isArray(raw.dimensions)) return null;
+    const dims = raw.dimensions.filter((d) => d && typeof d.id === 'string' && d.id).slice(0, MAX_DIMS).map((d, i) => ({
+      id: d.id.slice(0, 64), name: String(d.name || '').slice(0, NAME_MAX), desc: str(d.desc, DESC_MAX), preset: PRESET[d.preset] ? d.preset : '',
+      color: /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : COLORS[i % COLORS.length],
+      weight: Number.isFinite(d.weight) && d.weight >= 0 && d.weight <= 10 ? d.weight : 1, order: i, meaningVersion: Number(d.meaningVersion) || 1,
+    }));
+    if (!dims.length) return null;
+    const old = new Map(((raw.draft && Array.isArray(raw.draft.scores)) ? raw.draft.scores : []).filter((s) => s).map((s) => [s.dimensionId, s]));
+    const scores = dims.map((d) => { const s = old.get(d.id); return s && Number.isFinite(s.score) ? { dimensionId: d.id, score: clamp(s.score), confirmed: !!s.confirmed, reason: str(s.reason, REASON_MAX) } : { dimensionId: d.id, score: 50, confirmed: false, reason: '' }; });
+    const byDate = new Map();   // 一天一筆；同一天有重複的留後面那筆
+    for (const r of (Array.isArray(raw.records) ? raw.records : []).slice(-MAX_RECORDS)) { const c = cleanRecord(r); if (c) byDate.set(c.localDate, c); }
+    const records = [...byDate.values()].sort((a, b) => (a.localDate < b.localDate ? -1 : 1));
+    const dr = raw.draft || {}, pf = raw.preferences || {};
+    return { schemaVersion: SCHEMA, dimensions: dims, records, draft: { scores, overallNote: str(dr.overallNote, NOTE_MAX), forDate: str(dr.forDate, 10), updatedAt: str(dr.updatedAt, 40) }, preferences: { showRef: pf.showRef !== false, weightMode: pf.weightMode === 'custom' ? 'custom' : 'equal', card: cleanCard(pf.card) } };
+  }
+  let S = normalize(db.get('data')) || fresh();
+  const scoreOf = (id) => S.draft.scores.find((s) => s.dimensionId === id);
+  // 日期一律用使用者電腦／手機上的日曆
+  const ymd = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+  const today = () => ymd(new Date());
+  const dayShift = (s, n) => { const [y, m, d] = s.split('-').map(Number); return ymd(new Date(y, m - 1, d + n)); };
+  // 換了一天：分數留著當起點，但昨天寫的理由和心得不要帶到今天
+  function rollDraft() {
+    const t = today();
+    if (S.draft.forDate && S.draft.forDate !== t) { S.draft.scores.forEach((s) => { s.reason = ''; }); S.draft.overallNote = ''; }
+    S.draft.forDate = t;
+  }
+  rollDraft();
+  let saveT;
+  function save() {   // 連續拉滑桿時不要每一格都寫
+    clearTimeout(saveT);
+    saveT = setTimeout(() => { S.draft.updatedAt = new Date().toISOString(); $('#saveErr').hidden = db.set('data', S); }, 250);
+  }
+  // 「每一項一樣重要」時不看各項填的數字，全部當 1
+  const wOf = (d) => (S.preferences.weightMode === 'custom' ? d.weight : 1);
+  // 總圓滿度＝加權平均（企劃第 5 節）。重要程度全是 0 時沒有答案，回 null
+  function overall() {
+    let a = 0, w = 0;
+    for (const d of S.dimensions) { a += scoreOf(d.id).score * wOf(d); w += wOf(d); }
+    return w > 0 ? a / w : null;
+  }
+  // 「定義版本」：有哪些項目、各佔多少比重。一樣才拿總分互相比（改名、換色、調順序不算改）
+  // shortcut: 用短雜湊當代號，理論上可能撞號（機率極低）；真的要嚴格就改存完整字串
+  function defVersion() {
+    const sum = S.dimensions.reduce((a, d) => a + wOf(d), 0) || 1;
+    const key = S.dimensions.map((d) => `${d.id}:${d.meaningVersion}:${(wOf(d) / sum).toFixed(4)}`).sort().join('|');
+    let h = 5381; for (let i = 0; i < key.length; i++) h = ((h << 5) + h + key.charCodeAt(i)) >>> 0;
+    return 'v' + h.toString(36) + '.' + S.dimensions.length;
+  }
+  const pct = (v) => Math.round(v);
+  // 變化用「百分點」講，上升下降用箭頭＋文字＋顏色一起表示
+  function deltaHtml(diff, unit) {
+    const n = Math.abs(diff), txt = unit ? (diff > 0 ? T('+{0} 個百分點', n) : T('−{0} 個百分點', n)) : (diff > 0 ? '+' + n : '−' + n);
+    return diff > 0 ? `<b class="up">↑ ${esc(txt)}</b>` : diff < 0 ? `<b class="down">↓ ${esc(txt)}</b>` : `<b class="flat">${esc(T('持平'))}</b>`;
+  }
+
+  // ---------- 重疊圓形圖 ----------
+  const NS = 'http://www.w3.org/2000/svg', CX = 200, CY = 196;
+  const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+  // 圓心位置固定（只跟有幾項有關），分數變了只改大小，才好比較
+  function layout(n) {
+    if (n === 1) return { R: 150, pts: [[CX, CY]], lab: 0 };
+    if (n === 2) return { R: 122, pts: [[CX - 70, CY], [CX + 70, CY]], lab: 0.42 };
+    const R = n === 3 ? 108 : n <= 6 ? 88 : 62, D = n === 3 ? 72 : n <= 6 ? 84 : 118, a0 = n === 3 ? -150 : -90;
+    return { R, lab: n <= 6 ? 0.42 : 0, pts: Array.from({ length: n }, (_, i) => { const a = (a0 + i * 360 / n) * Math.PI / 180; return [CX + D * Math.cos(a), CY + D * Math.sin(a)]; }) };
+  }
+  // 圓裡的字用同色系的深色（不能只靠顏色分辨，所以名字和分數都寫出來）
+  function ink(hex) { const n = parseInt(hex.slice(1), 16), f = (v) => Math.round(v * 0.46).toString(16).padStart(2, '0'); return '#' + f(n >> 16) + f((n >> 8) & 255) + f(n & 255); }
+  // 太長就截掉加「…」。n 是中文字數；英數這類窄的字只算半個，英文名字才不會只剩半截（Happiness 不能變 Happine…）
+  const short = (s, n) => { const a = Array.from(s); let w = 0; for (let i = 0; i < a.length; i++) { w += a[i].codePointAt(0) < 0x2e80 ? 0.5 : 1; if (w > n) return a.slice(0, Math.max(1, i - 1)).join('') + '…'; } return s; };
+  const radius = (score, R) => Math.sqrt(score / 100) * R;   // 面積跟分數成正比
+  let fig = null;
+  function buildFig() {
+    const svg = $('#fig'), n = S.dimensions.length, L = layout(n), small = n > 6;
+    svg.querySelectorAll(':scope > :not(title)').forEach((e) => e.remove());
+    fig = { L, items: [] };
+    const gRef = el('g', { id: 'refs' }), gC = el('g', {}), gT = el('g', {});
+    svg.append(gRef, gC, gT);
+    S.dimensions.forEach((d, i) => {
+      const [x, y] = L.pts[i], dx = x - CX, dy = y - CY, len = Math.hypot(dx, dy) || 1;
+      const lx = n === 1 ? x : x + dx / len * L.R * L.lab, ly = n === 1 ? y - L.R * 0.5 : y + dy / len * L.R * L.lab;
+      gRef.append(el('circle', { cx: x, cy: y, r: L.R, fill: 'none', stroke: d.color, 'stroke-width': 1, 'stroke-dasharray': '3 5', opacity: 0.7 }));
+      const c = el('circle', { class: 'c', cx: x, cy: y, r: 0, fill: d.color, 'fill-opacity': 0.72, tabindex: 0, role: 'button' });
+      const mark = el('circle', { cx: x, cy: y, r: 4, fill: 'none', stroke: d.color, 'stroke-width': 2 });   // 0 分時留一個記號，不讓這一項消失
+      const go = () => { const r = document.querySelector(`#dims input[type=range][data-id="${d.id}"]`); if (r) { r.focus(); r.scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
+      c.addEventListener('click', go); c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+      const col = ink(d.color);
+      const tn = el('text', { x: lx, y: ly - (small ? 3 : 6), 'font-size': small ? 11 : 15, fill: col, translate: 'no' });
+      const ts = el('text', { x: lx, y: ly + (small ? 12 : 20), 'font-size': small ? 14 : 24, 'font-weight': 800, fill: col, translate: 'no' });
+      gC.append(c, mark); gT.append(tn, ts);
+      fig.items.push({ d, c, mark, tn, ts });
+    });
+    fig.cap = el('text', { x: CX, y: n === 1 ? CY + 6 : CY - 8, 'font-size': 13, style: 'fill:var(--stageink)' });
+    fig.tot = el('text', { x: CX, y: n === 1 ? CY + 46 : CY + 26, 'font-size': 36, 'font-weight': 800, style: 'fill:var(--stageink)', translate: 'no' });
+    fig.cap.textContent = T('人生圓滿度');
+    gT.append(fig.cap, fig.tot);
+    paintFig();
+  }
+  function paintFig() {
+    const o = overall(), n = S.dimensions.length;
+    for (const it of fig.items) {
+      const s = scoreOf(it.d.id).score, r = radius(s, fig.L.R);
+      it.c.setAttribute('r', r.toFixed(2)); it.c.style.r = r.toFixed(2) + 'px';   // style 版本才有轉場動畫，屬性版本給不支援的瀏覽器
+      it.mark.setAttribute('visibility', s === 0 ? 'visible' : 'hidden');
+      it.tn.textContent = short(dimName(it.d), n > 6 ? 5 : 8); it.ts.textContent = s + '%';
+      it.c.setAttribute('aria-label', T('{0} {1} 分，按一下去調整', dimName(it.d), s));
+    }
+    fig.tot.textContent = o === null ? '–' : Math.round(o) + '%';
+    $('#refs').setAttribute('visibility', S.preferences.showRef ? 'visible' : 'hidden');
+    $('#figT').textContent = T('人生圓滿度 {0}', o === null ? '–' : Math.round(o) + '%') + PU.col + S.dimensions.map((d) => dimName(d) + ' ' + scoreOf(d.id).score + '%').join(PU.sep);
+    $('#total').textContent = o === null ? '–' : Math.round(o) + '%';
+    $('#unconf').hidden = S.draft.scores.every((s) => s.confirmed);
+    paintCmp();
+    drawCardSoon();
+  }
+  // ---------- 跟之前比（企劃 8.2）：只跟「同一套設定」的紀錄比總分；沒有那天的紀錄就說沒有，不拿別天冒充 ----------
+  const before = (date) => { for (let i = S.records.length - 1; i >= 0; i--) if (S.records[i].localDate < date) return S.records[i]; return null; };
+  function paintCmp() {
+    const t = today(), o = overall(), cur = defVersion(), box = $('#cmp');
+    const todayRec = S.records.find((r) => r.localDate === t);
+    $('#saveRec').textContent = todayRec ? T('更新今日紀錄') : T('儲存今日紀錄');
+    const newest = S.records[S.records.length - 1];
+    $('#lastRec').textContent = newest ? T('上次紀錄：{0}', fmtDate(newest.localDate)) : '';
+    box.hidden = !S.records.length || o === null;
+    if (!box.hidden) {
+      const line = (label, rec, none) => {
+        if (!rec) return `<span>${esc(label + PU.col + none)}</span>`;
+        const head = esc(label + PU.o + fmtDate(rec.localDate) + PU.c + PU.col);
+        if (rec.definitionVersion !== cur) return `<span>${head}${esc(T('那時的項目或重要程度跟現在不一樣，總分不直接比'))}</span>`;
+        return `<span>${head}${deltaHtml(pct(o) - pct(rec.overallScore), true)}</span>`;
+      };
+      const on = (d) => S.records.find((r) => r.localDate === d);
+      box.innerHTML = line(T('跟上次比'), before(t), T('還沒有更早的紀錄')) + line(T('跟昨天比'), on(dayShift(t, -1)), T('昨天沒有紀錄')) + line(T('跟上週比'), on(dayShift(t, -7)), T('7 天前沒有紀錄'));
+    }
+    // 每一項自己跟上次比（同一個項目就能比，不管其他項目有沒有改）
+    const prev = before(t);
+    document.querySelectorAll('#dims .dim').forEach((row) => {
+      const id = row.dataset.id, was = prev && prev.scores.find((s) => s.dimensionId === id), now = scoreOf(id), sp = row.querySelector('.was');
+      sp.innerHTML = was && now ? `${esc(T('上次 {0} → 現在 {1}', was.score, now.score) + PU.o)}${deltaHtml(now.score - was.score, false)}${esc(PU.c)}` : '';
+    });
+    $('#defNote').hidden = !S.records.length;
+  }
+
+  // ---------- 打分數 ----------
+  function buildDims() {
+    const box = $('#dims'); box.innerHTML = '';
+    for (const d of S.dimensions) {
+      const s = scoreOf(d.id), row = document.createElement('div'); row.className = 'dim';
+      row.dataset.id = d.id;
+      row.innerHTML = `<span class="dot" style="background:${esc(d.color)}"></span><span class="nm" translate="no"></span><label class="sc"><input type="number" min="0" max="100" step="1" inputmode="numeric" data-id="${esc(d.id)}"><span>%</span></label><input type="range" min="0" max="100" step="1" data-id="${esc(d.id)}"><div class="more"><span class="was"></span><button type="button" class="why"></button></div><textarea class="ta" rows="2" maxlength="${REASON_MAX}" translate="no" hidden></textarea>`;
+      row.querySelector('.nm').textContent = dimName(d);
+      if (dimDesc(d)) { const sm = document.createElement('small'); sm.textContent = dimDesc(d); row.querySelector('.nm').appendChild(sm); }
+      // 選填的理由：平常收起來，有寫過或按了才展開
+      const why = row.querySelector('.why'), ta = row.querySelector('textarea');
+      ta.value = s.reason || ''; ta.hidden = !s.reason; ta.setAttribute('aria-label', T('{0}：為什麼是這個分數（可以不寫）', dimName(d)));
+      const whyText = () => { why.textContent = ta.hidden ? T('寫下原因（可以不寫）') : T('收起來'); };
+      whyText();
+      why.onclick = () => { ta.hidden = !ta.hidden; whyText(); if (!ta.hidden) ta.focus(); };
+      ta.addEventListener('input', () => { s.reason = ta.value.slice(0, REASON_MAX); save(); });
+      const num = row.querySelector('input[type=number]'), rng = row.querySelector('input[type=range]');
+      num.value = rng.value = s.score;
+      num.setAttribute('aria-label', T('{0}的分數（0 到 100）', dimName(d))); rng.setAttribute('aria-label', T('{0}的分數（0 到 100）', dimName(d)));
+      const set = (v, from) => { s.score = clamp(v); s.confirmed = true; if (from !== num) num.value = s.score; if (from !== rng) rng.value = s.score; paintFig(); save(); };
+      rng.addEventListener('input', () => set(rng.value, rng));
+      num.addEventListener('input', () => { if (num.value !== '') set(num.value, num); });
+      num.addEventListener('blur', () => { num.value = s.score; });   // 打超過範圍或清空時，離開欄位就顯示實際的分數
+      box.appendChild(row);
+    }
+    paintCmp();
+  }
+
+  // ---------- 自訂維度 ----------
+  const ICON = (p) => `<svg class="lc" viewBox="0 0 24 24" width="18" height="18" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true">${p}</svg>`;
+  const I_UP = ICON('<path d="m18 15-6-6-6 6" />'), I_DOWN = ICON('<path d="m6 9 6 6 6-6" />'), I_DEL = ICON('<path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><line x1="10" x2="10" y1="11" y2="17" /><line x1="14" x2="14" y1="11" y2="17" />');
+  const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  function reorder() { S.dimensions.forEach((d, i) => { d.order = i; }); S.draft.scores = S.dimensions.map((d) => scoreOf(d.id)); }
+  function refresh() { reorder(); buildFig(); buildDims(); buildEdit(); buildWeights(); buildTrend(); buildCard(); save(); }
+  function buildEdit() {
+    const box = $('#edlist'); box.innerHTML = '';
+    S.dimensions.forEach((d, i) => {
+      const row = document.createElement('div'); row.className = 'edrow';
+      row.innerHTML = `<button type="button" class="sw" style="background:${esc(d.color)}"></button><input type="text" maxlength="${NAME_MAX}" translate="no"><button type="button" class="btn ghost ib up">${I_UP}</button><button type="button" class="btn ghost ib down">${I_DOWN}</button><button type="button" class="btn ghost ib del">${I_DEL}</button><input type="text" class="ds" maxlength="${DESC_MAX}" translate="no">`;
+      const ds = row.querySelector('.ds');
+      ds.value = d.desc || ''; ds.placeholder = PRESET_DESC[d.preset] || T('簡短說明（可以不寫）'); ds.setAttribute('aria-label', T('「{0}」的簡短說明（可以不寫）', dimName(d)));
+      ds.addEventListener('change', () => { d.desc = ds.value.trim().slice(0, DESC_MAX); buildDims(); save(); });   // 說明只是給自己看的註解，改了不重置比較
+      const sw = row.querySelector('.sw'), inp = row.querySelector('input'), up = row.querySelector('.up'), down = row.querySelector('.down'), del = row.querySelector('.del');
+      const nm = dimName(d);
+      inp.value = nm; inp.setAttribute('aria-label', T('「{0}」的名稱', nm));
+      sw.setAttribute('aria-label', T('換「{0}」的顏色', nm)); sw.title = T('換顏色');
+      up.setAttribute('aria-label', T('把「{0}」往上移', nm)); down.setAttribute('aria-label', T('把「{0}」往下移', nm)); del.setAttribute('aria-label', T('刪掉「{0}」', nm));
+      up.disabled = i === 0; down.disabled = i === S.dimensions.length - 1;
+      sw.onclick = () => {   // 換下一個顏色，盡量跳過別項已經在用的
+        const taken = new Set(S.dimensions.filter((x) => x !== d).map((x) => x.color)), at = COLORS.indexOf(d.color);
+        const next = COLORS.map((_, k) => COLORS[(at + 1 + k) % COLORS.length]);
+        d.color = next.find((c) => !taken.has(c)) || next[0]; refresh(); $('#edlist').children[i].querySelector('.sw').focus(); };
+      inp.addEventListener('change', () => {
+        const v = inp.value.trim().slice(0, NAME_MAX);
+        if (!v) { inp.value = dimName(d); return; }
+        if (S.dimensions.some((x) => x !== d && same(dimName(x), v))) { toast(T('已經有一項叫「{0}」了', v), 2600); inp.value = dimName(d); return; }
+        if (v !== dimName(d)) { d.name = v; d.preset = ''; refresh(); }
+      });
+      up.onclick = () => { S.dimensions.splice(i - 1, 0, S.dimensions.splice(i, 1)[0]); refresh(); };
+      down.onclick = () => { S.dimensions.splice(i + 1, 0, S.dimensions.splice(i, 1)[0]); refresh(); };
+      del.onclick = () => {
+        if (S.dimensions.length <= 1) { toast(T('至少要留一項'), 2600); return; }
+        if (!confirm(T('刪掉「{0}」這一項？', nm))) return;
+        S.dimensions.splice(i, 1); S.draft.scores = S.draft.scores.filter((s) => s.dimensionId !== d.id); refresh();
+      };
+      box.appendChild(row);
+    });
+    const used = new Set(S.dimensions.map((d) => d.preset).filter(Boolean)), chips = $('#chips'); chips.innerHTML = '';
+    for (const p of Object.keys(PRESET)) {
+      if (used.has(p) || S.dimensions.some((d) => same(dimName(d), PRESET[p]))) continue;
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = '+ ' + PRESET[p]; b.onclick = () => addDim('', p); chips.appendChild(b);
+    }
+    $('#add').disabled = $('#newName').disabled = S.dimensions.length >= MAX_DIMS;
+    chips.hidden = S.dimensions.length >= MAX_DIMS;
+  }
+  function addDim(name, preset) {
+    if (S.dimensions.length >= MAX_DIMS) { toast(T('最多 {0} 項，再多圖會擠不下', MAX_DIMS), 2600); return false; }
+    const shown = name || PRESET[preset];
+    if (!shown) { toast(T('先幫它取個名字'), 2200); return false; }
+    if (S.dimensions.some((d) => same(dimName(d), shown))) { toast(T('已經有一項叫「{0}」了', shown), 2600); return false; }
+    const usedColors = new Set(S.dimensions.map((d) => d.color));
+    const d = { id: uid(), name, desc: '', preset: preset || '', color: COLORS.find((c) => !usedColors.has(c)) || COLORS[S.dimensions.length % COLORS.length], weight: 1, order: S.dimensions.length, meaningVersion: 1 };
+    S.dimensions.push(d); S.draft.scores.push({ dimensionId: d.id, score: 50, confirmed: false, reason: '' });   // 新項目從 50 開始、標成還沒確認，不會當成 0 分
+    refresh(); return true;
+  }
+  // ---------- 重要程度（權重，企劃 4.3） ----------
+  function buildWeights() {
+    const custom = S.preferences.weightMode === 'custom', box = $('#wlist');
+    document.querySelectorAll('#wmode button').forEach((b) => { b.classList.toggle('on', b.dataset.w === S.preferences.weightMode); b.setAttribute('aria-pressed', b.dataset.w === S.preferences.weightMode); });
+    box.hidden = $('#wnote').hidden = !custom; box.innerHTML = '';
+    if (!custom) return;
+    const sum = S.dimensions.reduce((a, d) => a + d.weight, 0);
+    for (const d of S.dimensions) {
+      const row = document.createElement('label'); row.className = 'wrow';
+      row.innerHTML = '<span translate="no"></span><input type="number" min="0" max="10" step="1" inputmode="decimal"><em translate="no"></em>';
+      row.querySelector('span').textContent = dimName(d);
+      const inp = row.querySelector('input'); inp.value = d.weight; inp.setAttribute('aria-label', T('「{0}」有多重要（0 到 10）', dimName(d)));
+      row.querySelector('em').textContent = sum > 0 ? Math.round(d.weight / sum * 100) + '%' : '–';
+      inp.addEventListener('change', () => { if (inp.value !== '') { const v = Number(inp.value); d.weight = Number.isFinite(v) ? Math.max(0, Math.min(10, Math.round(v * 10) / 10)) : 1; } buildWeights(); paintFig(); save(); });   // 清空＝不改（不要變成 0）
+      box.appendChild(row);
+    }
+    if (!(sum > 0)) { const p = document.createElement('p'); p.className = 'err'; p.textContent = T('至少要有一項大於 0，才算得出總分'); box.appendChild(p); }
+  }
+  document.querySelectorAll('#wmode button').forEach((b) => { b.onclick = () => { S.preferences.weightMode = b.dataset.w; buildWeights(); paintFig(); save(); }; });
+
+  // ---------- 儲存紀錄（企劃 8.1：一天一筆，同一天再存＝更新；存的是當下完整的快照） ----------
+  const TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } })();
+  function writeNow() { clearTimeout(saveT); S.draft.updatedAt = new Date().toISOString(); const ok = db.set('data', S); $('#saveErr').hidden = ok; return ok; }
+  $('#saveRec').onclick = () => {
+    const o = overall();
+    if (o === null) { toast(T('至少要有一項的重要程度大於 0，才算得出總分'), 3200); return; }
+    const un = S.draft.scores.filter((s) => !s.confirmed).length;
+    if (un && !confirm(T('還有 {0} 項停在起始的 50 分沒動過。就用 50 分存下來嗎？', un))) return;
+    S.draft.forDate = today();   // 這裡不能清理由和心得：頁面開著跨過半夜再存，畫面上寫的字就是要存的
+    const now = new Date().toISOString(), date = today(), old = S.records.find((r) => r.localDate === date), keep = S.records, conf = S.draft.scores.map((s) => s.confirmed);
+    const rec = { id: old ? old.id : uid(), localDate: date, timeZone: TZ, createdAt: old ? old.createdAt : now, updatedAt: now, definitionVersion: defVersion(),
+      dimensionsSnapshot: S.dimensions.map((d, i) => ({ id: d.id, name: d.name, desc: d.desc || '', preset: d.preset, color: d.color, weight: wOf(d), order: i, meaningVersion: d.meaningVersion })),
+      scores: S.draft.scores.map((s) => (s.reason.trim() ? { dimensionId: s.dimensionId, score: s.score, reason: s.reason.trim() } : { dimensionId: s.dimensionId, score: s.score })), overallScore: o };
+    if (S.draft.overallNote.trim()) rec.overallNote = S.draft.overallNote.trim();
+    S.draft.scores.forEach((s) => { s.confirmed = true; });
+    S.records = S.records.filter((r) => r.localDate !== date).concat(rec).sort((a, b) => (a.localDate < b.localDate ? -1 : 1));
+    if (!writeNow()) {   // 沒存成功就還原，不能顯示「存好了」
+      S.records = keep; S.draft.scores.forEach((s, i) => { s.confirmed = conf[i]; });
+      toast(T('沒有存成功：這個瀏覽器現在不能存資料'), 4200); return;
+    }
+    toast(old ? T('今天的紀錄更新好了') : T('存好了'), 2400); paintFig(); buildHist();
+    if (window.wjUsed) window.wjUsed();   // 平台統計「真的用過」：只記次數，不帶分數或文字
+  };
+  $('#note').value = S.draft.overallNote;
+  $('#note').addEventListener('input', () => { S.draft.overallNote = $('#note').value.slice(0, NOTE_MAX); save(); });
+
+  // ---------- 我的紀錄（新的在上面） ----------
+  function buildHistList() {
+    const box = $('#histList'); box.innerHTML = '';
+    if (!S.records.length) { const p = document.createElement('p'); p.className = 'note'; p.style.margin = '0'; p.textContent = T('還沒有紀錄。調好分數後按「儲存今日紀錄」，之後就能回來看變化。'); box.appendChild(p); return; }
+    for (let i = S.records.length - 1; i >= 0; i--) {
+      const r = S.records[i], older = S.records[i - 1], el = document.createElement('details'); el.className = 'rec'; el.dataset.date = r.localDate;
+      const cmp = older && older.definitionVersion === r.definitionVersion ? deltaHtml(pct(r.overallScore) - pct(older.overallScore), true) : '';
+      el.innerHTML = `<summary><time translate="no" datetime="${esc(r.localDate)}">${esc(fmtDate(r.localDate))}</time><b translate="no">${pct(r.overallScore)}%</b><span>${cmp}</span></summary><div class="body"></div>`;
+      const body = el.querySelector('.body');
+      for (const d of r.dimensionsSnapshot) {
+        const s = r.scores.find((x) => x.dimensionId === d.id), row = document.createElement('div'); row.className = 'rd';
+        row.innerHTML = `<i style="background:${esc(d.color)}"></i><span translate="no"></span><b translate="no">${s.score}%</b>`;
+        row.querySelector('span').textContent = dimName(d);
+        if (s.reason) { const q = document.createElement('q'); q.setAttribute('translate', 'no'); q.textContent = s.reason; row.appendChild(q); }
+        body.appendChild(row);
+      }
+      if (r.overallNote) { const n = document.createElement('div'); n.className = 'rn'; n.setAttribute('translate', 'no'); n.textContent = r.overallNote; body.appendChild(n); }
+      // 今天那筆用上面的滑桿改再按「更新今日紀錄」，這裡只改以前的
+      if (r.localDate !== today()) { const ed = document.createElement('button'); ed.type = 'button'; ed.className = 'btn ghost'; ed.style.margin = '6px 8px 8px 0'; ed.textContent = T('修改這筆紀錄'); ed.onclick = () => editRec(r, body); body.appendChild(ed); }
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'btn ghost'; del.style.margin = '6px 0 8px'; del.textContent = T('刪掉這筆紀錄');
+      del.onclick = () => {
+        if (!confirm(T('刪掉 {0} 的紀錄？刪了救不回來。', fmtDate(r.localDate)))) return;
+        const keep = S.records; S.records = S.records.filter((x) => x !== r);
+        if (!writeNow()) { S.records = keep; toast(T('沒有刪成功：這個瀏覽器現在不能存資料'), 4200); return; }
+        paintFig(); buildHist();
+      };
+      body.appendChild(del); box.appendChild(el);
+      if (older && older.definitionVersion !== r.definitionVersion) { const m = document.createElement('div'); m.className = 'seam'; m.textContent = T('從這裡開始，項目或重要程度改過，上下的總分不直接比'); box.appendChild(m); }
+    }
+  }
+  function buildHist() { buildHistList(); buildTrend(); buildCard(); }
+
+  // ---------- 修改以前的紀錄（企劃 8.1）：只改分數、理由、心得；當時的項目和比重不動，所以定義版本不變 ----------
+  function editRec(r, body) {
+    body.innerHTML = '';
+    const rows = r.dimensionsSnapshot.map((d) => {
+      const s = r.scores.find((x) => x.dimensionId === d.id), row = document.createElement('div'); row.className = 'redit';
+      row.innerHTML = `<span translate="no"></span><input type="number" min="0" max="100" step="1" inputmode="numeric"><textarea class="ta" rows="2" maxlength="${REASON_MAX}" translate="no"></textarea>`;
+      const nm = dimName(d), num = row.querySelector('input'), ta = row.querySelector('textarea');
+      row.querySelector('span').textContent = nm; num.value = s.score; ta.value = s.reason || '';
+      num.setAttribute('aria-label', T('{0}的分數（0 到 100）', nm)); ta.setAttribute('aria-label', T('{0}：為什麼是這個分數（可以不寫）', nm)); ta.placeholder = T('原因（可以不寫）');
+      body.appendChild(row); return { d, s, num, ta };
+    });
+    const note = document.createElement('textarea'); note.className = 'ta'; note.rows = 2; note.maxLength = NOTE_MAX; note.setAttribute('translate', 'no'); note.value = r.overallNote || '';
+    note.setAttribute('aria-label', T('那天的心得（可以不寫）')); note.placeholder = T('那天的心得（可以不寫）'); note.style.margin = '6px 0 0'; body.appendChild(note);
+    const bar = document.createElement('div'); bar.className = 'bar'; bar.style.margin = '10px 0 8px';
+    const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'btn alt'; ok.textContent = T('儲存修改');
+    const no = document.createElement('button'); no.type = 'button'; no.className = 'btn ghost'; no.textContent = T('取消');
+    bar.append(ok, no); body.appendChild(bar);
+    no.onclick = () => buildHist();
+    ok.onclick = () => {
+      const scores = rows.map(({ d, s, num, ta }) => ({ dimensionId: d.id, score: num.value === '' ? s.score : clamp(num.value), reason: ta.value.trim() }));
+      const next = cleanRecord(Object.assign({}, r, { scores, overallNote: note.value.trim(), updatedAt: new Date().toISOString() }));
+      if (!next) { toast(T('這筆改不了，資料格式有問題'), 3200); return; }
+      const keep = S.records; S.records = S.records.map((x) => (x === r ? next : x));
+      if (!writeNow()) { S.records = keep; toast(T('沒有存成功：這個瀏覽器現在不能存資料'), 4200); return; }
+      toast(T('{0} 的紀錄改好了', fmtDate(r.localDate)), 2400); paintFig(); buildHist();
+    };
+    rows[0].num.focus();
+  }
+
+  // ---------- 趨勢圖（企劃 8.3）：連續兩天才畫實線；中間有沒記的日子用虛線帶過；項目或比重改過的地方總分不連線 ----------
+  let tRange = '30', tSer = 'total';
+  const dayNo = (s) => { const [y, m, d] = s.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000); };
+  function buildTrend() {
+    const box = $('#trend'); box.hidden = !S.records.length; if (box.hidden) return;
+    const seen = new Map();   // 出現過的項目；名字和顏色以現在的為準
+    for (const r of S.records) for (const d of r.dimensionsSnapshot) seen.set(d.id, d);
+    for (const d of S.dimensions) seen.set(d.id, d);
+    if (tSer !== 'total' && tSer !== 'all' && !seen.has(tSer)) tSer = 'total';
+    const sel = $('#tser'); sel.innerHTML = '';
+    const opt = (v, text) => { const o = document.createElement('option'); o.value = v; o.textContent = text; if (v !== 'total' && v !== 'all') o.setAttribute('translate', 'no'); sel.appendChild(o); };
+    opt('total', T('總圓滿度')); opt('all', T('每一項一起看')); for (const d of seen.values()) opt(d.id, dimName(d));
+    sel.value = tSer;
+    document.querySelectorAll('#trange button').forEach((b) => { b.classList.toggle('on', b.dataset.r === tRange); b.setAttribute('aria-pressed', b.dataset.r === tRange); });
+    const t = today(), from = tRange === 'all' ? (S.records[0].localDate < t ? S.records[0].localDate : t) : dayShift(t, -(Number(tRange) - 1));
+    const mkPts = (id) => {
+      const pts = [];
+      for (const r of S.records) {
+        if (r.localDate < from || r.localDate > t) continue;
+        if (id === 'total') pts.push({ day: dayNo(r.localDate), date: r.localDate, v: r.overallScore, def: r.definitionVersion });
+        else { const s = r.scores.find((x) => x.dimensionId === id); if (s) pts.push({ day: dayNo(r.localDate), date: r.localDate, v: s.score, def: '' }); }
+      }
+      return pts;
+    };
+    // 要畫的線：平常一條；「每一項一起看」是每個項目各一條，用它自己的顏色，下面列出哪個顏色是哪一項
+    const many = tSer === 'all';
+    const series = many ? [...seen.values()].map((d) => ({ name: dimName(d), color: d.color, pts: mkPts(d.id) })).filter((s) => s.pts.length)
+      : [{ name: '', color: tSer === 'total' ? 'var(--accent)' : seen.get(tSer).color, pts: mkPts(tSer) }];
+    const svg = $('#tsvg'), W = 360, H = 190, L = 30, R = 12, TP = 10, B = 24, x0 = dayNo(from), x1 = Math.max(dayNo(t), x0 + 1);
+    const X = (day) => L + (day - x0) / (x1 - x0) * (W - L - R), Y = (v) => TP + (1 - v / 100) * (H - TP - B);
+    svg.innerHTML = '';
+    for (const g of [0, 25, 50, 75, 100]) {
+      svg.append(el('line', { x1: L, x2: W - R, y1: Y(g), y2: Y(g), style: 'stroke:var(--line);stroke-width:1' }));
+      const tx = el('text', { x: L - 5, y: Y(g) + 3, 'text-anchor': 'end' }); tx.textContent = g; svg.append(tx);
+    }
+    const lab = (x, anchor, s) => { const tx = el('text', { x, y: H - 6, 'text-anchor': anchor, translate: 'no' }); tx.textContent = fmtDate(s, 'md'); svg.append(tx); };
+    lab(L, 'start', from); lab(W - R, 'end', t);
+    let gaps = 0, cuts = 0;
+    const dates = new Set(), vs = [];
+    for (const { name, color, pts } of series) {
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i];
+      if (a.def !== b.def) {   // 設定改過：不連線，畫一條直的虛線標出來
+        cuts++; const cx = (X(a.day) + X(b.day)) / 2;
+        svg.append(el('line', { x1: cx, x2: cx, y1: TP, y2: H - B, style: 'stroke:var(--muted);stroke-width:1;stroke-dasharray:2 4' }));
+        continue;
+      }
+      const gap = b.day - a.day > 1; if (gap) gaps++;
+      svg.append(el('line', { x1: X(a.day), y1: Y(a.v), x2: X(b.day), y2: Y(b.v), style: `stroke:${color};stroke-width:${gap ? 1.2 : many ? 1.7 : 2.2};stroke-linecap:round;${gap ? 'stroke-dasharray:3 5;opacity:.6' : ''}` }));
+    }
+    for (const p of pts) {
+      dates.add(p.date); vs.push(pct(p.v));
+      const c = el('circle', { cx: X(p.day), cy: Y(p.v), r: pts.length > 40 ? 2.2 : many ? 2.8 : 3.4, style: `fill:${color}` });
+      // 點資料點＝打開下面那一天的紀錄（企劃 8.3）。外面疊一圈透明的大圓，手指才點得到
+      const hit = el('circle', { cx: X(p.day), cy: Y(p.v), r: 11, fill: 'transparent', style: 'cursor:pointer' });
+      const tt = el('title', {}); tt.textContent = fmtDate(p.date) + PU.col + (name ? name + ' ' : '') + pct(p.v) + '%'; hit.append(tt);
+      hit.addEventListener('click', () => { const d = document.querySelector(`#histList .rec[data-date="${p.date}"]`); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
+      svg.append(c, hit);
+    }
+    }
+    const leg = $('#tleg'); leg.hidden = !many; leg.innerHTML = '';
+    if (many) for (const s of series) { const sp = document.createElement('span'); sp.setAttribute('translate', 'no'); sp.innerHTML = `<i style="background:${esc(s.color)}"></i>`; sp.append(s.name); leg.appendChild(sp); }
+    let msg = dates.size ? T('這段時間有 {0} 筆紀錄，最低 {1}%、最高 {2}%。', dates.size, Math.min(...vs), Math.max(...vs)) : T('這段時間沒有紀錄。');
+    const more = (s) => { msg += (/[。！？]$/.test(msg) ? '' : ' ') + s; };   // 英文、韓文的句子中間要空一格
+    if (gaps) more(T('虛線＝中間有沒記錄的日子，那幾天沒有分數。'));
+    if (cuts) more(T('直的虛線＝項目或重要程度改過，前後的總分不直接比。'));
+    if (dates.size) more(T('點圖上的點可以看那一天的紀錄。'));
+    $('#tnote').textContent = msg; svg.setAttribute('aria-label', sel.options[sel.selectedIndex].textContent + PU.col + msg);
+  }
+  document.querySelectorAll('#trange button').forEach((b) => { b.onclick = () => { tRange = b.dataset.r; buildTrend(); }; });
+  $('#tser').onchange = () => { tSer = $('#tser').value; buildTrend(); };
+
+  // ---------- 分享小卡（企劃第 9 節）：用 Canvas 畫成 1080 寬的 PNG。只畫項目名稱和分數，理由、心得一律不放 ----------
+  const SITE_URL = (document.querySelector('link[rel=canonical]') || {}).href || location.origin + location.pathname;
+  const DEF_MOTTO = () => T('人生沒有標準答案，圓滿由自己定義。');
+  // 跟之前比：只跟「同一套設定、剛好那一天」的紀錄比，沒有就不顯示
+  // 小卡要畫哪一份分數（企劃 9.3）：現在的，或某一天存下來的紀錄（用當時的項目和分數）。只在這次開頁面有效，不存
+  let cardSrc = '';
+  function cardSource() {
+    const r = cardSrc && S.records.find((x) => x.localDate === cardSrc);
+    if (!r) { cardSrc = ''; return { dims: S.dimensions, score: (id) => scoreOf(id).score, overall: overall(), date: today(), def: defVersion() }; }
+    return { dims: r.dimensionsSnapshot, score: (id) => r.scores.find((s) => s.dimensionId === id).score, overall: r.overallScore, date: r.localDate, def: r.definitionVersion };
+  }
+  function cardDiff() {
+    const src = cardSource(), t = src.date, o = src.overall, cur = src.def, on = (d) => S.records.find((r) => r.localDate === d && r.definitionVersion === cur);
+    const w = on(dayShift(t, -7)), y = on(dayShift(t, -1));
+    return { week: w && o !== null ? pct(o) - pct(w.overallScore) : null, day: y && o !== null ? pct(o) - pct(y.overallScore) : null };
+  }
+  function cardCmpMode() { const c = S.preferences.card.cmp, d = cardDiff(); if (c === 'auto') return d.week !== null ? 'week' : d.day !== null ? 'day' : 'none'; return c !== 'none' && d[c] !== null ? c : 'none'; }
+  function cardCmpText() {
+    const m = cardCmpMode(); if (m === 'none') return '';
+    const v = cardDiff()[m], n = Math.abs(v);
+    if (m === 'week') return v > 0 ? T('較上週提升 {0} 個百分點', n) + ' ↗' : v < 0 ? T('較上週下降 {0} 個百分點', n) + ' ↘' : T('跟上週持平');
+    return v > 0 ? T('較昨天提升 {0} 個百分點', n) + ' ↗' : v < 0 ? T('較昨天下降 {0} 個百分點', n) + ' ↘' : T('跟昨天持平');
+  }
+  // 一行放不下就換行：中文一個字一個字排，英文不從單字中間切，標點不放行首；超過行數用「…」收尾
+  function wrapText(g, text, maxW, maxLines) {
+    const lines = []; let line = '';
+    for (const ch of Array.from(text.replace(/\s+/g, ' ').trim())) {
+      if (line && g.measureText(line + ch).width > maxW && !/[，。、！？；：）」』,.!?;:)]/.test(ch)) {
+        const sp = /[A-Za-z0-9]/.test(ch) ? line.lastIndexOf(' ') : -1;
+        if (sp > 0) { lines.push(line.slice(0, sp)); line = line.slice(sp + 1) + ch; } else { lines.push(line.trimEnd()); line = ch === ' ' ? '' : ch; }
+      } else line += ch;
+    }
+    if (line) lines.push(line);
+    if (lines.length > maxLines) { lines.length = maxLines; let last = lines[maxLines - 1]; while (last && g.measureText(last + '…').width > maxW) last = last.slice(0, -1); lines[maxLines - 1] = last + '…'; }
+    return lines;
+  }
+  function drawCard() {
+    const cv = $('#cardCv'), C = S.preferences.card, th = THEMES[C.theme], story = C.size === 'story', W = 1080, H = story ? 1920 : 1080, M = 76, src = cardSource(), dims = src.dims;
+    cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'), FF = getComputedStyle(document.body).fontFamily || 'sans-serif';
+    const font = (px, wt, it) => { g.font = `${it ? 'italic ' : ''}${wt} ${px}px ${FF}`; };
+    const fit = (text, px, wt, maxW) => { font(px, wt); while (g.measureText(text).width > maxW && px > 14) { px -= 2; font(px, wt); } };
+    // 各段的位置（y）和字的大小
+    const P = story ? { head: 150, title: 335, tpx: 72, fy: 815, k: 2.15, cmp: 1390, cpx: 46, div: 1462, motto: 1560, mpx: 42, mlh: 62, ml: 3, url: 1812, upx: 34 }
+      : { head: 104, title: 212, tpx: 60, fy: 512, k: 1.36, cmp: 842, cpx: 38, div: 884, motto: 942, mpx: 34, mlh: 48, ml: 2, url: 1042, upx: 28 };
+    // 7 項以上（企劃 9.2）：圓裡只放編號和分數，名字改列在圖下面的圖例，字才夠大。圖縮小一點、往上挪，讓出圖例的位置
+    const many = dims.length > 6;
+    if (many) Object.assign(P, story ? { fy: 770, k: 1.95, leg: 1196, lpx: 30, llh: 46, cmp: 1410 } : { title: 200, tpx: 56, fy: 442, k: 1.15, leg: 692, lpx: 24, llh: 34, cmp: 846, cpx: 34 });
+    g.fillStyle = th.bg; g.fillRect(0, 0, W, H);
+    if (th.stars) {   // 星空：位置固定的小點（同一張圖每次畫都一樣）
+      let seed = 20261223; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+      g.fillStyle = '#fff';
+      for (let i = 0; i < 90; i++) { g.globalAlpha = 0.12 + rnd() * 0.4; g.beginPath(); g.arc(rnd() * W, rnd() * H, 0.8 + rnd() * 2, 0, Math.PI * 2); g.fill(); }
+      g.globalAlpha = 1;
+    }
+    g.textBaseline = 'alphabetic';
+    font(32, 500); g.fillStyle = th.sub; g.textAlign = 'left';
+    g.fillText(C.showDate ? 'MY LIFE · ' + src.date.replace(/-/g, '.') : 'MY LIFE', M, P.head);
+    g.textAlign = 'right'; g.fillText(T('無界創意廣場'), W - M, P.head);
+    g.textAlign = 'center'; g.fillStyle = th.ink; fit(T('我心中的圓滿人生'), P.tpx, 800, W - M * 2); g.fillText(T('我心中的圓滿人生'), W / 2, P.title);
+    // 重疊圓形圖：位置和大小的算法跟頁面上那張一樣，只是放大
+    const n = dims.length, L = layout(n), small = n > 6, k = P.k, px = (x) => W / 2 + (x - CX) * k, py = (y) => P.fy + (y - CY) * k;
+    const colOf = (d, i) => { if (!th.pal) return d.color; const at = COLORS.indexOf(d.color); return th.pal[at >= 0 ? at : i % th.pal.length]; };
+    dims.forEach((d, i) => {
+      const [x, y] = L.pts[i], s = src.score(d.id), col = colOf(d, i);
+      g.globalAlpha = th.alpha; g.fillStyle = col; g.beginPath(); g.arc(px(x), py(y), radius(s, L.R) * k, 0, Math.PI * 2); g.fill();
+      if (s === 0) { g.globalAlpha = 1; g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.arc(px(x), py(y), 5 * k, 0, Math.PI * 2); g.stroke(); }
+    });
+    g.globalAlpha = 1;
+    dims.forEach((d, i) => {
+      const [x, y] = L.pts[i], dx = x - CX, dy = y - CY, len = Math.hypot(dx, dy) || 1, s = src.score(d.id);
+      const lx = n === 1 ? x : x + dx / len * L.R * L.lab, ly = n === 1 ? y - L.R * 0.5 : y + dy / len * L.R * L.lab;
+      g.fillStyle = th.light ? th.ink : ink(colOf(d, i));
+      if (many) {   // 編號＋分數；字的大小看相鄰兩個圓心的距離，「100%」才不會跟隔壁疊在一起
+        const chord = 2 * Math.hypot(dx, dy) * k * Math.sin(Math.PI / n), sf = Math.min(story ? 46 : 30, (chord - 6) / 2.9);
+        font(sf * 0.62, 600); g.fillText(String(i + 1), px(x), py(y) - sf * 0.5);
+        font(sf, 800); g.fillText(s + '%', px(x), py(y) + sf * 0.6);
+        return;
+      }
+      fit(short(dimName(d), small ? 5 : 8), (small ? 11 : 15) * k, 500, L.R * k * (small ? 1.5 : 1.25)); g.fillText(short(dimName(d), small ? 5 : 8), px(lx), py(ly - (small ? 3 : 6)));
+      font((small ? 14 : 24) * k, 800); g.fillText(s + '%', px(lx), py(ly + (small ? 12 : 20)));
+    });
+    const o = src.overall;
+    if (C.showTotal && many) {   // 圖縮小了，中間的字不跟著縮
+      const tp = Math.max(36 * k, 50);
+      g.fillStyle = th.ink; font(Math.max(13 * k, 20), 500); g.fillText(T('人生圓滿度'), W / 2, P.fy - tp * 0.55);
+      font(tp, 800); g.fillText(o === null ? '–' : Math.round(o) + '%', W / 2, P.fy + tp * 0.45);
+    } else if (C.showTotal) {
+      g.fillStyle = th.ink; font(13 * k, 500); g.fillText(T('人生圓滿度'), W / 2, py(n === 1 ? CY + 6 : CY - 8));
+      font(36 * k, 800); g.fillText(o === null ? '–' : Math.round(o) + '%', W / 2, py(n === 1 ? CY + 46 : CY + 26));
+    }
+    if (many) {   // 圖例：一排三個，「編號圓點　名字　分數」；名字太長就截掉
+      const cw = (W - M * 2) / 3, r = P.lpx * 0.62;
+      dims.forEach((d, i) => {
+        const x0 = M + (i % 3) * cw, y = P.leg + Math.floor(i / 3) * P.llh, col = colOf(d, i), sc = src.score(d.id) + '%';
+        g.fillStyle = col; g.beginPath(); g.arc(x0 + r, y - P.lpx * 0.34, r, 0, Math.PI * 2); g.fill();
+        g.textAlign = 'center'; g.fillStyle = th.light ? th.bg : ink(col); font(P.lpx * 0.7, 800); g.fillText(String(i + 1), x0 + r, y - P.lpx * 0.34 + P.lpx * 0.25);
+        g.fillStyle = th.ink; font(P.lpx, 700); g.textAlign = 'right'; g.fillText(sc, x0 + cw - 18, y);
+        const maxW = cw - 18 - g.measureText(sc).width - 12 - (r * 2 + 10);
+        font(P.lpx, 500); let nm = dimName(d); if (g.measureText(nm).width > maxW) { let a = Array.from(nm); while (a.length > 1 && g.measureText(a.join('') + '…').width > maxW) a.pop(); nm = a.join('') + '…'; }
+        g.textAlign = 'left'; g.fillText(nm, x0 + r * 2 + 10, y);
+      });
+      g.textAlign = 'center';
+    }
+    const cmp = cardCmpText();
+    if (cmp) { g.fillStyle = th.accent; fit(cmp, P.cpx, 600, W - M * 2); g.fillText(cmp, W / 2, P.cmp); }
+    const motto = (C.motto === null ? DEF_MOTTO() : C.motto).trim();
+    if (cmp || motto) { g.strokeStyle = th.line; g.lineWidth = 2; g.beginPath(); g.moveTo(M, P.div); g.lineTo(W - M, P.div); g.stroke(); }   // 上下都沒字就不畫分隔線
+    if (motto) { font(P.mpx, 400, true); g.fillStyle = th.ink; g.globalAlpha = 0.84; wrapText(g, motto, W - M * 2 - 40, P.ml).forEach((ln, i) => g.fillText(ln, W / 2, P.motto + i * P.mlh)); g.globalAlpha = 1; }
+    font(P.upx, 400); g.fillStyle = th.sub; g.fillText(SITE_URL.replace(/^https?:\/\//, '').replace(/\/$/, ''), W / 2, P.url);
+    cv.setAttribute('aria-label', T('分享小卡預覽') + PU.col + T('人生圓滿度 {0}', o === null ? '–' : Math.round(o) + '%') + PU.col + dims.map((d) => dimName(d) + ' ' + src.score(d.id) + '%').join(PU.sep) + (cmp ? PU.dot + cmp : ''));
+  }
+  // 小卡收起來的時候不畫（拉滑桿時才不會多做工）；打開時等字型載好再畫
+  function drawCardSoon() { if (!$('#card').open) return; cancelAnimationFrame(cardRaf); cardRaf = requestAnimationFrame(drawCard); }
+  function buildCard() {
+    const C = S.preferences.card, d = cardDiff();
+    document.querySelectorAll('#cTheme button').forEach((b) => { b.classList.toggle('on', b.dataset.v === C.theme); b.setAttribute('aria-pressed', b.dataset.v === C.theme); });
+    document.querySelectorAll('#cSize button').forEach((b) => { b.classList.toggle('on', b.dataset.v === C.size); b.setAttribute('aria-pressed', b.dataset.v === C.size); });
+    $('#cTotal').checked = C.showTotal; $('#cDate').checked = C.showDate;
+    const from = $('#cSrc'); from.innerHTML = '';
+    const fo = (v, text) => { const o = document.createElement('option'); o.value = v; o.textContent = text; from.appendChild(o); };
+    fo('', T('現在的分數')); for (const r of S.records.slice(-200).reverse()) fo(r.localDate, fmtDate(r.localDate) + PU.col + pct(r.overallScore) + '%');
+    from.value = cardSrc;
+    const sel = $('#cCmp'); sel.innerHTML = '';
+    const opt = (v, text, off) => { const o = document.createElement('option'); o.value = v; o.textContent = text; o.disabled = !!off; sel.appendChild(o); };
+    opt('none', T('不顯示')); opt('week', d.week === null ? T('跟上週比（7 天前沒有可以比的紀錄）') : T('跟上週比'), d.week === null); opt('day', d.day === null ? T('跟昨天比（昨天沒有可以比的紀錄）') : T('跟昨天比'), d.day === null);
+    sel.value = cardCmpMode();
+    if (document.activeElement !== $('#cMotto')) $('#cMotto').value = C.motto === null ? DEF_MOTTO() : C.motto;
+    drawCardSoon();
+  }
+  const cardSet = (k, v) => { S.preferences.card[k] = v; buildCard(); save(); };
+  document.querySelectorAll('#cTheme button').forEach((b) => { b.onclick = () => cardSet('theme', b.dataset.v); });
+  document.querySelectorAll('#cSize button').forEach((b) => { b.onclick = () => cardSet('size', b.dataset.v); });
+  $('#cTotal').onchange = () => cardSet('showTotal', $('#cTotal').checked);
+  $('#cDate').onchange = () => cardSet('showDate', $('#cDate').checked);
+  $('#cCmp').onchange = () => cardSet('cmp', $('#cCmp').value);
+  $('#cSrc').onchange = () => { cardSrc = $('#cSrc').value; buildCard(); };
+  $('#cMotto').addEventListener('input', () => { const v = $('#cMotto').value.slice(0, MOTTO_MAX); S.preferences.card.motto = v === DEF_MOTTO() ? null : v; drawCardSoon(); save(); });
+  $('#card').addEventListener('toggle', () => { if ($('#card').open) (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(drawCardSoon); });
+  const cardName = () => 'life-card-' + cardSource().date + '.png';
+  const cardBlob = () => { drawCard(); return new Promise((res) => $('#cardCv').toBlob(res, 'image/png')); };
+  $('#cDl').onclick = async () => {
+    const b = await cardBlob();
+    if (!b) { toast(T('圖片做不出來，換個瀏覽器試試'), 3200); return; }
+    WJ.download(b, cardName(), 'image/png'); toast(T('圖片下載了'), 2400);
+    if (window.wjUsed) window.wjUsed();   // 只記「用過」，不帶圖片或分數
+  };
+  // 手機瀏覽器能直接分享圖片檔的才出現「分享」；不行就只有下載，不假裝已經發出去
+  const canShareFile = (() => { try { return !!navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] }); } catch (e) { return false; } })();
+  $('#cShare').hidden = !canShareFile;
+  $('#cShare').onclick = async () => {
+    const b = await cardBlob(); if (!b) { toast(T('圖片做不出來，換個瀏覽器試試'), 3200); return; }
+    try { await navigator.share({ files: [new File([b], cardName(), { type: 'image/png' })] }); } catch (e) { if (!e || e.name !== 'AbortError') toast(T('這個瀏覽器分享不了，改用「下載圖片」'), 3200); }
+  };
+  $('#cUrl').onclick = () => WJ.copy(SITE_URL);
+  // 開 X／Threads 的發文頁（跟廣場首頁同一種連結）：只帶一句話和這個工具的網址，不帶分數和任何私人內容；圖片沒辦法自動附上
+  const SHARE_TXT = T('我做了一張自己的人生圓滿圖。你心中的圓滿人生長什麼樣子？');
+  $('#cTh').href = 'https://www.threads.net/intent/post?text=' + encodeURIComponent(SHARE_TXT + ' ' + SITE_URL + '?s=share_th');
+  $('#cX').href = 'https://x.com/intent/post?text=' + encodeURIComponent(SHARE_TXT) + '&url=' + encodeURIComponent(SITE_URL + '?s=share_x');
+
+  // ---------- 備份（企劃 11.3）：匯出 JSON；匯入先檢查、先給看內容，再選合併或整個換掉 ----------
+  function renderAll() { $('#note').value = S.draft.overallNote; $('#showRef').checked = S.preferences.showRef; buildFig(); buildDims(); buildEdit(); buildWeights(); buildHist(); }
+  $('#exp').onclick = () => {
+    WJ.download(JSON.stringify({ app: 'wujie-life', schemaVersion: SCHEMA, exportedAt: new Date().toISOString(), data: S }), 'life-backup-' + today() + '.json', 'application/json');
+    toast(T('備份檔下載了，自己收好'), 2600);
+  };
+  let pending = null;   // 讀進來、檢查過、還沒決定要怎麼用的備份
+  const impClose = () => { pending = null; $('#impBox').hidden = true; };
+  $('#impCancel').onclick = impClose;
+  $('#imp').onclick = async () => {
+    const f = (await WJ.pickFile({ accept: '.json,application/json' }))[0];
+    if (!f) return;
+    impClose();
+    if (f.size > 5000000) { toast(T('這個檔太大了，不像是備份檔'), 3200); return; }
+    let raw; try { raw = JSON.parse(await f.text()); } catch (e) { raw = null; }
+    const st = raw && raw.app === 'wujie-life' ? normalize(raw.data) : null;
+    if (!st) { toast(T('這個檔看不懂，不是人生圓滿度的備份'), 3600); return; }
+    const total = Array.isArray(raw.data.records) ? raw.data.records.length : 0, bad = Math.max(0, total - st.records.length);
+    const have = new Set(S.records.map((r) => r.localDate)), add = st.records.filter((r) => !have.has(r.localDate));
+    pending = { st, add };
+    const info = $('#impInfo'); info.innerHTML = '';
+    const line = (s) => { const sp = document.createElement('span'); sp.setAttribute('translate', 'no'); sp.textContent = s; info.appendChild(sp); };
+    const ex = typeof raw.exportedAt === 'string' ? new Date(raw.exportedAt) : null;
+    line(T('備份時間：{0}', ex && !isNaN(ex) ? fmtDate(ymd(ex)) : T('沒寫')));   // 換成這台裝置的日期（檔案裡存的是世界標準時間）
+    line(st.records.length ? T('裡面有 {0} 筆紀錄（{1} ～ {2}）、{3} 個項目：{4}', st.records.length, fmtDate(st.records[0].localDate), fmtDate(st.records[st.records.length - 1].localDate), st.dimensions.length, st.dimensions.map(dimName).join(PU.sep))
+      : T('裡面沒有紀錄，只有 {0} 個項目的設定：{1}', st.dimensions.length, st.dimensions.map(dimName).join(PU.sep)));
+    if (bad) line(T('另外有 {0} 筆格式不對，會略過。', bad));
+    line(T('合併：加進 {0} 筆紀錄；有 {1} 筆的日期這裡已經有了，留這裡的。你現在的項目和分數不會動。', add.length, st.records.length - add.length));
+    line(T('整個換掉：這裡現在的 {0} 筆紀錄和項目設定都會換成備份裡的。', S.records.length));
+    $('#impMerge').disabled = !add.length; $('#impBox').hidden = false; $('#impBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  $('#impMerge').onclick = () => {
+    if (!pending) return;
+    const keep = S.records, n = pending.add.length;
+    S.records = S.records.concat(pending.add).sort((a, b) => (a.localDate < b.localDate ? -1 : 1)).slice(-MAX_RECORDS);
+    if (!writeNow()) { S.records = keep; toast(T('沒有存成功：這個瀏覽器現在不能存資料'), 4200); return; }
+    impClose(); renderAll(); toast(T('加進 {0} 筆紀錄了', n), 2600);
+  };
+  $('#impReplace').onclick = () => {
+    if (!pending || !confirm(T('這裡現在的 {0} 筆紀錄和項目設定會被備份的內容換掉，換了救不回來。確定嗎？', S.records.length))) return;
+    const keep = S; S = pending.st; rollDraft();
+    if (!writeNow()) { S = keep; toast(T('沒有存成功：這個瀏覽器現在不能存資料'), 4200); return; }
+    impClose(); renderAll(); toast(T('已經換成備份的內容'), 2600);
+  };
+  // ---------- 清除全部（問兩次） ----------
+  $('#wipe').onclick = () => {
+    if (!confirm(T('這會刪掉全部 {0} 筆紀錄和你自訂的項目，救不回來。要繼續嗎？', S.records.length))) return;
+    if (!confirm(T('最後確認：真的要清除全部資料嗎？'))) return;
+    const keep = S; S = fresh(); rollDraft();
+    if (!writeNow()) { S = keep; toast(T('沒有清成功：這個瀏覽器現在不能存資料'), 4200); return; }
+    impClose(); renderAll(); toast(T('清除好了，回到一開始的樣子'), 2600);
+  };
+
+  $('#add').onclick = () => { const v = $('#newName').value.trim().slice(0, NAME_MAX); if (addDim(v, '')) $('#newName').value = ''; };
+  $('#newName').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#add').click(); } });
+  $('#showRef').checked = S.preferences.showRef;
+  $('#showRef').onchange = () => { S.preferences.showRef = $('#showRef').checked; paintFig(); save(); };
+
+  buildFig(); buildDims(); buildEdit(); buildWeights(); buildHist();
+  // 頁面開著跨過半夜：回到這一頁時，把跟「今天」有關的字（按鈕、比較、紀錄列表）重畫一次
+  let seenDay = today();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && today() !== seenDay) { seenDay = today(); paintFig(); buildHist(); } });
+  window.__life = { overall, defVersion, state: () => S, normalize, renderAll, setState: (x) => { S = x; } };   // 給測試用
+})();
+</script>
+<!-- 一定要留：按讚／收藏／回創意廣場／你可能也喜歡／意見回饋／贊助 都靠這行 -->
+<script src="/intro/ideas/works/bar.js?v=12" data-id="life"></script>
+</body>
+</html>

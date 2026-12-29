@@ -7,7 +7,7 @@
   const app = $('#app');
   const ls = { get: (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
                set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
-  const S = { acct: ls.get('wj_acct'), tab: 'ideas', f: { ideas: 'todo', cmts: 'rep', bans: 'all' }, ideas: null, cmts: null, bans: null, states: {}, types: {} };
+  const S = { acct: ls.get('wj_acct'), tab: 'ideas', f: { ideas: 'todo', cmts: 'rep', bans: 'all', beai: 'new' }, beai: null, ideas: null, cmts: null, bans: null, states: {}, types: {} };
 
   async function adm(act, extra) {
     const r = await fetch('/api/studio', { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -49,14 +49,15 @@
     const nNew = (S.ideas || []).filter((x) => !x.troll && (x.st === 'new' || (x.pub && !x.wall && x.st !== 'pass'))).length;
     const nRep = (S.cmts || []).filter((x) => x.rep > 0 && !x.hid).length;
     const tab = (k, name, n) => el('button', { type: 'button', 'aria-selected': String(S.tab === k), on: { click: () => { S.tab = k; draw(); } } }, name, n ? el('i', { text: String(n) }) : null);
-    return el('nav', { class: 'tabs' }, tab('ideas', '投稿', nNew), tab('cmts', '留言', nRep), tab('bans', '封鎖名單', 0));
+    const nB = S.beai ? S.beai.sum.reps_new : 0;
+    return el('nav', { class: 'tabs' }, tab('ideas', '投稿', nNew), tab('cmts', '留言', nRep), tab('bans', '封鎖名單', 0), tab('beai', '當 AI', nB));
   }
   function filters(defs) {
     return el('div', { class: 'filters', role: 'group' }, defs.map(([k, name, n]) =>
       el('button', { type: 'button', 'aria-pressed': String(S.f[S.tab] === k), on: { click: () => { S.f[S.tab] = k; draw(); } } }, `${name}（${n}）`)));
   }
   function draw() {
-    const body = S.tab === 'ideas' ? drawIdeas() : S.tab === 'cmts' ? drawCmts() : drawBans();
+    const body = S.tab === 'ideas' ? drawIdeas() : S.tab === 'cmts' ? drawCmts() : S.tab === 'beai' ? drawBeai() : drawBans();
     const y = window.scrollY;
     app.replaceChildren(frame(), body);
     window.scrollTo(0, y);
@@ -170,9 +171,97 @@
         } } })))) : el('p', { class: 'empty', text: '沒有封鎖任何人。' }));
   }
 
+  // ---------- 今天我當 AI（12-28；後端 beai_api.py op=b_adm，只有數字和檢舉快照，看不到進行中的對話） ----------
+  async function bAdm(act, extra) {
+    const r = await fetch('/api/studio', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.assign({ op: 'b_adm', act, acct: S.acct }, extra || {})) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || '連線失敗');
+    return j;
+  }
+  async function loadBeai() {
+    try { const [s, r, b] = await Promise.all([bAdm('sum'), bAdm('reps'), bAdm('bans')]); S.beai = { sum: s, reps: r.list, bans: b.list }; }
+    catch (e) { S.beai = null; S.beaiErr = e.message; }
+  }
+  const B_WHY = { harass: '騷擾或威脅', hate: '仇恨言論', sexual: '色情或性騷擾', privacy: '散布個資', scam: '詐騙或惡意連結', spam: '洗版或廣告', other: '其他' };
+  const B_RATE = { help: '有幫助', fun: '很有趣', ailike: '很像 AI', creative: '很有創意', bad: '不滿意' };
+  const usd = (v) => '$' + (+v || 0).toFixed(v >= 1 ? 2 : 4);
+  function drawBeai() {
+    if (!S.beai) return el('p', { class: 'empty', text: '讀不到《今天我當 AI》的資料：' + (S.beaiErr || '') });
+    const { sum: s, reps, bans } = S.beai, c = s.cfg, td = (s.days[0] && s.days[0][0] === s.today) ? s.days[0][1] : {};
+    const box = (k, v) => el('div', { class: 'row', style: 'margin:0;padding:10px;text-align:center' }, el('b', { style: 'display:block;font-size:20px', text: String(v) }), el('span', { class: 'meta', text: k }));
+    const live = s.live || {};
+    const top = el('div', { style: 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0' },
+      box('真人在線', s.on), box('等 AI 回答', s.wa), box('真人 AI 待命', s.wb),
+      box('真人↔真人 聊天中', live.hh || 0), box('真人問・AI 答', live.hb || 0), box('AI 問・真人答', live.bh || 0));
+    const ai = el('p', { class: 'meta' },
+      el('span', { class: 'pill ' + (s.ai ? 'gold' : 'red'), text: s.ai ? 'AI 接手中' : (!c.ai_on ? 'AI 已關閉' : '預算用完／沒有 AI') }), ' ',
+      s.key ? null : el('span', { class: 'pill red', text: '伺服器找不到 OpenAI 金鑰' }), ' ',
+      `模型 ${s.model}・今天花 ${usd(td.usd)}／上限 ${usd(c.day_usd)}・本月 ${usd(s.month)}／上限 ${usd(c.month_usd)}`);
+    // 每日數字
+    const head = ['日期', '提問', '打卡', '真人配真人', 'AI 答', 'AI 問', '猜身分（對）', '騙過人', '評價', 'AI 次數', '花費', '檢舉'];
+    const rows = s.days.map(([d, x]) => [d.slice(5), x.ask || 0, x.work || 0, x.match_hh || 0, x.match_hb || 0, x.match_bh || 0,
+      `${x.guess_n || 0}（${x.guess_ok || 0}）`, x.fooled || 0, Object.keys(B_RATE).map((k) => x['rate_' + k] ? B_RATE[k] + ' ' + x['rate_' + k] : '').filter(Boolean).join('、') || '-',
+      x.ai_calls || 0, usd(x.usd), x.reports || 0]);
+    const table = el('div', { style: 'overflow-x:auto;margin:10px 0' }, el('table', { style: 'border-collapse:collapse;font-size:12.5px;white-space:nowrap' },
+      el('tr', {}, head.map((h) => el('th', { style: 'text-align:left;padding:4px 8px;border-bottom:1px solid var(--line)', text: h }))),
+      rows.length ? rows.map((r) => el('tr', {}, r.map((v) => el('td', { style: 'padding:4px 8px;border-bottom:1px solid var(--line)', text: String(v) })))) : el('tr', {}, el('td', { text: '還沒有資料' }))));
+    // 設定
+    const inp = (k, label, step) => el('label', {}, label, el('input', { name: k, type: 'number', step: step || '1', value: String(c[k]), 'aria-label': label }));
+    const set = el('form', { class: 'row', on: { submit: async (e) => {
+      e.preventDefault(); const f = e.target, v = { ai_on: f.ai_on.checked };
+      ['ask_wait', 'work_wait', 'per_min', 'ai_per_min', 'ai_turns'].forEach((k) => { v[k] = parseInt(f[k].value, 10); });
+      ['day_usd', 'month_usd'].forEach((k) => { v[k] = parseFloat(f[k].value); });
+      try { const r = await bAdm('set', v); S.beai.sum.cfg = r.cfg; toast('設定已存（5 秒內生效）'); await loadBeai(); draw(); } catch (er) { toast(er.message, 4000); }
+    } } },
+      el('h3', { text: '設定' }),
+      el('label', { class: 'meta', style: 'display:flex;gap:6px;align-items:center;margin:8px 0' }, el('input', { type: 'checkbox', name: 'ai_on', checked: !!c.ai_on, style: 'width:auto;min-height:0;margin:0;flex:none' }), '真人不夠時讓真的 AI 接手（關掉＝只剩真人配真人）'),
+      el('div', { class: 'ctl' }, inp('ask_wait', '提問者等幾秒換 AI（5～120）'), inp('work_wait', '真人 AI 等幾秒換 AI 出題（10～300）'),
+        inp('day_usd', '每天花費上限 USD（0～20）', '0.1'), inp('month_usd', '每月花費上限 USD（0～200）', '1'),
+        inp('per_min', '每人每分鐘最多發言（3～60）'), inp('ai_per_min', '每人每分鐘最多叫 AI（1～20）'), inp('ai_turns', '一場 AI 最多回幾次（1～30）')),
+      el('div', { class: 'btns' }, el('button', { class: 'b', type: 'submit', text: '存檔' })));
+    // 檢舉
+    const RF = { new: ['待處理', (x) => x.st === 'new'], all: ['全部', () => true] };
+    const RL = reps.filter(RF[S.f.beai][1]);
+    const rep = (x) => {
+      const act = async (btn, d, extra) => { btn.disabled = true; try { await bAdm('rep', Object.assign({ id: x.id, do: d }, extra || {})); toast('已處理'); await loadBeai(); draw(); } catch (er) { toast(er.message, 4000); btn.disabled = false; } };
+      const banBtn = (d, label) => el('button', { class: 'b red', type: 'button', text: label, on: { click: (e) => {
+        const n = prompt(`${label}：封鎖幾天？（0＝永久）`, '7'); if (n === null) return;
+        const days = parseInt(n, 10); if (!(days >= 0 && days <= 365)) return toast('天數要 0～365');
+        act(e.currentTarget, d, { days, note: B_WHY[x.why] || '' });
+      } } });
+      return el('article', { class: 'row' + (x.st !== 'new' ? ' dim' : '') },
+        el('div', { class: 'meta' }, el('b', { text: B_WHY[x.why] || x.why }), el('span', { text: when(x.t) }), el('span', { text: x.id }),
+          el('span', { class: 'pill', text: x.bot ? '被檢舉的是 AI' : '被檢舉的是真人' }),
+          x.st === 'done' ? el('span', { class: 'pill', text: '已處理' }) : x.st === 'ban' ? el('span', { class: 'pill red', text: '已封鎖' }) : null,
+          x.banned ? el('span', { class: 'pill red', text: '封鎖中' }) : null),
+        el('div', { class: 'body' }, x.ctx.map((m) => el('p', { style: 'margin:4px 0' }, el('b', { text: m.w + '：' }), el('span', { text: m.x })))),
+        el('div', { class: 'btns' },
+          x.st === 'new' ? el('button', { class: 'b alt', type: 'button', text: '沒問題／處理完', on: { click: (e) => act(e.currentTarget, 'done') } }) : null,
+          !x.bot && !x.banned ? banBtn('ban', '封鎖這個裝置') : null,
+          !x.bot && !x.banned && x.ipok ? banBtn('banip', '連網路一起封鎖') : null));
+    };
+    const banRows = bans.map((x) => el('article', { class: 'row' },
+      el('div', { class: 'meta' }, el('b', { text: x.kind === 'ip' ? '網路' : '裝置' }), el('span', { text: '封鎖於 ' + when(x.t) }),
+        el('span', { text: x.until ? '到 ' + when(x.until) : '永久' }), x.why ? el('span', { text: x.why }) : null, x.rid ? el('span', { text: '檢舉 ' + x.rid }) : null),
+      el('div', { class: 'btns' }, el('button', { class: 'b alt', type: 'button', text: '解除封鎖', on: { click: async () => {
+        if (!confirm('解除這筆封鎖？')) return;
+        try { await bAdm('unban', { key: x.key }); toast('已解除'); await loadBeai(); draw(); } catch (e) { toast(e.message, 4000); }
+      } } }))));
+    return el('div', {}, top, ai, table, set,
+      el('h3', { style: 'margin:18px 0 6px', text: '檢舉（保存 7 天，只有被檢舉當下的最後 10 則）' }),
+      filters(Object.entries(RF).map(([k, [n, fn]]) => [k, n, reps.filter(fn).length])),
+      RL.length ? RL.map(rep) : el('p', { class: 'empty', text: '沒有待處理的檢舉。' }),
+      el('h3', { style: 'margin:18px 0 6px', text: `封鎖名單（${bans.length}）` }),
+      el('p', { class: 'meta', text: '「裝置」是瀏覽器的匿名 id，換瀏覽器就躲得掉；「網路」會連同一個網路（同一家、同一間學校）的人一起擋，嚴重的才用。' }),
+      banRows.length ? banRows : el('p', { class: 'empty', text: '沒有封鎖任何人。' }),
+      el('p', { class: 'meta', style: 'margin-top:14px', text: '這裡看不到進行中的對話；聊天訊息只在伺服器記憶體裡，10 分鐘就刪。' }));
+  }
+
   async function loadAll() {
     const [a, b, c] = await Promise.all([adm('ideas'), adm('cmts'), adm('bans')]);
     S.ideas = a.list; S.states = a.states; S.types = a.types; S.cmts = b.list; S.bans = c.list;
+    await loadBeai();
     draw();
   }
   async function start(fromLogin) {

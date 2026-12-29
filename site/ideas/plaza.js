@@ -1,4 +1,4 @@
-/* 無界創業工作室「創意廣場」（12-19）：分頁（熱門／最新／創意投稿／我的收藏）、作品卡片、瀏覽／讚／收藏、分享、搜尋、收藏碼。
+/* 無界創意工作室「創意廣場」（12-19）：分頁（熱門／最新／創意投稿／我的收藏）、作品卡片、瀏覽／讚／收藏、分享、搜尋、收藏碼。
  * 伺服器：POST /api/studio（server/studio_api.py）。新作品：加進 works_data.js（說明寫在那個檔開頭）。 */
 (() => {
   'use strict';
@@ -34,6 +34,18 @@
     return s && Date.now() - Number(t) < 30 * 864e5 ? s : '';
   })();
   if (!PREVIEW && !NOTRACK) { try { navigator.sendBeacon(API, new Blob([JSON.stringify({ op: 'view', id: '_home', did, s: SRC })], { type: 'application/json' })); } catch (e) {} }
+  // 12-26 首頁停留時長：跟 works/bar.js 的 stayTimer 同一套（畫面在前景才算，切走／關掉／每 5 分鐘送一段秒數）
+  if (!PREVIEW && !NOTRACK) {
+    let acc = 0, t0 = document.visibilityState === 'visible' ? Date.now() : 0;
+    const flush = () => {
+      if (t0) { acc += Date.now() - t0; t0 = document.visibilityState === 'visible' ? Date.now() : 0; }
+      const sec = Math.floor(acc / 1000);
+      if (sec >= 1) { acc -= sec * 1000; try { navigator.sendBeacon(API, new Blob([JSON.stringify({ op: 'stay', id: '_home', did, sec: Math.min(sec, 1800) })], { type: 'application/json' })); } catch (e) {} }
+    };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (!t0) t0 = Date.now(); } else flush(); });
+    addEventListener('pagehide', flush);
+    setInterval(() => { if (t0) flush(); }, 300000);
+  }
 
   const st ={ c: {}, mine: new Set(), fav: [], tab: 'hot', q: '', cat: 'all', sub: 'all' };
 
@@ -84,8 +96,8 @@
   ];
   const catOf = (w) => CATS.find((c) => c.k === w.cat) || CATS[CATS.length - 1];
   // 12-23 主人：小工具太多（17 個），點「小工具」後下面多一排小分類；作品的 sub 寫在 works_data.js
+  // 12-29 主人：還沒必要分這麼細 → PDF 併進「圖片與 QR」
   const SUBS = [
-    { k: 'pdf', name: 'PDF' },
     { k: 'image', name: '圖片與 QR' },
     { k: 'life', name: '生活' },
     { k: 'dev', name: '開發者' },
@@ -314,7 +326,7 @@
     }
     wk.id = w.id; wk.cm = null; loadWorkCm(w);
     const log = (w.log || []).slice().reverse();
-    document.title = `${w.title}｜無界創業工作室`;
+    document.title = `${w.title}｜無界創意工作室`;
     P.innerHTML = `<a class="wback" href="#${lastTab}">← 回創意廣場</a>
       <div id="wHead">${card(w, true)}</div>
       <section class="wsec"><h3>介紹</h3>${(w.desc || [w.tagline]).map((p) => `<p>${esc(p)}</p>`).join('')}</section>
@@ -374,7 +386,7 @@
 
   // ---- 分享選單 ----
   function shareMenu(w, btn) {
-    const text = wjT('我在「無界創業工作室」發現了「{0}」，你也來試試看', wjTr(w.title));
+    const text = wjT('我在「無界創意工作室」發現了「{0}」，你也來試試看', wjTr(w.title));
     const u = (s) => w.url + (w.url.includes('?') ? '&' : '?') + 's=' + s;
     const m = $('#shareMenu');
     m.innerHTML = `<b>分享「${esc(w.title)}」</b>
@@ -642,8 +654,8 @@
   const up = { pid: '', d: null };
   const SH_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
   const uUrl = (s) => `${location.origin}/intro/ideas/u/${up.pid}/?s=${s}`;
-  const uText = () => id8.pid && id8.pid === up.pid ? wjTr('這是我在「無界創業工作室」的作者主頁，來看看我被實現的點子')
-    : wjT('來看看「{0}」在「無界創業工作室」被實現的點子', up.d.name);
+  const uText = () => id8.pid && id8.pid === up.pid ? wjTr('這是我在「無界創意工作室」的作者主頁，來看看我被實現的點子')
+    : wjT('來看看「{0}」在「無界創意工作室」被實現的點子', up.d.name);
   async function renderUser() {
     const P = $('#p-user'), pid = st.upid, back = `<a class="wback" href="#${lastTab}">← 回創意廣場</a>`;
     if (up.pid !== pid || !up.d) {
@@ -654,7 +666,7 @@
       if (st.tab !== 'user' || up.pid !== pid) return;
     }
     const r = up.d, mine = !!id8.pid && id8.pid === pid, d = new Date(r.t * 1000);
-    document.title = `${r.name} 的作者主頁｜無界創業工作室`;
+    document.title = `${r.name} 的作者主頁｜無界創意工作室`;
     const ids = [...new Set(r.done.map((x) => x.work).concat(WORKS.filter((w) => w.by === r.name).map((w) => w.id)))];
     const done = ids.map((id) => WORKS.find((w) => w.id === id)).filter(Boolean);
     const from = (id) => (r.done.find((x) => x.work === id && x.title) || {}).title || '';

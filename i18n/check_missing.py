@@ -5,7 +5,8 @@ import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.join(HERE, "..", "site", "ideas", "tools")
 keys = json.load(open(os.path.join(HERE, "keys.json"), encoding="utf-8"))
-ids = sys.argv[1:] or sorted(d for d in os.listdir(TOOLS) if os.path.isfile(os.path.join(TOOLS, d, "index.html")))
+# 底線開頭的資料夾＝還在本機開發、deploy.py 不會傳的頁，預設不檢查（不然會擋住別的頁上線）；要查就直接給 id，例如 check_missing.py _life
+ids = sys.argv[1:] or sorted(d for d in os.listdir(TOOLS) if not d.startswith("_") and os.path.isfile(os.path.join(TOOLS, d, "index.html")))
 bad = 0
 for t in ids:
     s = open(os.path.join(TOOLS, t, "index.html"), encoding="utf-8").read()

@@ -6,7 +6,7 @@ import opencc
 HERE = os.path.dirname(os.path.abspath(__file__))
 keys = json.load(open(os.path.join(HERE, "keys.json"), encoding="utf-8"))
 cc = opencc.OpenCC("tw2sp")
-FIX = {"遊戲": "游戏", "帐号码": "账号码", "帐号": "账号", "拷贝": "复制"}   # tw2sp 轉得不好的詞
+FIX = {"遊戲": "游戏", "帐号码": "账号码", "帐号": "账号", "拷贝": "复制", "串行": "序列"}   # tw2sp 轉得不好的詞
 out = {}
 for k in keys:
     v = cc.convert(k)

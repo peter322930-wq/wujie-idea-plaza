@@ -12,10 +12,11 @@
   append_capped(path, text, max_bytes)   有大小上限的附加寫檔（統計、紀錄）
   write_json_atomic(path, obj)           先寫暫存檔再換名，寫到一半當掉不會壞檔
   safe_join(root, *parts)    把使用者給的檔名接到資料夾後面，跳出資料夾就丟錯
+  blocked_static(url_path)   靜態檔網址該不該擋（備份檔、原始碼、紀錄、隱藏檔），True＝當成不存在
   esc(s)                     伺服器產生 HTML 時跳脫使用者文字
   SECURITY_HEADERS           每個回應都要帶的安全標頭（webmap_server.end_headers 已加）
 """
-import html, ipaddress, json, os, secrets, tempfile, threading, time
+import html, ipaddress, json, os, secrets, tempfile, threading, time, urllib.parse
 
 
 class BadRequest(Exception):
@@ -190,6 +191,22 @@ def safe_join(root, *parts):
     return p
 
 
+_BLOCK_EXT = (".py", ".pyc", ".sh", ".ps1", ".bat", ".log", ".jsonl", ".env", ".sqlite", ".db", ".orig", ".swp", ".pem", ".key")
+
+
+def blocked_static(url_path):
+    """靜態檔網址該不該擋（True＝當成不存在回 404）。12-24 稽核 L1：網站資料夾裡的備份檔、原始碼、紀錄以前照送。
+    擋：檔名含 .bak 或以 ~ 結尾、上面那些副檔名、任何以 . 開頭的檔或資料夾（.git 之類；.well-known 例外）、__pycache__。
+    只看 ? 前面的路徑。要放行某個資料夾（例如給人下載任意檔的 /dl/）由呼叫的人自己判斷。"""
+    p = urllib.parse.unquote(str(url_path).split("?", 1)[0].split("#", 1)[0]).replace("\\", "/").lower()
+    segs = [s for s in p.split("/") if s]
+    for s in segs:
+        if s == "__pycache__" or (s.startswith(".") and s != ".well-known"):
+            return True
+    name = segs[-1] if segs else ""
+    return ".bak" in name or name.endswith("~") or name.endswith(_BLOCK_EXT)
+
+
 def rand_id(nbytes=12):
     """檔名、代碼用的隨機字串（網址安全）。不要用使用者給的檔名存檔。"""
     return secrets.token_urlsafe(nbytes)
@@ -203,6 +220,8 @@ def esc(s):
 SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",                       # 瀏覽器不准猜檔案類型（上傳的檔被當成程式跑）
     "Referrer-Policy": "strict-origin-when-cross-origin",      # 連到別的網站時不帶完整網址（網址裡可能有代碼）
+    # 12-24 稽核 L4：別的網站不能把我們的頁面包在框架裡騙人點（自己的網域和子網域可以）
+    "Content-Security-Policy": "frame-ancestors 'self' https://wujiegames.com https://*.wujiegames.com",
 }
 
 

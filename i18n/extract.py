@@ -210,9 +210,22 @@ PACKS = {
     # 12-23 異世界人生重開模擬器：遊戲本體只有中文（#app 標 translate="no"），字典只收外框、工具列、卡片
     "isekai": lambda: (from_html("works/isekai/index.html", True), from_title("works/isekai/index.html"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
     "tangyuan": lambda: (from_html("works/tangyuan/index.html", True), from_title("works/tangyuan/index.html"), from_js("works/tangyuan/tangyuan.js"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
+    "strongest": lambda: (from_html("works/strongest/index.html", True), from_title("works/strongest/index.html"), from_js("works/strongest/strongest.js"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
+    # 12-27 多空跑酷（真實 BTC 行情生成的雙面跑酷）
+    "longshort": lambda: (from_html("works/longshort/index.html", True), from_title("works/longshort/index.html"), from_js("works/longshort/longshort.js"), from_js("works/longshort/mymusic.js"),from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
+    # 12-29 一筆之間（遊戲本體五語自己帶，#blRoot 標 translate="no"；字典只收外框、工具列、卡片）
+    "between": lambda: (from_html("works/between/index.html", True), from_title("works/between/index.html"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
+    # 12-29 圖片序列動畫工作室（工具本體 #ims 標 translate="no"，五語字典自己帶在 works/motion/v<版本>/lang/；這裡只收外框、授權頁、工具列、卡片）
+    "motion": lambda: (from_html("works/motion/index.html", True), from_title("works/motion/index.html"), from_html("works/motion/licenses.html", True), from_title("works/motion/licenses.html"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
+    # 12-24 星願之泉：主頁＋條款頁共用一份字典（語錄、祝福詞都在 data.js）
+    "wishwell": lambda: (from_html("works/wishwell/index.html", True), from_title("works/wishwell/index.html"), from_html("works/wishwell/terms.html", True), from_title("works/wishwell/terms.html"), from_js("works/wishwell/wishwell.js"), from_js("works/wishwell/data.js"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
+    # 12-24 領取你的那一份（時事惡搞頁，單檔，程式內嵌在 index.html）
+    "myshare": lambda: (from_html("works/myshare/index.html", True), from_title("works/myshare/index.html"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
+    # 12-28 今天我當 AI（後端 ideas_server\beai_api.py；題庫各語言自帶，不進字典）
+    "beai": lambda: (from_html("works/beai/index.html", True), from_title("works/beai/index.html"), from_js("works/beai/beai.js"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
     # 12-20 無界免費工具箱：所有工具頁共用一份字典（tools/<工具>/index.html 都用 data-pack="tools"）
     "tools": lambda: ([(from_html(f"tools/{t}index.html", True), from_title(f"tools/{t}index.html"))
-                       for t in [""] + sorted(d + "/" for d in os.listdir(os.path.join(WEB, "tools")) if os.path.isfile(os.path.join(WEB, "tools", d, "index.html")))],
+                       for t in [""] + sorted(d + "/" for d in os.listdir(os.path.join(WEB, "tools")) if not d.startswith("_") and os.path.isfile(os.path.join(WEB, "tools", d, "index.html")))],
                       from_js("tools/kit.js"), from_js("works/bar.js"), from_js("works_data.js"), from_api()),
 }
 packs = {}

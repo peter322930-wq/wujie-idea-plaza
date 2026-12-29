@@ -27,7 +27,7 @@
   };
   let S = SOUPS.ginger; let soupId = 'ginger';
 
-  let balls, st, parts, pops, ripples, last = 0, scale = 1, bgCv = null;
+  let balls, st, parts, pops, ripples, scale = 1, bgCv = null, view = null;
   const stick = { tx: 180, ty: 230, x: 180, y: 230, vx: 0, vy: 0, gap: GAP_OPEN, pinch: false, held: null, q: 1, slip: 0, jab: 0, jabHit: false, cool: 0, skew: false, drip: 0 };
 
   function reset () {
@@ -39,21 +39,12 @@
     $('#win').hidden = true;
   }
 
-  // ---------- 聲音（第一次碰畫面才建立）
-  let ac = null;
-  function beep (f0, f1, dur, vol, type) {
-    try {
-      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-      const o = ac.createOscillator(); const g = ac.createGain(); const t = ac.currentTime;
-      o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
-      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
-    } catch (_) {}
-  }
+  // ---------- 聲音：共用庫 /intro/ideas/lib/wj-sfx.js（第一次碰畫面才出得了聲；最後一個參數是幾秒後才響）
+  const beep = window.WJ.sfx.beep;
   const sPlop = () => beep(420, 110, 0.16, 0.12);
-  const sBite = () => { beep(180, 90, 0.09, 0.16, 'square'); setTimeout(() => beep(150, 70, 0.1, 0.14, 'square'), 90); };
+  const sBite = () => { beep(180, 90, 0.09, 0.16, 'square'); beep(150, 70, 0.1, 0.14, 'square', 0.09); };
   const sSlip = () => beep(700, 260, 0.12, 0.06, 'triangle');
-  const sWin = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, f, 0.22, 0.12, 'triangle'), i * 130));
+  const sWin = () => [523, 659, 784, 1047].forEach((f, i) => beep(f, f, 0.22, 0.12, 'triangle', i * 0.13));
 
   const pop = (text, x, y) => { pops.push({ text, x: clamp(x, 70, W - 70), y, t: 0 }); if (pops.length > 3) pops.shift(); };
   const ripple = x => { ripples.push({ x, t: 0 }); if (ripples.length > 8) ripples.shift(); };
@@ -355,8 +346,8 @@
     } ctx.globalAlpha = 1;
   }
 
-  function frame (now) {
-    const dtAll = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+  // 主迴圈由共用庫 wj-canvas.js 的 loop 叫：dtAll＝這一格過了幾秒（最多 0.05、每秒最多 60 格、切到別的分頁自動停）
+  function frame (dtAll) {
     const n = 3; const dt = dtAll / n;
     for (let i = 0; i < n && dt > 0; i++) {
       st.t += dt; if (st.started && !st.done) st.time += dt;
@@ -367,19 +358,14 @@
     for (const p of parts) { p.t += dtAll; p.vy += 600 * dtAll; p.x += p.vx * dtAll; p.y += p.vy * dtAll; if (p.drop && p.y >= SURF - 2) { ripple(p.x); p.t = 9; } }
     parts = parts.filter(p => p.t < (p.drop ? 1.5 : 0.7)); for (const p of pops) p.t += dtAll; pops = pops.filter(p => p.t < 1.6);
     for (const r of ripples) r.t += dtAll; ripples = ripples.filter(r => r.t < 1.2);
-    draw(); requestAnimationFrame(frame);
+    draw();
   }
 
   // ---------- 操作
-  // 畫面加下面兩顆按鈕要能一起塞進一個螢幕，所以寬度也受視窗高度限制
-  function fit () {
-    const m = cv.closest('main'); const cs = getComputedStyle(m);
-    const w = Math.max(240, Math.min(m.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), 440, (window.innerHeight - 150) * W / H));
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-    cv.style.width = w + 'px'; cv.style.height = Math.round(w * H / W) + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr); scale = cv.width / W;
-    bgCv = makeBg();
-  }
-  const toWorld = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; };
+  // 畫布大小交給共用庫 wj-canvas.js 的 fit：畫面加下面兩顆按鈕要能一起塞進一個螢幕，所以寬度也受視窗高度限制（maxH）。
+  // 手機網址列收起／彈出只會改高度，庫在觸控裝置上只有寬度變了（轉向）才重排，畫面不會忽大忽小。
+  const fit = () => window.WJ.canvas.fit(cv, { w: W, h: H, box: cv.closest('main'), minW: 240, maxW: 440, maxH: () => window.innerHeight - 150, maxDpr: 2.5, onFit: v => { scale = v.scale; bgCv = makeBg(); } });
+  const toWorld = e => view.toWorld(e);
   const aim = (x, y) => { stick.tx = clamp(x, 34, W - 34); stick.ty = clamp(y, 36, BOWL.rim + BOWL.ry - 24); };
   const poke = () => { if (stick.jab > 0 || st.done) return; if (stick.held) return; stick.jab = 0.16; stick.jabHit = false; };
   let drag = null; let downAt = 0;
@@ -417,14 +403,11 @@
   for (const b of document.querySelectorAll('[data-soup]')) b.addEventListener('click', () => setSoup(b.dataset.soup));
   let saved = 'ginger'; try { saved = localStorage.getItem('ty_soup') || 'ginger'; } catch (_) {}
   setSoup(saved, true);
-  // 手機：網址列收起／彈出只會改高度，這時重排畫布會讓畫面忽大忽小、把按鈕擠出去，所以觸控裝置只在寬度變了（轉向）才重排
-  let fitW = window.innerWidth; const touchOnly = window.matchMedia && window.matchMedia('(hover: none)').matches;
-  window.addEventListener('resize', () => { if (touchOnly && window.innerWidth === fitW) return; fitW = window.innerWidth; fit(); });
   // 手機：擋掉兩指縮放（iOS Safari 的 gesture 事件、其他瀏覽器的多指 touchmove）；玩的時候（手指在拖筷子或按著夾）整頁也不捲動
   const noZoom = e => e.preventDefault();
   for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, noZoom, { passive: false });
   document.addEventListener('touchmove', e => { if (e.touches.length > 1 || drag || stick.pinch) e.preventDefault(); }, { passive: false });
   document.addEventListener('dblclick', e => { if (e.target.closest && e.target.closest('#play')) e.preventDefault(); });
   window.__tangyuan = { get state () { return { st, stick, balls, soupId }; }, aim, poke, setPinch: v => { stick.pinch = v; }, setSoup, win }; // 自動測試用
-  reset(); fit(); requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
+  reset(); view = fit(); window.WJ.canvas.loop(frame);
 })();

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# 無界創業工作室「創意廣場」獨立伺服器（12-19 從深淵房間的 webmap 拆出來）
+# 無界創意工作室「創意廣場」獨立伺服器（12-19 從深淵房間的 webmap 拆出來）
 # 只聽 127.0.0.1:8793；外面的請求由 webmap_server.py 的 /api/studio 原封不動轉過來，X-WJ-IP 帶真正的使用者 IP。
 # 部署：VPS /root/studio/，systemd studio.service；改 studio_api.py 後 systemctl restart studio（不影響深淵房間）。
 import json, os, sys

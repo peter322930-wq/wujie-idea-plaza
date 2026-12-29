@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>og wishwell</title>
+<style>html,body{margin:0;background:#050818}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script>
+// 星願之泉的分享預覽圖產生器：本機開 http://127.0.0.1:8773/intro/ideas/og/_wishwell.html（視窗 1200×630），等標題變成 ready 後用瀏覽器截圖成 PNG，再用 ffmpeg 轉成 og/wishwell.jpg（-q:v 2 -pix_fmt yuvj444p，約 220KB；PNG 有 1.2MB 太大）。
+// 版面：左邊標題＋標語，右邊整張許願池場景（scene.jpg 是正方形小圖，不放大才不會糊）。要投廣告再另外做正方形版。
+const W = 1200, H = 630, cv = document.getElementById('c'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+const SERIF = '"Noto Serif TC","Microsoft JhengHei",serif';
+const img = new Image(); img.src = '../works/wishwell/scene.jpg';
+let seed = 20261224; const R = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+Promise.all([img.decode(), document.fonts.load('600 100px "Noto Serif TC"', '星願之泉'), document.fonts.load('400 30px "Noto Serif TC"', '當你覺得')]).then(() => {
+  // 底：同一張場景放大、糊掉、壓暗，左半邊才不會是一片死黑
+  g.filter = 'blur(46px) brightness(.42) saturate(1.15)'; g.drawImage(img, -260, -420, 1500, 1494); g.filter = 'none';
+  g.fillStyle = 'rgba(5,8,24,.38)'; g.fillRect(0, 0, W, H);
+  // 右：整張場景（縮到 630 高），左緣淡出接到底色
+  const S = 636, sx = W - S + 2, off = document.createElement('canvas'); off.width = S; off.height = H; const o = off.getContext('2d');
+  o.drawImage(img, 0, -3, S, S * img.height / img.width);
+  o.globalCompositeOperation = 'destination-in'; const m = o.createLinearGradient(0, 0, 210, 0); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(0.55, 'rgba(0,0,0,.8)'); m.addColorStop(1, '#000'); o.fillStyle = m; o.fillRect(0, 0, S, H);
+  g.drawImage(off, sx, 0);
+  // 左邊再壓一層深藍，字才清楚
+  { const d = g.createLinearGradient(0, 0, 700, 0); d.addColorStop(0, 'rgba(5,8,24,.72)'); d.addColorStop(0.7, 'rgba(5,8,24,.5)'); d.addColorStop(1, 'rgba(5,8,24,0)'); g.fillStyle = d; g.fillRect(0, 0, 700, H); }
+  // 星星
+  g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 90; i++) { const x = R() * 600, y = R() * H, r = 0.6 + R() * 1.5, a = 0.25 + R() * 0.6; g.fillStyle = 'rgba(255,240,205,' + a.toFixed(2) + ')'; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); if (r > 1.7 && (y < 80 || y > 548 || x < 50)) { /* 十字星芒只放在字的外圍，不壓到字 */ const l = r * 5; g.strokeStyle = 'rgba(255,240,205,' + (a * 0.7).toFixed(2) + ')'; g.lineWidth = 1; g.beginPath(); g.moveTo(x - l, y); g.lineTo(x + l, y); g.moveTo(x, y - l); g.lineTo(x, y + l); g.stroke(); } }
+  // 標題後面一點金色的光
+  { const gl = g.createRadialGradient(312, 232, 0, 312, 232, 330); gl.addColorStop(0, 'rgba(255,214,130,.20)'); gl.addColorStop(1, 'rgba(255,214,130,0)'); g.fillStyle = gl; g.fillRect(0, 0, 660, 520); }
+  g.globalCompositeOperation = 'source-over';
+  const cx = 312; g.textAlign = 'center'; g.textBaseline = 'middle';
+  // 小標
+  g.letterSpacing = '9px'; g.fillStyle = 'rgba(232,203,138,.9)'; g.font = '500 23px ' + SERIF; g.fillText('線上許願池', cx + 4, 112);
+  // 主標題：金色漸層＋柔光
+  g.letterSpacing = '16px'; g.font = '600 108px ' + SERIF;
+  const gold = g.createLinearGradient(0, 165, 0, 285); gold.addColorStop(0, '#fff6d8'); gold.addColorStop(0.45, '#f3d58a'); gold.addColorStop(1, '#c9953e');
+  g.shadowColor = 'rgba(255,200,100,.55)'; g.shadowBlur = 34; g.fillStyle = gold; g.fillText('星願之泉', cx + 8, 222);
+  g.shadowBlur = 0; g.shadowColor = 'transparent';
+  g.letterSpacing = '15px'; g.fillStyle = 'rgba(232,203,138,.85)'; g.font = '500 24px Georgia,"Times New Roman",serif'; g.fillText('WISHWELL', cx + 7, 312);
+  // 分隔線＋菱形
+  { const y = 362, ln = g.createLinearGradient(cx - 190, 0, cx + 190, 0); ln.addColorStop(0, 'rgba(232,203,138,0)'); ln.addColorStop(0.5, 'rgba(232,203,138,.85)'); ln.addColorStop(1, 'rgba(232,203,138,0)'); g.strokeStyle = ln; g.lineWidth = 1.4; g.beginPath(); g.moveTo(cx - 190, y); g.lineTo(cx - 14, y); g.moveTo(cx + 14, y); g.lineTo(cx + 190, y); g.stroke(); g.save(); g.translate(cx, y); g.rotate(0.7854); g.strokeStyle = '#e8cb8a'; g.strokeRect(-5, -5, 10, 10); g.restore(); }
+  // 標語
+  g.letterSpacing = '2px'; g.fillStyle = '#f6efe0'; g.font = '500 32px ' + SERIF; g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 10;
+  g.fillText('當你覺得迷茫、焦慮不安的時候，', cx + 1, 420); g.fillText('這裡一直都在。', cx + 1, 468);
+  g.fillStyle = 'rgba(214,220,240,.82)'; g.font = '400 23px ' + SERIF; g.fillText('投下一枚硬幣，帶走一句話', cx + 1, 524);
+  g.shadowBlur = 0; g.letterSpacing = '1.5px'; g.fillStyle = '#e8cb8a'; g.font = '600 22px Georgia,"Times New Roman",serif'; g.fillText('wujiegames.com/wishwell', cx, 582);
+  // 細金框
+  g.strokeStyle = 'rgba(232,203,138,.5)'; g.lineWidth = 1.5; g.strokeRect(17, 17, W - 34, H - 34);
+  document.title = 'ready';
+});
+</script></body></html>

@@ -248,7 +248,7 @@
     { id: 't2', age: [16, 55], w: 3, if: J('thief'), text: '你潛入貴族的宅邸。', branch: [
       ['AGI>=18', { text: '你搬空了酒窖。', eff: { MNY: 3, KRM: -5 }, grade: 1 }],
       ['LUK>=12', { text: '警衛剛好在打瞌睡。你原路溜了出去。' }],
-      ['', { text: '你被抓去關了兩年。牢飯意外地準時。', eff: { SAN: -5, WIL: 1 } }]] },
+      ['', { text: '你被抓去關了兩年。牢飯意外地準時。', eff: { SAN: -5, WIL: 1 }, skip: 2 }]] },
     { id: 't3', age: [16, 60], w: 3, if: J('thief'), text: '你劫富濟貧。貧的是你自己。', eff: { MNY: 2, KRM: -3 } },
     { id: 't4', age: [18, 70], w: 3, if: J('thief') + '&MNY>=5', text: '你把偷來的錢送去孤兒院。院長問錢哪來的，你說撿的。', eff: { KRM: 8, MNY: -2 } },
     { id: 't5', age: [20, 55], w: 3, if: J('thief'), text: '你去偷龍的寶藏。', branch: [
@@ -284,7 +284,7 @@
 
     // 成年：通用
     { id: 'g_marry', age: [18, 45], w: 6, if: 'EVT?[g_date]', text: '你結婚了。證婚的神官喝醉，把誓詞唸成了驅魔文。', eff: { SAN: 5 }, grade: 1 },
-    { id: 'g_child', age: [20, 45], w: 2, if: 'EVT?[g_marry]', text: '你有了孩子。孩子第一個學會的詞是「不要」。', eff: { SAN: 3, MNY: -1 } },
+    { id: 'g_child', age: [20, 45], w: 5, if: 'EVT?[g_marry]', text: '你有了孩子。孩子第一個學會的詞是「不要」。', eff: { SAN: 3, MNY: -1 } },
     { id: 'g_tax', age: [18, 65], w: 2, text: '王國加稅。', branch: [
       ['MNY>=14', { text: '你繳得出來，只是心很痛。', eff: { MNY: -2 } }],
       ['', { text: '你繳不出來，被派去修城牆。', eff: { STR: 1, SAN: -2 } }]] },
@@ -460,7 +460,7 @@
   events.push(
     // ---- 相識 → 交往 → 結婚（g_marry 現在要先走過這兩步）----
     { id: 'g_meet', age: [16, 36], w: 3, text: '你在市場跟人搶最後一顆高麗菜。你們吵了一架，約好明天再吵。' },
-    { id: 'g_date', age: [17, 40], w: 6, if: 'EVT?[g_meet]', text: '你們已經連續吵了一年。旁邊的人說，這個叫交往。', eff: { SAN: 3 } },
+    { id: 'g_date', age: [17, 40], w: 6, if: 'EVT?[g_meet]|TAG?[met]', text: '你們已經連續吵了一年。旁邊的人說，這個叫交往。', eff: { SAN: 3 } },
 
     // ---- 重大選擇（choose：[[按鈕上的字, 結果事件], …]；一輩子最多 4 次）----
     { id: 'ch_book', age: [15, 32], w: 1.5, grade: 2, text: '你在地下城深處撿到一本會說話的魔導書。它說可以給你力量，條件之後再談。', choose: [
@@ -482,7 +482,7 @@
         ['', { text: '他們半路發現不對，把你丟進泥裡就走了。你洗了三天澡。', eff: { SAN: -3, REP: 3 } }]] }]] },
 
     { id: 'ch_east', age: [22, 45], w: 2, grade: 1, text: '一位路過的大商人說你很有天分，問你要不要跟他的船隊去東方大陸。', choose: [
-      ['上船', { text: '你去了五年。回來的時候多了一身曬痕、一箱香料，和一種沒有人聽得懂的口頭禪。', eff: { MNY: 4, CRE: 2, AGI: 1, SAN: -4 }, tag: ['traveler'], grade: 1 }],
+      ['上船', { text: '你去了五年。回來的時候多了一身曬痕、一箱香料，和一種沒有人聽得懂的口頭禪。', eff: { MNY: 4, CRE: 2, AGI: 1, SAN: -4 }, tag: ['traveler'], skip: 5, grade: 1 }],
       ['留下來', { text: '你說家裡的雞沒人餵。商人點點頭，說這是他聽過最好的理由。', eff: { SAN: 4 } }]] },
     { id: 'ch_east2', age: [35, 80], w: 4, if: 'TAG?[traveler]', text: '有人拿東方大陸的地圖來請教你。你指的那條路，其實是你當年迷路走出來的。', eff: { REP: 4 }, grade: 1 },
 

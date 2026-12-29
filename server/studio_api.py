@@ -1,4 +1,4 @@
-# 無界創業工作室「創意廣場」API（12-19）：POST /api/studio
+# 無界創意工作室「創意廣場」API（12-19）：POST /api/studio
 # 12-19 主人要求跟深淵房間拆開：自己一個服務（studio_server.py，systemd studio.service，127.0.0.1:8793），資料都在 /root/studio。
 # 外面的 https 由 webmap_server.py 收下後原封不動轉過來（附 X-WJ-IP＝真正的使用者 IP）。改這個檔只要 systemctl restart studio，不用動深淵房間。
 # 帳號、名字、管理員名單、不雅字清單都是自己的（studio_accounts.json、studio_filter.json），跟深淵房間無關。
@@ -26,6 +26,7 @@ CODE_ABC = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"   # 收藏碼用字（去掉 0/O、
 
 _lock = threading.Lock()
 _rate = {}                    # ip -> [時間]
+_notify_rate = {}             # 通知種類 -> [時間]（12-24 檢舉通知節流）
 _coderate = {}                # ip -> [開收藏庫的時間]
 _seen = {"day": "", "set": set()}   # 今天看過的 (id, did 雜湊)
 _items = {"mt": -1, "list": []}
@@ -346,13 +347,13 @@ def _upage(A, k):
     if not a or not a.get("name"):
         return
     p = _pid(A, k)
-    n = _html.escape(a["name"]); title = "%s 的作者主頁｜無界創業工作室" % n
-    desc = _html.escape(a.get("bio") or "在「無界創業工作室」提想法、投點子的創作者。你說想法，我們做成網頁。")
+    n = _html.escape(a["name"]); title = "%s 的作者主頁｜無界創意工作室" % n
+    desc = _html.escape(a.get("bio") or "在「無界創意工作室」提想法、投點子的創作者。你說想法，我們做成網頁。")
     url = "%s/intro/ideas/u/%s/" % (SITE, p)
     if a.get("av"):
         img, card, w, hh = "%s/intro/studio_av/%s" % (SITE, a["av"]), "summary", 256, 256
     else:
-        img, card, w, hh = SITE + "/intro/ideas/og/home.png?v=1", "summary_large_image", 1200, 630
+        img, card, w, hh = SITE + "/intro/ideas/og/home.png?v=5", "summary_large_image", 1200, 630
     page = """<!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <title>{t}</title>
@@ -361,7 +362,7 @@ def _upage(A, k):
 <meta name="description" content="{d}">
 <link rel="canonical" href="{u}">
 <meta property="og:type" content="profile">
-<meta property="og:site_name" content="無界創業工作室">
+<meta property="og:site_name" content="無界創意工作室">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:title" content="{t}">
 <meta property="og:description" content="{d}">
@@ -405,7 +406,7 @@ def _areport(h, d, ip):
     if not a or not a.get("name"):
         return h.json_out(404, {"error": "找不到這個人。"})
     why = d.get("why") if d.get("why") in AREP_WHY else "other"
-    rep = a.setdefault("rep", []); hip = _h(ip)
+    rep = a.setdefault("rep", []); hip = _h(wj_safe.ip_key(ip))   # 12-24：照「網路」算人（IPv6 整段 /64）
     if hip in rep:
         return h.json_out(200, {"ok": 1})
     rep.append(hip)
@@ -414,7 +415,7 @@ def _areport(h, d, ip):
         _aclr(a); a["rep"] = []
     _asave(); _upage(A, k)
     _notify("【創意廣場：有人檢舉作者】%s（%s）第 %d 次%s\n作者主頁 %s/intro/ideas/u/%s/\n處理：後台 → 封鎖名單 → 清掉頭像和簡介；要封鎖就到他的投稿或留言按封鎖" % (
-        a["name"], AREP_WHY[why], len(rep) if not cleared else HIDE_AT, "（已自動清掉頭像和簡介）" if cleared else "", SITE, a.get("pid", "")))
+        a["name"], AREP_WHY[why], len(rep) if not cleared else HIDE_AT, "（已自動清掉頭像和簡介）" if cleared else "", SITE, a.get("pid", "")), key="arep", n=10)
     return h.json_out(200, {"ok": 1})
 
 
@@ -514,7 +515,17 @@ def _tg_send(text):
                                urllib.parse.urlencode({"chat_id": env["TG_CHAT"], "text": text[i:i + 3800]}).encode(), timeout=30)
 
 
-def _notify(msg):
+def _notify(msg, key=None, n=0, window=3600):
+    """key＋n：這一類通知 window 秒內最多傳 n 則（12-24 稽核 S-M2：檢舉通知不能被洗版；第 n 則會附一句說明，之後的看後台）"""
+    if key:
+        now = time.time()
+        q = [t for t in _notify_rate.get(key, []) if now - t < window]
+        _notify_rate[key] = q
+        if len(q) >= n:
+            return
+        q.append(now)
+        if len(q) == n:
+            msg += "\n（這類通知一小時內已經 %d 則，接下來一小時內的不再傳，請到後台看）" % n
     def run():
         try: _tg_send(msg)
         except Exception: pass
@@ -553,13 +564,13 @@ def _comment(h, d, items):
         for iid, lst in cm["items"].items():
             for x in lst:
                 if x["cid"] == cid:
-                    hip = _h(ip); rep = x.setdefault("rep", [])
+                    hip = _h(wj_safe.ip_key(ip)); rep = x.setdefault("rep", [])   # 12-24：照「網路」算人
                     if hip not in rep:
                         rep.append(hip)
                         if len(rep) >= HIDE_AT:
                             x["hid"] = 1
                         _csave()
-                        _notify("【工作室留言被檢舉】%s 第 %d 次%s\n編號 %s\n內容：%s" % (iid, len(rep), "（已自動隱藏）" if x.get("hid") else "", cid, x["text"][:200]))
+                        _notify("【工作室留言被檢舉】%s 第 %d 次%s\n編號 %s\n內容：%s" % (iid, len(rep), "（已自動隱藏）" if x.get("hid") else "", cid, x["text"][:200]), key="crep", n=10)
                     return h.json_out(200, {"ok": 1})
         return h.json_out(404, {"error": "找不到這則留言。"})
     acct, name, owner = _who(d.get("acct"))
@@ -1151,6 +1162,71 @@ def _strack(src, iid, hd, kind):
     os.replace(tmp, SRCF)
 
 
+# ---------------- 12-26 停留時長 ----------------
+#   {"op":"stay","id":…,"did":…,"sec":秒} → bar.js／plaza.js 在頁面切走、關掉、或每 5 分鐘送一段「畫面在前景的秒數」，這裡加總
+#   資料 studio_stay.json：{台灣日期: {作品id: {裝置雜湊: 秒}}}，留最近 60 天；同一台裝置同一作品一天最多算 4 小時
+#   報表：python3 studio_api.py stay [天數，預設 7]；每日報表（studio_daily.py）也會列
+#   shortcut: 畫面開著但人走開也算在內，只靠 4 小時上限擋；要更準再加「幾分鐘沒操作就不算」
+STAYF = os.path.join(HERE, "studio_stay.json")
+STAY_MAX = 4 * 3600
+STAY_MAX_DEV = 30000
+STAY_PER_HOUR = 300           # 每個網路每小時最多送幾段（正常一頁一小時約 12～20 段）
+_stay = {"d": None}
+_srate = {}
+
+
+def _stload():
+    if _stay["d"] is None:
+        try:
+            _stay["d"] = json.load(open(STAYF, encoding="utf-8"))
+        except Exception:
+            _stay["d"] = {}
+    return _stay["d"]
+
+
+def _stay_add(iid, hd, sec):
+    day = time.strftime("%Y-%m-%d", time.gmtime(time.time() + 8 * 3600))   # 台灣日期
+    D = _stload()
+    m = D.setdefault(day, {}).setdefault(iid, {})
+    if hd not in m and len(m) >= STAY_MAX_DEV:
+        return
+    m[hd] = min(STAY_MAX, m.get(hd, 0) + sec)
+    for k in sorted(D)[:-60]:
+        D.pop(k, None)
+    tmp = STAYF + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(D, f, separators=(",", ":"))
+    os.replace(tmp, STAYF)
+
+
+def stay_stats(days):
+    """days＝台灣日期集合 → {作品id: (裝置天數, 總秒數)}；平均＝總秒數／裝置天數（一台裝置一天算一次來訪）"""
+    out = {}
+    for day, items in _stload().items():
+        if day not in days:
+            continue
+        for iid, devs in items.items():
+            n, t = out.get(iid, (0, 0))
+            out[iid] = (n + len(devs), t + sum(devs.values()))
+    return out
+
+
+def fmt_sec(t):
+    t = int(round(t))
+    return "%d 秒" % t if t < 60 else "%d 分 %02d 秒" % (t // 60, t % 60) if t < 3600 else "%d 小時 %d 分" % (t // 3600, t % 3600 // 60)
+
+
+def _stay_report(n):
+    now = time.time() + 8 * 3600
+    days = {time.strftime("%Y-%m-%d", time.gmtime(now - 86400 * i)) for i in range(n)}
+    st = stay_stats(days)
+    if not st:
+        print("最近 %d 天還沒有停留資料" % n); return
+    N = sum(v[0] for v in st.values()); T = sum(v[1] for v in st.values())
+    print("最近 %d 天（含今天）停留時長：共 %d 次來訪、總計 %s、平均每次 %s" % (n, N, fmt_sec(T), fmt_sec(T / N)))
+    for iid, (k, t) in sorted(st.items(), key=lambda kv: -kv[1][1]):
+        print("  %-12s 來訪 %4d  平均 %-10s 總計 %s" % (iid, k, fmt_sec(t / k), fmt_sec(t)))
+
 def _sreport(args):
     S = _sload()
     want = next((a for a in args if not a.startswith("--")), "")
@@ -1280,6 +1356,9 @@ def _handle(h, path):
     except Exception:
         return h.json_out(413 if "big" in str(sys.exc_info()[1]) else 400, {"error": "圖片太大了，換小一點的圖。"})
     op = d.get("op")
+    if isinstance(op, str) and op.startswith("b_"):   # 12-28《今天我當 AI》：自己的鎖，不吃 studio 的大鎖（輪詢很頻繁）
+        import beai_api
+        return beai_api.handle(h, d)
     did = d.get("did") if isinstance(d.get("did"), str) and re.match(r"^[A-Za-z0-9_-]{8,64}$", d.get("did") or "") else ""
     items = _load_items()
     with _lock:
@@ -1313,6 +1392,24 @@ def _handle(h, path):
             q.append(now); _rate[rk] = q
             return _star(h, d, items)
         iid = d.get("id")
+        if op == "stay":   # 12-26 停留時長（自己的次數限制，不吃 view／like 的額度）
+            try:
+                sec = int(float(d.get("sec") or 0))
+            except Exception:
+                sec = 0
+            if not did or not (iid in items or iid == "_home") or not 1 <= sec <= 1800:
+                return h.json_out(400, {"error": "bad"})
+            rk = wj_safe.ip_key(h.ip()); now = time.time()
+            q = [t for t in _srate.get(rk, []) if now - t < 3600]
+            if len(q) >= STAY_PER_HOUR:
+                _srate[rk] = q
+                return h.json_out(429, {"error": "太頻繁了"})
+            q.append(now); _srate[rk] = q
+            if len(_srate) > 5000:
+                for k in [k for k, v in _srate.items() if not v or now - v[-1] > 3600]:
+                    _srate.pop(k, None)
+            _stay_add(iid, _h(did), sec)
+            return h.json_out(200, {"ok": 1})
         # 12-21 創意廣場首頁瀏覽：id="_home"，只允許 view（記瀏覽數＋來源報表，不會出現在作品清單）
         if op not in ("view", "like", "use") or not did or (iid not in items and not (op == "view" and iid == "_home")):
             return h.json_out(400, {"error": "bad"})
@@ -1374,6 +1471,8 @@ if __name__ == "__main__":   # 主人管理留言：python3 studio_api.py clist 
         print("ok" if hit else "找不到 " + a[1])
     elif a[0] == "src":   # 來源成效：python3 studio_api.py src [來源] [--id 作品] [--cost 花費]
         _sreport(a[1:])
+    elif a[0] == "stay":   # 停留時長：python3 studio_api.py stay [天數，預設 7]
+        _stay_report(int(a[1]) if len(a) > 1 and a[1].isdigit() else 7)
     elif a[0] == "miss":   # 搜了但找不到的詞：python3 studio_api.py miss [天數，預設 7]
         n = int(a[1]) if len(a) > 1 and a[1].isdigit() else 7
         rows = _miss_top(n, 50)
