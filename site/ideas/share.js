@@ -8,11 +8,11 @@
   const tr = window.wjTr || ((s) => s);
   const L = { title: '喜歡的話，分享給朋友', th: '分享到 Threads', x: '分享到 X', copy: '複製連結', copied: '已複製！', more: '其他…', line: '分享到 LINE', ig: '分享到 IG', dc: '分享到 Discord', igDone: '已複製，貼到 IG 就能分享', dcDone: '已複製，貼到 Discord 就能分享',
     text: (n) => n ? tt('我在「無界創意工作室」發現了「{0}」，你也來試試看', tr(n)) : tr('「無界創意工作室」：你說想法，我做網頁。有想做的東西可以來投稿') };
-  const css = `.wj-share{margin:36px 0 0;padding:18px;border:1px solid var(--line,#2a2520);border-radius:14px;background:var(--surface,#181512)}
+  const css = `.wj-share{margin:36px 0 0;padding:18px;border:1px solid var(--line,#2a2520);border-radius:12px;background:var(--surface,#181512)}
 .wj-share h2{font-size:17px;margin:0 0 12px}
 .wj-share .wj-row{display:flex;flex-wrap:wrap;gap:10px}
-.wj-share a,.wj-share button{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:10px 16px;border-radius:10px;font:inherit;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;border:1px solid var(--line,#2a2520);background:var(--bg,#0c0a08);color:var(--ink,#fff)}
-.wj-share a:hover,.wj-share button:hover{border-color:var(--accent,#c9a45a)}
+.wj-share a,.wj-share button{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:10px 16px;border-radius:12px;font:inherit;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;border:1px solid var(--line,#2a2520);background:var(--bg,#0f0c09);color:var(--ink,#fff)}
+.wj-share a:hover,.wj-share button:hover{border-color:var(--accent,#c79743)}
 .wj-share svg{width:18px;height:18px;fill:currentColor;flex:none}`;
   const ICON = {
     th: '<b style="font-size:18px;line-height:1" aria-hidden="true">@</b>',

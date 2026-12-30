@@ -383,5 +383,86 @@
     { id: 'fm_kidback', age: [52, 95], w: 4, if: 'EVT?[fam4]', text: '離家冒險的孩子回來了，帶著一身傷和一個寶箱。寶箱裡是要送你的生日禮物，晚了二十年。', eff: { SAN: 8 }, grade: 2 }
   );
 
+  // ================= 12-29 雷霆異世界 EP01（主人的動畫企劃〈關於我轉生到異世界，卻發現魔王正在申請勞退這件事〉的梗，文字照遊戲改寫） =================
+  // 編號一律 th_ 開頭；只能往後加。「已讀不回」改成動畫版（開局抽得到的 SSR，會躲掉意外），神明原本那個改名「靜音通知」。
+  D.origins.push({ id: 'o_th_elevator', name: '搭電梯上來的', text: '你躺在十三樓的床上說「好想去異世界」。一輛卡車撞破牆衝了進來。你問司機怎麼上來的，他說：「搭電梯啊。」' });
+
+  // ---- 女神的技能表（開局通用詞條：看起來很強，其實很雷）----
+  D.traits.push(
+    { id: 'tc_th_mana', pool: 'common', grade: 2, name: '無限魔力', desc: '魔力永遠用不完，但一個法術都放不出來。魔力 +10、智力 -3', eff: { MAG: 10, INT: -3 } },
+    { id: 'tc_th_undying', pool: 'common', grade: 1, name: '不死之身', desc: '死掉會在原地復活。原地是岩漿的話就很麻煩。健康 +2、精神狀態 -3', eff: { HLT: 2, SAN: -3 } },
+    { id: 'tc_th_timestop', pool: 'common', grade: 1, name: '時間停止', desc: '可以停止時間——你自己的。其他人照常走。壽命 +5、敏捷 -3', eff: { LSP: 5, AGI: -3 } },
+    { id: 'tc_th_guard', pool: 'common', grade: 0, name: '絕對防禦', desc: '你永遠不會被自己打到。意志 +2', eff: { WIL: 2 } },
+    { id: 'tc_th_coin', pool: 'common', grade: 1, name: '無限金幣', desc: '每天得到一枚無限大的金幣。搬不動，也花不掉。力量 +1、財富 +1', eff: { STR: 1, MNY: 1 } },
+    { id: 'tc_th_seen', pool: 'common', grade: 3, name: '已讀不回', desc: 'SSR 唯一技能。可以選擇不回應任何針對自己的攻擊。精神狀態 +10', eff: { SAN: 10 }, dodge: { p: 0.5, ev: 'th_seen_dodge' } }
+  );
+  const TH_GIFT = 'TRT?[tc_th_mana,tc_th_undying,tc_th_timestop,tc_th_guard,tc_th_coin,tc_th_seen]';
+
+  D.deaths.push(
+    { id: 'd_th_breath', kind: 'br', name: '毀滅龍息', text: '巨龍喊出「毀滅龍息」的時候，你下意識回了一句「收到」。這就是問題所在。', grade: 2 },
+    { id: 'd_th_timestop', kind: 'acc', w: 2, if: 'TRT?[tc_th_timestop]', name: '忘記解除', text: '你又停止了自己的時間。這次忘了怎麼解除。大家等了你一百年，最後幫你辦了喪禮，你全程站得很挺。', grade: 2 },
+    { id: 'd_th_pension', kind: 'nat', if: 'JOB?[demonlord]', name: '差三天繳滿', text: '退休金只差三天就繳滿一千年。你倒在辦公桌前，桌上還壓著一疊沒蓋章的特休單。', grade: 2 },
+    { id: 'd_th_debt', kind: 'acc', w: 2, if: 'TAG?[th_debt]', name: '催收', text: '討債的人找上門。你選擇已讀不回，他們選擇了更直接的回應。', grade: 1 }
+  );
+
+  D.events.push(
+    // 已讀不回躲掉意外的時候（隱藏事件，由詞條 dodge 觸發；第 3 次以後都用最後一句）
+    { id: 'th_seen_dodge', hidden: true, rep: true, text: [
+      '一場意外朝你衝過來。你點開、看完，沒有回。系統：「對方尚未回應。」意外自己走掉了。',
+      '死神傳了訊息給你。你已讀不回。死神等了一整年，決定先去找別人。',
+      '又有東西想要你的命。系統：「請勿重複發送相同內容。」'], eff: { SAN: -1 } },
+
+    // ---- 轉生前的女神辦公室 ----
+    { id: 'th_goddess', age: [0, 3], w: 30, prio: 1, if: TH_GIFT, text: '你想起轉生前的事：女神一邊吃泡麵一邊說你被選為勇者。你問能不能拒絕，她說當然可以。你拒絕了。系統：「困難模式已啟用。」', eff: { LUK: -1 }, branch: [
+      ['TRT?[tc_th_seen]', { text: '你嫌技能太爛，按下了抽獎按鈕。神殿金光爆發。系統：「SSR 級唯一技能——已讀不回。」你大喊：「這什麼雷霆技能啊？！」女神一腳把你踢進了傳送門。', eff: { SAN: 3 }, grade: 3 }],
+      ['', { text: '你問她這些技能合理嗎。女神說不喜歡可以抽獎，但抽獎按鈕今天在維修。她一腳把你踢進了傳送門。' }]] },
+
+    // ---- 技能的「效果」----
+    { id: 'th_mana1', age: [6, 30], w: 4, if: 'TRT?[tc_th_mana]', text: '魔法學院入學測驗，你把測魔力的水晶球撐爆了。考官很激動，叫你放一顆火球看看。什麼都沒發生。你被分進了「理論組」。', eff: { REP: 2, SAN: -2 } },
+    { id: 'th_mana2', age: [15, 80], w: 3, if: 'TRT?[tc_th_mana]', text: '鄰居發現你的魔力用不完，每天拿魔導燈來找你充電。你開始收錢，一次兩枚銅幣。', eff: { MNY: 2 } },
+    { id: 'th_undying1', age: [12, 70], w: 3, if: 'TRT?[tc_th_undying]', text: '你失足掉進火山口。你死了、復活、又死了、又復活。你在岩漿裡循環了三年，最後被一頭路過的龍叼了出來。', skip: 3, eff: { SAN: -10, WIL: 3 }, grade: 2 },
+    { id: 'th_time1', age: [10, 80], w: 3, if: 'TRT?[tc_th_timestop]', text: '你在市集發動了時間停止。你停住了，其他人照常走。等你回過神來，市集早就收攤，你的攤位被當成無主物收走了。', eff: { MNY: -2 } },
+    { id: 'th_guard1', age: [8, 60], w: 3, if: 'TRT?[tc_th_guard]', text: '你氣到想揍自己一拳。絕對防禦擋了下來。你更氣了。', eff: { SAN: -2, WIL: 1 } },
+    { id: 'th_coin1', age: [2, 30], w: 3, if: 'TRT?[tc_th_coin]', text: '今天的無限金幣掉在你家門口，把門堵死了。你開始從窗戶出門。', eff: { AGI: 1 } },
+    { id: 'th_coin2', age: [25, 90], w: 3, if: 'TRT?[tc_th_coin]&EVT?[th_coin1]', text: '院子裡已經堆了上萬枚搬不動的金幣。稅務官來了，說你名下的財產是無限大，所以稅金也是。', eff: { MNY: -5 }, tag: ['th_debt'], grade: 1 },
+
+    // ---- 新手村的行政危機 ----
+    { id: 'th_slime', age: [8, 22], w: 2, text: '你第一次出村，一腳踩扁了一隻史萊姆。系統：「擊敗史萊姆，獲得 1 經驗值。」系統：「傷害受保護野生動物，罰款 5000 金幣。」', eff: { POT: 1, MNY: -3 } },
+    { id: 'th_permit', age: [15, 30], w: 2, text: '騎士攔住你：「請出示異世界居留證。」你說你是勇者。騎士說：「勇者也需要居留證。」你說你是來拯救世界的。騎士說：「那還需要一份工作許可。」', branch: [
+      ['INT>=14', { text: '你三天就把四十份表格填完了。騎士很感動，又拿出四十份。', eff: { INT: 1, REP: 2 } }],
+      ['', { text: '你被拖去公會填表，填了一整年。', skip: 1, eff: { SAN: -3, WIL: 1 } }]] },
+    { id: 'th_exp', age: [16, 30], w: 5, if: 'JOB?[none]', text: '公會櫃檯問你有沒有冒險經驗。你說沒有。她說新人冒險者需要三年經驗。你問那要怎麼累積經驗，她說：「成為冒險者。」', eff: { SAN: -3 } },
+    { id: 'th_temp', age: [16, 45], w: 4, if: 'EVT?[th_exp]', text: '一個肌肉冒險者介紹你一份工作：在地下城入口替魔物量體溫，時薪 2 金幣。下一位是一具骷髏。你大喊：「你根本沒有體溫啊！」', eff: { MNY: 1, SAN: -1 } },
+
+    // ---- 想退休的魔王 ----
+    { id: 'th_dl1', age: [20, 999], w: 5, if: 'JOB?[demonlord]', text: '四天王報告：勇者降臨了。你從王座上跳起來：「太好了！終於有人可以接班了！」你已經統治八百年，一天特休都沒放過。', eff: { SAN: 3 } },
+    { id: 'th_dl2', age: [20, 999], w: 4, if: 'JOB?[demonlord]&EVT?[th_dl1]', text: '天王問你為什麼不乾脆退休。你說退休金要繳滿一千年。你氣得捶了王座一拳，城堡裂開一條縫。天王默默遞上一張城堡維修報價單。', eff: { MNY: -5, SAN: -3 } },
+    { id: 'th_sss', age: [18, 70], w: 3, if: 'JOB?[hero,warrior,swordsman,paladin,dragoon]|JOBS?[hero]', text: '公會貼出 SSS 級委託：擊敗魔王。報酬：魔王城一棟、領地三十萬平方公里、五百萬金幣。備註：需承接前任魔王所有債務。', choose: [
+      ['接下委託', { text: '你簽了名。櫃檯小姐蓋章的時候小聲說了一句「節哀」。', tag: ['th_debt'], eff: { REP: 5, MNY: 3 }, grade: 1 }],
+      ['先看債務明細', { text: '明細有三百頁。你看到第十二頁就把委託單放回去了。', eff: { INT: 1, SAN: 1 } }]] },
+    { id: 'th_license', age: [25, 80], w: 3, if: 'JOBS?[hero]', text: '為了討伐魔王，你得先考取「魔王討伐乙級技術士證照」。學科考了三次。術科的考官是魔王本人，他看起來很希望你通過。', eff: { INT: 1, SAN: -2 } },
+
+    // ---- 遠古巨龍 ----
+    { id: 'th_dragon', age: [16, 80], w: 3, if: 'TRT?[tc_th_seen]', text: '黃昏，你剛下班。一頭遠古巨龍落在你面前：「渺小的人類！接受死亡吧！」你喊：「我才剛下班啊！！」巨龍張嘴凝聚紅光：「毀滅龍息！！！」你喊：「已讀不回！！！」龍息停在你鼻尖前。系統：「您的攻擊已被對方讀取，對方尚未回應。」', grade: 3, branch: [
+      ['', { text: '巨龍又噴了一次。系統：「請勿重複發送相同內容。」巨龍小聲問：「你為什麼不回我……是我哪裡做得不好嗎？」牠蹲到角落畫圈圈，哭成一道瀑布。系統：「恭喜您擊敗遠古巨龍，獲得唯一稱號——冷暴力大師。」', eff: { REP: 15, SAN: -3 }, tag: ['th_cold'], grade: 3 }]] },
+    { id: 'th_dragon2', age: [16, 80], w: 0.2, if: 'TRT![tc_th_seen]', text: '一頭遠古巨龍落在你面前：「渺小的人類！接受死亡吧！」牠張開嘴，紅光越聚越亮：「毀滅龍息！！！」', grade: 1, branch: [
+      ['AGI>=16', { text: '你一個翻滾躲到岩石後面。龍息把岩石燒成了玻璃，你的頭髮也是。', eff: { AGI: 1, CHR: -2 } }],
+      ['LUK>=16|RND<45', { text: '巨龍噴到一半被嗆到，咳了很久。你趁牠咳嗽的時候走掉了。', eff: { LUK: 1 } }],
+      ['', 'd_th_breath']] },
+    { id: 'th_dragon3', age: [20, 90], w: 3, if: 'TAG?[th_cold]', text: '那頭巨龍每年都寄一封信給你，信裡只有一句：「你最近好嗎？」你一封都沒回。', eff: { SAN: 1 } },
+
+    // ---- 王國的最高獎賞 ----
+    { id: 'th_princess', age: [20, 50], w: 3, if: 'REP>=30', text: '國王為了表揚你的功績，決定把最珍貴的女兒嫁給你。宮殿大門打開，一隻戴著皇冠的史萊姆跳了進來：「噗嘰。」你問她不是人類嗎，國王說：「這個問題涉及王室隱私。」', grade: 2, choose: [
+      ['娶了', { text: '婚後她每天把你的盔甲溶掉一點，說是愛的表現。你們過得還不錯。', tag: ['th_slime_wife'], eff: { SAN: 5, MNY: 5 }, grade: 2 }],
+      ['婉拒', { text: '國王說婉拒王室婚約要繳違約金。你分期付款。', tag: ['th_debt'], eff: { MNY: -5 } }]] },
+    { id: 'th_slimekid', age: [24, 70], w: 3, if: 'TAG?[th_slime_wife]', text: '你們的孩子出生了，是一團會說「爸爸」的果凍。全王國都來祝賀，沒有人敢問細節。', eff: { SAN: 4 }, grade: 1 },
+    { id: 'th_loan', age: [25, 70], w: 4, if: 'TAG?[th_debt]', text: '系統通知——主線任務：拯救世界（0%）。支線任務：償還異世界助學貸款（0%）。剩餘債務：87,000,000 金幣。你跪在地上大喊：「女神！！！！」遠方的女神吃著泡麵，看了一眼訊息，按下靜音。', eff: { MNY: -8, SAN: -5 }, grade: 1 }
+  );
+  D.epitaphs.push(
+    { p: 4, if: 'TAG?[th_cold]', t: '冷暴力大師' },
+    { p: 3, if: 'TAG?[th_slime_wife]', t: '史萊姆公主的另一半' },
+    { p: 3, if: 'TAG?[th_debt]&MNY<5', t: '欠了異世界八千七百萬的{job}' }
+  );
+
   if (typeof module === 'object' && module.exports) module.exports = D;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

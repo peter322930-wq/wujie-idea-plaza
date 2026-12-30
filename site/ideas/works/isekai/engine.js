@@ -281,10 +281,20 @@
           const luk = s.v.LUK;
           const mul = luk < 10 ? 1 + (10 - luk) * 0.05 : Math.max(0.5, 1 - (luk - 10) * 0.025);
           let wm = 1; s.wld.forEach(id => { wm *= worlds.get(id).danger || 1; });
-          if (rand() < RULES.accBase * mul * wm * (wb.acc || 1) * (s.age >= RULES.accOldAge ? RULES.accOldMul : 1)) { c = byKind.acc.filter(ok); if (c.length) return wpick(c, w, rand); }
+          if (rand() < RULES.accBase * mul * wm * (wb.acc || 1) * (s.age >= RULES.accOldAge ? RULES.accOldMul : 1)) {
+            c = byKind.acc.filter(ok);
+            if (c.length) {
+              const d = wpick(c, w, rand);
+              // 12-29 詞條 dodge＝{p 機率, ev 隱藏事件}：意外找上門時有機率躲掉，改成發生那個事件（「已讀不回」）
+              const dg = dodgeOf();
+              if (dg && rand() < dg.p) { s.dodged = true; fire(ev.get(dg.ev), 1); return null; }
+              return d;
+            }
+          }
         }
         return null;
       }
+      function dodgeOf() { for (const id of s.trt) { const t = traits.get(id); if (t && t.dodge) return t.dodge; } return null; }
       function eligible(e) {
         if (!inAge(e)) return false;
         if (s.evt.has(e.id)) {
@@ -357,9 +367,10 @@
         s.age++;
         out = { age: s.age, lines: [], choice: null, ended: false };
         worldTick();
+        s.dodged = false;
         const d = pickDeath();
         if (d) die(d);
-        else {
+        else if (!s.dodged) {
           const e = pickEvent();
           if (e) { s.last = e.id; fire(e, 0); } else { const q = data.quiet || ['']; out.lines.push({ t: 'blank', text: q[(qOff + s.blank) % q.length], grade: 0 }); s.blank++; s.last = null; }
         }
@@ -421,6 +432,7 @@
           if (b._c) try { b._c(g); } catch (err) { bad.push('事件 ' + e.id + ' 的分支：' + err.message); }
         });
       }
+      for (const t of traits.values()) if (t.dodge) { refd.add(t.dodge.ev); if (!ev.has(t.dodge.ev)) bad.push('詞條 ' + t.id + ' 的 dodge 事件不存在 ' + t.dodge.ev); }
       for (const e of ev.values()) if (e.hidden && !refd.has(e.id)) bad.push('事件 ' + e.id + ' 是隱藏事件但沒有分支會走到');
       // 用到上一輩子的事件（條件或文字）一定要先確認有上一輩子，不然舊存檔會看到沒換掉的 {pjob}
       for (const e of ev.values()) {

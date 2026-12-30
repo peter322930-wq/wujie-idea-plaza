@@ -17,7 +17,7 @@
   const SQ = /^[a-z0-9_-]{2,24}$/.test(D.src || '') ? '?s=' + D.src : '';
   const lang = (() => { try { return localStorage.getItem('wj_lang') || ''; } catch (e) { return ''; } })() || (navigator.language || '');
   const pick = (zhs, zht, ja, ko, en) => (/^zh-(cn|sg|hans)/i.test(lang) ? zhs : /^zh/i.test(lang) ? zht : /^ja/i.test(lang) ? ja : /^ko/i.test(lang) ? ko : en);
-  const L = pick('创意广场', '創意廣場', 'アイデア広場', '아이디어 광장', 'Idea Plaza');
+  const L = pick('无界创意工作室', '無界創意工作室', '無界スタジオ', '무계 스튜디오', 'Wujie Studio');
   const LF = pick('意见反馈', '意見回饋', 'フィードバック', '의견 보내기', 'Feedback');
   const LS = pick('赞助支持', '贊助支持', '支援する', '후원하기', 'Support us');
   const LQ = pick('觉得好玩、发现 bug，或有什么想法？', '覺得好玩、發現 bug，或有什麼想法？', '楽しかった？バグや意見があればどうぞ。', '재미있었나요? 버그나 의견이 있으면 알려 주세요.', 'Enjoyed it, found a bug, or have an idea?');
@@ -25,12 +25,12 @@
   const q = /^[a-z0-9_-]{2,32}$/.test(id) ? '?from=' + id : '';
   function go() {
     const dark = me && me.dataset.theme === 'dark';
-    const fg = dark ? '#c9a45a' : '#0e6b74', bg = dark ? 'rgba(20,17,14,.85)' : 'rgba(255,255,255,.85)', bd = dark ? '#3a3226' : 'rgba(14,107,116,.28)';
+    const fg = dark ? '#c79743' : '#0e6b74', bg = dark ? 'rgba(20,17,14,.85)' : 'rgba(255,255,255,.85)', bd = dark ? '#3a3226' : 'rgba(14,107,116,.28)';
     const css = document.createElement('style');
     css.textContent = `.wjhome{display:inline-flex;align-items:center;gap:5px;margin-left:10px;padding:4px 11px;border-radius:999px;font:600 13px/1.4 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;text-decoration:none;white-space:nowrap;
       background:${bg};color:${fg};border:1px solid ${bd};flex:none}
       .wjhome:hover{background:${dark ? '#211d19' : '#fff'};border-color:currentColor}
-      .wjhome svg{width:14px;height:14px;fill:currentColor}
+      .wjhome svg{width:19px;height:18px;fill:currentColor}
       .wjhome.fix{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;margin:0;box-shadow:0 2px 10px rgba(0,0,0,.18)}
       @media (max-width:520px){.wjhome:not(.fix) .t{display:none}.wjhome:not(.fix){padding:5px 7px;margin-left:6px}}
       .wjsup2{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:28px auto 18px;padding:0 16px calc(env(safe-area-inset-bottom) + 8px);font:14px/1.5 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:${dark ? '#8f8a84' : '#5b6b70'}}
@@ -41,7 +41,7 @@
     document.head.appendChild(css);
     const a = document.createElement('a');
     a.className = 'wjhome'; a.href = HOME + SQ; a.title = L; a.setAttribute('aria-label', L);
-    a.innerHTML = '<svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg><span class="t"></span>';
+    a.innerHTML = '<svg class="wm" viewBox="0 0 575 539" aria-hidden="true"><path d="M12 138L163.5 138L221.7 224L195 262.5L139 179.5L79 179.5L157 344L287.5 156L418 344L496 179.5L436 179.5L380 262.5L353.3 224L411.5 138L563 138L379.7 527L242.3 324.7L268.7 287L373.5 440L396.5 389.5L287.5 231.5L178.5 389.5L202 440L251.7 367L278 405L195.3 527ZM287.5 11.5C289.9 48.7 304.8 64.5 340 67C304.8 69.5 289.9 85.3 287.5 122.5C285.1 85.3 270.2 69.5 235 67C270.2 64.5 285.1 48.7 287.5 11.5Z"/></svg><span class="t"></span>';
     a.querySelector('.t').textContent = L;
     const after = me && me.dataset.after && document.querySelector(me.dataset.after);
     if (after) after.insertAdjacentElement('afterend', a); else { a.classList.add('fix'); if (D.corner === 'right') { a.style.left = 'auto'; a.style.right = '12px'; } document.body.appendChild(a); }
@@ -58,7 +58,7 @@
     row.append(sp, mk(HOME + q + '#feedback', '<svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg>', LF), mk(HOME + q + '#sponsor', '<svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><path d="M10 2v2" /><path d="M14 2v2" /><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" /><path d="M6 2v2" /></svg>', LS));
     document.body.appendChild(row);
     // 12-21 v6：頁尾列後面接「官方 Threads／X」（social.js，帳號只在那個檔改）
-    const s = document.createElement('script'); s.src = HOME + 'social.js?v=1'; if (dark) s.dataset.theme = 'dark'; else s.dataset.theme = 'light'; document.head.appendChild(s);
+    const s = document.createElement('script'); s.src = HOME + 'social.js?v=2'; if (dark) s.dataset.theme = 'dark'; else s.dataset.theme = 'light'; document.head.appendChild(s);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 

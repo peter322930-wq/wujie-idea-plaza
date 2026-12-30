@@ -68,49 +68,61 @@
     background:rgba(20,17,14,.92);border:1px solid #3a3226;border-radius:999px;padding:3px 6px;font:600 13px/1 system-ui,sans-serif;color:#cfc8bf;
     box-shadow:0 4px 18px rgba(0,0,0,.4);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
     .wjbar button,.wjbar a{background:none;border:0;color:inherit;font:inherit;display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 8px;border-radius:999px;cursor:pointer;text-decoration:none}
-    .wjbar button:hover,.wjbar a:hover{background:rgba(201,164,90,.15)}
+    .wjbar button:hover,.wjbar a:hover{background:rgba(199,151,67,.15)}
     .wjbar svg{width:16px;height:16px;fill:currentColor}
-    .wjbar .on{color:#c9a45a}.wjbar a{color:#c9a45a}
+    .wjbar .wm{width:21px;height:20px}.wjrec .home .wm{width:44px;height:41px;fill:currentColor}
+    .wjbar .on{color:#c79743}.wjbar a{color:#c79743}
     .wjbar .x{padding:0 6px;color:#8f8a84}
-    .wjtoast{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;background:#181512;color:#fff;border:1px solid #c9a45a;border-radius:12px;padding:10px 14px;font:14px/1.5 system-ui,sans-serif;max-width:88vw;text-align:center}
-    @media (max-width:400px){.wjbar .h{display:none}}
+    .wjtoast{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;background:#181512;color:#fff;border:1px solid #c79743;border-radius:12px;padding:10px 14px;font:14px/1.5 system-ui,sans-serif;max-width:88vw;text-align:center}
+    @media (max-width:480px){.wjbar .h{display:none}}
     body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
     .wjrec{max-width:820px;margin:44px auto 0;padding:0 20px}
     .wjrec h2{font-size:18px;margin:0 0 12px}
     .wjrec .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
     .wjrec a{display:grid;gap:4px;align-content:start;background:var(--surface,#181512);border:1px solid var(--line,#2a2520);border-radius:12px;padding:14px;color:var(--ink,#fff);text-decoration:none}
-    .wjrec a:hover,.wjrec a:focus-visible{border-color:#c9a45a;outline:none}
-    .wjrec i{font-style:normal;font-size:22px;color:#c9a45a;line-height:1}.wjrec b{font-size:15px}.wjrec span{color:#8f8a84;font-size:13px;line-height:1.5}
-    .wjrec a.home{border-style:dashed;color:#c9a45a;align-content:center;text-align:center}
+    .wjrec a:hover,.wjrec a:focus-visible{border-color:#c79743;outline:none}
+    .wjrec i{font-style:normal;font-size:22px;color:#c79743;line-height:1}.wjrec b{font-size:15px}.wjrec span{color:#8f8a84;font-size:13px;line-height:1.5}
+    .cv{position:relative;display:grid;place-items:center;aspect-ratio:16/10;overflow:hidden;border-radius:8px;background:#14110d;font-style:normal}
+    .cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;margin:0;max-width:none}
+    .wjrec .cv{margin-bottom:6px}.wjrec .cv i{font-size:34px}
+    @media (max-width:520px){.wjrec .g{grid-template-columns:repeat(2,minmax(0,1fr))}.wjrec a{padding:10px}.toolgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.toolgrid a{padding:10px}}
+    .wjfind .cv{width:64px;grid-row:span 2;border-radius:8px}
+    .wjrec a.home{border-style:dashed;color:#c79743;align-content:center;text-align:center}
+    .wjask{max-width:780px;margin:44px auto 0;padding:18px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;background:var(--surface,#181512);border:1px solid var(--line,#2a2520);border-radius:12px;color:var(--ink,#fff);line-height:1.6;text-align:left}
+    .wjask div{flex:1 1 260px;min-width:0}.wjask b{display:block;font-size:17px}.wjask span{display:block;color:#8f8a84;font-size:14px}
+    .wjask a{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:12px;background:#c79743;color:#120d06;font-weight:800;font-size:15px;text-decoration:none;white-space:nowrap}
+    .wjask a:hover,.wjask a:focus-visible{filter:brightness(1.1)}
+    @media (max-width:820px){.wjask{margin-left:20px;margin-right:20px}}
     .wjsup{max-width:820px;margin:28px auto 0;padding:0 20px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
     .wjsup p{margin:0 auto 0 0;color:#8f8a84;font-size:14px;line-height:1.5}
     .wjsup a{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line,#3a3226);background:var(--surface,#181512);color:var(--ink,#fff);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
-    .wjsup a:hover,.wjsup a:focus-visible{border-color:#c9a45a;outline:none}
-    .wjsup a.sp{border-color:#c9a45a;color:#c9a45a}
-    .wjfind{position:fixed;right:12px;bottom:calc(60px + env(safe-area-inset-bottom));z-index:9999;width:min(380px,calc(100vw - 24px));box-sizing:border-box;background:rgba(20,17,14,.97);border:1px solid #3a3226;border-radius:14px;padding:10px;
+    .wjsup a:hover,.wjsup a:focus-visible{border-color:#c79743;outline:none}
+    .wjsup a.sp{border-color:#c79743;color:#c79743}
+    .wjfind{position:fixed;right:12px;bottom:calc(60px + env(safe-area-inset-bottom));z-index:9999;width:min(380px,calc(100vw - 24px));box-sizing:border-box;background:rgba(20,17,14,.97);border:1px solid #3a3226;border-radius:12px;padding:10px;
       box-shadow:0 8px 28px rgba(0,0,0,.5);font:14px/1.5 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#cfc8bf;text-align:left}
     .wjfind[hidden]{display:none}
     .wjfind input{width:100%;box-sizing:border-box;background:#181512;color:#fff;border:1px solid #3a3226;border-radius:999px;padding:9px 14px;font:inherit;font-size:16px;margin:0}
-    .wjfind input:focus{outline:2px solid #c9a45a;outline-offset:1px}
+    .wjfind input:focus{outline:2px solid #c79743;outline-offset:1px}
     .wjfind .r{display:grid;gap:2px;margin-top:6px;max-height:50vh;overflow:auto}.wjfind .r:empty{display:none}
-    .wjfind a{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;padding:8px 10px;border-radius:10px;color:#fff;text-decoration:none}
-    .wjfind a:hover,.wjfind a:focus-visible{background:rgba(201,164,90,.15);outline:none}
-    .wjfind a i{font-style:normal;font-size:20px;color:#c9a45a;grid-row:span 2;line-height:1}
+    .wjfind a{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;padding:8px 10px;border-radius:12px;color:#fff;text-decoration:none}
+    .wjfind a:hover,.wjfind a:focus-visible{background:rgba(199,151,67,.15);outline:none}
+    .wjfind a i{font-style:normal;font-size:20px;color:#c79743;grid-row:span 2;line-height:1}
     .wjfind a b{font-size:14.5px}.wjfind a span{grid-column:2;color:#8f8a84;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .wjfind a.all{display:block;color:#c9a45a;font-weight:600;text-align:center}
-    @media print{.wjbar,.wjtoast,.wjrec,.wjsup,.wjfind{display:none}}`;
+    .wjfind a.all{display:block;color:#c79743;font-weight:600;text-align:center}
+    @media print{.wjask,.wjbar,.wjtoast,.wjrec,.wjsup,.wjfind{display:none}}`;
   document.head.appendChild(css);
   const heart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.6-4.7-9.7-9.3C.8 8.4 2.9 4.8 6.5 4.8c2.1 0 3.6 1.2 5.5 3.2 1.9-2 3.4-3.2 5.5-3.2 3.6 0 5.7 3.6 4.2 6.9C19.6 16.3 12 21 12 21z"/></svg>';
   const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.7.7-5 4.6 1.4 6.7L12 17.3l-6 3.4 1.4-6.7-5-4.6 6.7-.7z"/></svg>';
-  const house = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg>';
+  // 12-30 v16：回首頁的圖示換成無界標誌（原稿 wujie-site\brand，_favicon\make.py 產生）；推薦上面加「想要別的工具？」投稿入口
+  const mark = '<svg class="wm" viewBox="0 0 575 539" aria-hidden="true"><path d="M12 138L163.5 138L221.7 224L195 262.5L139 179.5L79 179.5L157 344L287.5 156L418 344L496 179.5L436 179.5L380 262.5L353.3 224L411.5 138L563 138L379.7 527L242.3 324.7L268.7 287L373.5 440L396.5 389.5L287.5 231.5L178.5 389.5L202 440L251.7 367L278 405L195.3 527ZM287.5 11.5C289.9 48.7 304.8 64.5 340 67C304.8 69.5 289.9 85.3 287.5 122.5C285.1 85.3 270.2 69.5 235 67C270.2 64.5 285.1 48.7 287.5 11.5Z"/></svg>';
   const mag = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5l5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
   const bar = document.createElement('div');
   bar.className = 'wjbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', '按讚和收藏');
   const s = { l: 0, sN: 0, liked: false, faved: false };
   function draw() {
-    bar.innerHTML = `<button type="button" data-k="find" aria-label="搜尋創意廣場">${mag}</button><button type="button" data-k="like" class="${s.liked ? 'on' : ''}" aria-pressed="${s.liked}" aria-label="按讚（目前 ${s.l}）">${heart}${fmt(s.l)}</button>
+    bar.innerHTML = `<button type="button" data-k="find" aria-label="搜尋無界創意工作室">${mag}</button><button type="button" data-k="like" class="${s.liked ? 'on' : ''}" aria-pressed="${s.liked}" aria-label="按讚（目前 ${s.l}）">${heart}${fmt(s.l)}</button>
       <button type="button" data-k="star" class="${s.faved ? 'on' : ''}" aria-pressed="${s.faved}" aria-label="收藏（目前 ${s.sN}）">${star}${fmt(s.sN)}</button>
-      <a href="${HOME}#w/${id}">介紹・留言</a><a href="${HOME}" aria-label="回創意廣場">${house}<span class="h">創意廣場</span></a><button type="button" class="x" data-k="hide" aria-label="收起來">×</button>`;
+      <a href="${HOME}#w/${id}">介紹・留言</a><a href="${HOME}" aria-label="回無界創意工作室">${mark}<span class="h">無界創意工作室</span></a><button type="button" class="x" data-k="hide" aria-label="收起來">×</button>`;
   }
   let tt;
   function toast(html, ms = 2600) {
@@ -130,7 +142,7 @@
         let fresh = false;
         if (!s.faved && !code) { code = (await call({ op: 'newcode' })).code; ls.set('wj_code', code); fresh = true; }
         const r = await call({ op: 'star', id, code, on: !s.faved }); s.sN = r.s; s.faved = !!r.on;
-        toast(fresh ? `已收藏！收藏碼 <b>${code}</b>，在創意廣場「我的收藏」可以找回。` : s.faved ? '已加進我的收藏' : '已從收藏移除', fresh ? 6000 : 2200);
+        toast(fresh ? `已收藏！收藏碼 <b>${code}</b>，在無界創意工作室「我的收藏」可以找回。` : s.faved ? '已加進我的收藏' : '已從收藏移除', fresh ? 6000 : 2200);
       }
     } catch (er) { toast(String(er.message).replace(/[<>&]/g, '')); }
     draw();
@@ -152,7 +164,7 @@
     if (find) { find.hidden = !find.hidden; if (!find.hidden) find.querySelector('input').focus(); return; }
     find = document.createElement('div');
     find.className = 'wjfind'; find.setAttribute('role', 'search');
-    find.innerHTML = '<input type="search" placeholder="想找什麼？例如：壓縮照片、記帳、小遊戲" aria-label="搜尋創意廣場" enterkeyhint="search" autocomplete="off"><div class="r" aria-live="polite"></div>';
+    find.innerHTML = '<input type="search" placeholder="想找什麼？例如：壓縮照片、記帳、小遊戲" aria-label="搜尋無界創意工作室" enterkeyhint="search" autocomplete="off"><div class="r" aria-live="polite"></div>';
     document.body.appendChild(find);
     const inp = find.querySelector('input'), out = find.querySelector('.r');
     find.addEventListener('keydown', (e) => {   // 不讓遊戲頁把打字當成操作
@@ -168,11 +180,25 @@
       const q = inp.value.trim();
       if (!q || !window.wjSearch) { out.innerHTML = ''; return; }
       const hit = window.wjSearch.rank(q, all, pop);
-      out.innerHTML = hit.slice(0, 5).map((w) => `<a href="${esc(w.url)}"${/^https:\/\/wujiegames\.com\//.test(w.url) ? '' : ' target="_blank" rel="noopener"'}><i>${w.icon}</i><b>${esc(w.title)}</b><span>${esc(w.tagline)}</span></a>`).join('')
-        + `<a class="all" href="${HOME}?q=${encodeURIComponent(q)}">${hit.length ? '在創意廣場看全部結果 →' : '這裡沒找到，到創意廣場再找找或許願 →'}</a>`;
+      out.innerHTML = hit.slice(0, 5).map((w) => `<a href="${esc(w.url)}"${/^https:\/\/wujiegames\.com\//.test(w.url) ? '' : ' target="_blank" rel="noopener"'}>${cv(w)}<b>${esc(w.title)}</b><span>${esc(w.tagline)}</span></a>`).join('')
+        + `<a class="all" href="${HOME}?q=${encodeURIComponent(q)}">${hit.length ? '在無界創意工作室看全部結果 →' : '這裡沒找到，到無界創意工作室再找找或許願 →'}</a>`;
     };
     inp.addEventListener('input', show);
     show();
+  }
+  // 封面小圖（12-30）：疊在備用圖示上面，載不到就拿掉、露出圖示
+  const cv = (w) => `<em class="cv"><i>${w.icon}</i>${w.img ? `<img src="${esc(w.img)}" width="640" height="400" alt="${esc(w.cover.alt)}" loading="lazy" decoding="async">` : ''}</em>`;
+  document.addEventListener('error', (e) => { const t = e.target; if (t.tagName === 'IMG' && t.parentNode && t.parentNode.className === 'cv') t.remove(); }, true);
+  // 用完工具之後的下一步：告訴我們還想要什麼（連到創意投稿）
+  function ask(all) {
+    const self = all.find((w) => w.id === id), tool = self && self.cat === 'tool';
+    const box = document.createElement('section');
+    box.className = 'wjask'; box.setAttribute('aria-label', '投稿點子');
+    box.innerHTML = tool
+      ? `<div><b>想要別的工具？</b><span>告訴我你想做什麼，挑中的就做出來，免費給大家用。</span></div><a href="${HOME}#submit">說說你的想法</a>`
+      : `<div><b>有想玩、想看的東西？</b><span>說說你的想法，挑中的就做出來，署名是你的。</span></div><a href="${HOME}#submit">說說你的想法</a>`;
+    const at = document.querySelector('.wjrec') || document.querySelector('.wjsup');
+    at.parentNode.insertBefore(box, at);
   }
   async function rec(cnt) {
     if (me.dataset.rec === 'off') return;
@@ -186,8 +212,8 @@
     if (!pick.length) return;
     const box = document.createElement('section');
     box.className = 'wjrec'; box.setAttribute('aria-label', '你可能也喜歡');
-    box.innerHTML = `<h2>你可能也喜歡</h2><div class="g">${pick.map((w) => `<a href="${esc(w.url)}"${/^https:\/\/wujiegames\.com\//.test(w.url) ? '' : ' target="_blank" rel="noopener"'}><i>${w.icon}</i><b>${esc(w.title)}</b><span>${esc(w.tagline)}</span></a>`).join('')}
-      <a class="home" href="${HOME}"><i><svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></svg></i><b>逛創意廣場 →</b><span>更多免費工具、小遊戲和大家的點子</span></a></div>`;
+    box.innerHTML = `<h2>你可能也喜歡</h2><div class="g">${pick.map((w) => `<a href="${esc(w.url)}"${/^https:\/\/wujiegames\.com\//.test(w.url) ? '' : ' target="_blank" rel="noopener"'}>${cv(w)}<b>${esc(w.title)}</b><span>${esc(w.tagline)}</span></a>`).join('')}
+      <a class="home" href="${HOME}"><i>${mark}</i><b>逛無界創意工作室 →</b><span>更多免費工具、小遊戲和大家的點子</span></a></div>`;
     const at = document.querySelector('.wjsup') || document.querySelector('footer');
     if (at) at.parentNode.insertBefore(box, at); else document.body.appendChild(box);
   }
@@ -200,7 +226,7 @@
     const ft = document.querySelector('footer');
     if (ft) ft.parentNode.insertBefore(box, ft); else document.body.appendChild(box);
     // 12-21 v9：意見回饋列後面接「官方 Threads／X」（social.js，帳號只在那個檔改）
-    const s = document.createElement('script'); s.src = '/intro/ideas/social.js?v=1'; s.dataset.theme = 'dark'; document.head.appendChild(s);
+    const s = document.createElement('script'); s.src = '/intro/ideas/social.js?v=2'; s.dataset.theme = 'dark'; document.head.appendChild(s);
   }
   async function start() {
     support();
@@ -215,6 +241,7 @@
       if (code && r.codeok) s.faved = (r.fav || []).includes(id); else if (code && !r.codeok) { code = ''; ls.set('wj_code', ''); }
     } catch (e) {}
     draw(); document.body.appendChild(bar);
+    ask(await loadWorks());
     rec(counts);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

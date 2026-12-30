@@ -12,10 +12,12 @@ class H(http.server.SimpleHTTPRequestHandler):
         if p.startswith("/intro/"):
             p = p[len("/intro"):]
         first = p.strip("/").split("/")[0]
-        if first == "tools":
+        if first in ("tools", "about", "games"):
             p = "/ideas" + p
         elif first and os.path.isdir(os.path.join(TOOLS, first)):
             p = "/ideas/tools" + p
+        elif first and os.path.isdir(os.path.join(SITE, "ideas", "works", first)):
+            p = "/ideas/works" + p
         return os.path.join(SITE, *[x for x in p.split("/") if x and x != ".."])
 
     def log_message(self, *a):
@@ -23,4 +25,5 @@ class H(http.server.SimpleHTTPRequestHandler):
 
 
 port = int(sys.argv[1]) if len(sys.argv) > 1 else 8773
+http.server.ThreadingHTTPServer.request_queue_size = 128
 http.server.ThreadingHTTPServer(("127.0.0.1", port), H).serve_forever()

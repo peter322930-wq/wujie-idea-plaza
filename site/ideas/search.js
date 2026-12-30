@@ -7,6 +7,8 @@
 (() => {
   'use strict';
   const KW = {
+    renhua: '講人話 說人話 廢話 廢話產生器 幹話 官腔 發言人 記者會 鴨子 梗圖 搞笑 藉口 不想加班 狗屁不通 讲人话 废话 废话生成器 发言人 记者会 梗图 nonsense bullshit generator press conference duck meme funny excuse 記者会 言い訳 ミーム 헛소리 기자회견 오리 밈 변명',
+    feihua: '廢話 廢話產生器 廢話生成器 廢話包裝機 官腔 幹話 公告 業配 翻譯官 人話翻譯 測驗 潛台詞 搞笑 狗屁不通 废话 废话生成器 官腔 套话 测验 潜台词 bullshit corporate jargon generator translator quiz funny 建前 本音 クイズ 헛소리 속마음 퀴즈',
     abyss: '肉鴿 射擊 打怪 地下城 闖關 彈幕 動作 手機遊戲 网页游戏 射击 roguelike roguelite shooter dungeon action bullet ローグライク シューティング ダンジョン 로그라이크 슈팅 던전',
     othello: '翻轉棋 奧賽羅 棋類 下棋 對戰 雙人 連線 桌遊 黑白棋 翻转棋 reversi othello board game chess multiplayer オセロ リバーシ ボードゲーム 오델로 리버시 보드게임',
     decide: '決策 選擇困難 選擇障礙 猶豫 抉擇 利弊 優缺點 事前驗屍 决策 选择 decision checklist premortem pros cons choose 意思決定 チェックリスト 결정 체크리스트',
@@ -23,7 +25,7 @@
     color: '顏色 色碼 調色 配色 選色 取色 對比 無障礙 颜色 色码 color colour hex rgb hsl cmyk picker converter contrast palette カラーコード 色 変換 색상 컬러 코드',
     timestamp: '時間戳 時間 日期 轉換 unix 毫秒 時區 时间戳 日期 timestamp epoch unix time date converter タイムスタンプ 日時 変換 타임스탬프 시간 변환',
     json: '格式化 排版 美化 壓縮 驗證 檢查 語法 格式化 json formatter validator beautify minify pretty lint 整形 フォーマット 検証 포맷 정리 검증',
-    unit: '單位 換算 公分 英吋 公斤 磅 坪 台斤 甲 攝氏 華氏 公里 英里 单位换算 unit converter convert length weight temperature inch cm kg lb 単位 変換 換算 단위 변환 환산 평',
+    unit: '單位 換算 價錢 價格 金價 單價 多少錢 商品價錢 價格換算 每公斤 price per unit 价钱 价格 単価 価格 가격 단가 公分 英吋 公斤 磅 坪 台斤 甲 攝氏 華氏 公里 英里 单位换算 unit converter convert length weight temperature inch cm kg lb 単位 変換 換算 단위 변환 환산 평',
     qr: '二維碼 條碼 QR碼 行動條碼 製作 產生 wifi 名片 二维码 生成 qr qrcode code generator maker barcode QRコード 作成 QR코드 만들기',
     qrscan: '二維碼 掃描 掃碼 讀取 解析 辨識 條碼 相機 二维码 扫描 扫码 qr qrcode scanner reader scan decode QRコード 読み取り スキャン QR코드 스캔 리더',
     markdown: 'md 排版 轉換 語法 筆記 部落格 預覽 markdown html converter preview editor マークダウン 変換 마크다운 변환',
@@ -37,6 +39,7 @@
   between: '一筆之間 一筆 畫線 畫畫 火柴人 物理 解謎 益智 橋 斜坡 落石 墨水 沙盒 小遊戲 一笔之间 画线 火柴人 物理 解谜 益智 沙盒 小游戏 between the lines draw line physics puzzle stick figure stickman bridge sandbox game 一筆 線を描く 棒人間 物理パズル 한 획 선 그리기 막대 인간 물리 퍼즐',
     beai: '今天我當AI 當AI 扮AI 假裝AI 真人 AI 人工智慧 聊天 匿名 陌生人 問答 問問題 回答 猜身分 圖靈測試 面具 角色扮演 当AI 人工智能 匿名聊天 图灵测试 be the ai pretend ai human or ai turing test anonymous chat strangers roleplay ask ai AIになる 匿名チャット チューリングテスト AI になりきり AI 되기 익명 채팅 튜링 테스트',
     myshare: '領取 領錢 發錢 國債 國債鐘 債務 負債 每人負擔 惡搞 梗 時事 馬斯克 SpaceX 普發 好康 领取 国债 债务 恶搞 national debt per capita satire parody joke claim share musk taiwan 国の借金 一人あたり パロディ ネタ 국가부채 1인당 패러디',
+    museum: '萬象博物館 博物館 數位博物館 藏品 圖鑑 展覽 文物 古物 恐龍 化石 青銅器 名畫 藝術 歷史 太空 探測器 老電腦 加密貨幣 比特幣 百科 知識 時間軸 万象博物馆 博物馆 数字博物馆 藏品 图鉴 文物 恐龙 化石 青铜器 名画 历史 百科 museum digital museum collection encyclopedia artifacts dinosaur fossil history art timeline 博物館 デジタル博物館 図鑑 恐竜 化石 歴史 박물관 디지털 박물관 도감 공룡 화석 역사',
     wishwell: '許願許願池 祈願 祈福 願望 祝福 投幣 硬幣 噴泉 星願 語錄 心情 療癒 放鬆 迷茫 焦慮 平安 小卡 许愿 许愿池 祈福 愿望 治愈 wish wishing well fountain coin blessing make a wish healing calm quote 願い事 願いの泉 祈り コイン 癒し 소원 소원의 샘 기도 동전 힐링',
     budget: '記帳 理財 存錢 預算 薪水 收入 支出 花費 儲蓄 投資 退休 財富自由 緊急預備金 631 记账 理财 存钱 预算 budget money finance saving savings salary expense fire retirement calculator 家計簿 貯金 予算 節約 가계부 저축 예산 재테크',
     pdf: '合併 分割 拆分 轉檔 轉圖片 圖片轉pdf 壓縮pdf 掃描 jpg png heic 文件 合并 拆分 转换 pdf merge split combine compress convert image jpg to 結合 分割 変換 圧縮 병합 분할 변환 압축',

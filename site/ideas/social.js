@@ -1,6 +1,6 @@
 /* 無界官方社群連結（12-21 主人）：Threads、X 圖示按鈕，旁邊標「官方」。換帳號、加平台只改下面 LINKS。
  * 誰會載入：works/bar.js（頁尾意見回饋列後面自動加）、home_btn.js（外部頁的頁尾列後面自動加）；
- *   其他頁面自己加一行：<script src="/intro/ideas/social.js?v=1" data-after="<CSS 選擇器>" data-theme="dark" defer></script>
+ *   其他頁面自己加一行：<script src="/intro/ideas/social.js?v=2" data-after="<CSS 選擇器>" data-theme="dark" defer></script>
  *   data-after＝排在哪個元素後面（沒寫：排在意見回饋列後面，再沒有就放頁面最底下）；data-theme="dark" 深色底用。
  * 語言跟著 wj_lang（換語言頁面會重新整理）；圖示是 Simple Icons（CC0）。 */
 (() => {
@@ -26,9 +26,9 @@
     css.textContent = `.wjsoc{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:14px auto 18px;padding:0 16px;font:14px/1.5 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:${sub}}
       .wjsoc .l{margin-right:2px}
       .wjsoc a{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border-radius:999px;text-decoration:none;font-weight:600;background:${bg};color:${fg};border:1px solid ${bd};white-space:nowrap}
-      .wjsoc a:hover,.wjsoc a:focus-visible{border-color:#c9a45a;outline:none}
+      .wjsoc a:hover,.wjsoc a:focus-visible{border-color:#c79743;outline:none}
       .wjsoc svg{width:16px;height:16px;fill:currentColor;flex:none}
-      .wjsoc .o{font-size:12px;font-weight:700;padding:1px 6px;border-radius:999px;background:#c9a45a;color:#14110e}
+      .wjsoc .o{font-size:12px;font-weight:700;padding:1px 6px;border-radius:999px;background:#c79743;color:#14110e}
       @media print{.wjsoc{display:none}}`;
     document.head.appendChild(css);
     const row = document.createElement('div');

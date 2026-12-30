@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script>if(location.hostname==="wujiegames.com"&&location.pathname.indexOf("/intro/ideas/works/renhua")===0)location.replace("/renhua/"+location.search+location.hash)</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>講人話！廢話產生器＋真話翻譯機｜無界創意工作室</title>
+<meta name="description" content="輸入一句話，發言鴨替你開記者會，用一整篇官腔把它包起來；再按一下，逼牠講人話，還能存成梗圖。">
+<meta name="theme-color" content="#ffda32">
+<link rel="canonical" href="https://wujiegames.com/renhua/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="無界創意工作室">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://wujiegames.com/renhua/">
+<meta property="og:title" content="講人話！廢話產生器＋真話翻譯機｜無界創意工作室">
+<meta property="og:description" content="發言鴨替你開記者會，再逼牠講人話。打一句話就能玩，還能存成梗圖。">
+<meta name="twitter:title" content="講人話！廢話產生器＋真話翻譯機｜無界創意工作室">
+<meta name="twitter:description" content="發言鴨替你開記者會，再逼牠講人話。打一句話就能玩，還能存成梗圖。">
+<meta property="og:image" content="https://wujiegames.com/intro/ideas/og/renhua.jpg?v=20261230b">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="穿西裝打領帶的發言鴨站在一排麥克風前面流汗，下面是記者和牠的真話對答">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wujiegames.com/intro/ideas/og/renhua.jpg?v=20261230b">
+<meta name="twitter:image:alt" content="穿西裝打領帶的發言鴨站在一排麥克風前面流汗，下面是記者和牠的真話對答">
+<script src="/intro/ideas/i18n.js?v=73" data-pack="renhua"></script>
+<link rel="icon" href="/intro/ideas/icon/favicon-32.png?v=2" sizes="32x32" type="image/png"><link rel="icon" href="/intro/ideas/icon/favicon-192.png?v=2" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/intro/ideas/icon/apple-touch-icon.png?v=2">
+<style>
+:root{--ink:#191815;--paper:#fffef9;--gold:#ffda32;--red:#f64332;--accent:var(--gold);--font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{min-height:100vh;margin:0;color:var(--ink);background:radial-gradient(#dfd9c8 .85px,transparent 1px) 0 0/8px 8px,#faf6e9;font:16px/1.6 var(--font);-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0;min-height:44px;font-weight:800;background:none;border:none;-webkit-tap-highlight-color:transparent;cursor:pointer;touch-action:manipulation;transition:box-shadow .13s,transform .13s,background .13s}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #255dc9;outline-offset:3px}
+button svg,.icon{width:1.2em;height:1.2em;flex:none;vertical-align:middle}
+h1,h2,p{margin:0}
+::selection{background:#ffe267;color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mast{position:relative;isolation:isolate;overflow:hidden;background-color:#ffda33;border-bottom:4px solid var(--ink)}
+.mast::before,.mast::after{position:absolute;content:"";inset:0;pointer-events:none;z-index:-1}
+.mast::before{background:repeating-conic-gradient(from 6deg at 57% 73%,#ffeb6177 0deg 6deg,transparent 6.2deg 18deg),linear-gradient(120deg,#ffcc22,#ffdc36 40%,#ffd12d)}
+.mast::after{background:radial-gradient(#dd8115 1.7px,transparent 2px) 0 0/8px 8px;mask-image:linear-gradient(120deg,#000b,transparent 25%,transparent 76%,#000b),linear-gradient(8deg,#0007,transparent 30%);-webkit-mask-image:linear-gradient(120deg,#000b,transparent 25%,transparent 76%,#000b),linear-gradient(8deg,#0007,transparent 30%);transform:rotate(-4deg) scale(1.6);opacity:.69}
+.hero{position:relative;width:min(calc(100% - 44px),1060px);aspect-ratio:1060/304;margin:auto}
+.identity{position:absolute;width:47%;top:50%;left:0;transform:translateY(-49%) rotate(-4deg);text-align:center;z-index:1}
+#wordmark{width:100%;display:block;overflow:visible}
+.ribbon{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.7em;color:white;line-height:1.35;font-size:clamp(17px,1.7vw,22px);font-weight:900;letter-spacing:.06em;background:var(--ink);padding:.24em 1.1em .32em;transform:skew(-10deg);margin:-.2em 0 0 -.3em}
+.ribbon b{transform:skew(10deg);white-space:nowrap}
+.ribbon i{font:900 1.35em/1 Arial;color:var(--gold)}
+.ribbon::before,.ribbon::after{content:"";position:absolute;top:0;bottom:0;width:16px;background:linear-gradient(90deg,var(--ink) 0 4px,transparent 4px 9px,var(--ink) 9px);left:-21px}
+.ribbon::after{left:auto;right:-21px;transform:scaleX(-1)}
+#duck{position:absolute;bottom:-4px;right:-1%;width:53.1%;overflow:visible}
+.accents{position:absolute;top:0;left:-12%;width:124%;height:100%;overflow:visible;pointer-events:none}
+main{width:min(1056px,calc(100% - 72px));margin:36px auto 0;display:grid;align-items:start;grid-template-columns:minmax(0, .86fr) minmax(0,1.14fr);gap:28px}
+.box{background:var(--paper);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);border-radius:16px;min-width:0}
+.composer{padding:25px 26px 27px}
+h2,.heading{display:flex;align-items:center;font-size:23px;font-weight:900;line-height:1.4}
+h2{gap:10px}
+h2 label{display:flex;align-items:center;gap:7px}
+.formhead{display:flex;align-items:center;justify-content:space-between;margin:-6px 0 10px}
+#length{gap:7px;font-size:14px;white-space:nowrap;font-weight:700}
+.switch{display:flex;align-items:center;width:36px;height:21px;padding:2px;border:2px solid var(--ink);border-radius:30px;background:#eeece4}
+.switch::before{content:"";width:13px;height:13px;border-radius:50%;background:var(--ink);transition:transform .18s}
+#length[aria-checked=true] .switch{background:var(--gold)}
+#length[aria-checked=true] .switch::before{transform:translateX(15px)}
+h2 span{position:relative;isolation:isolate}
+h2 span::after{content:"";position:absolute;z-index:-1;left:-2px;right:1px;bottom:2px;height:.43em;transform:rotate(-2deg) skew(-15deg);background:var(--gold)}
+.editor{position:relative}
+#topic{display:block;width:100%;height:58px;font-size:19px;background:white;border:2px solid var(--ink);font-weight:600;border-radius:10px;padding:0 49px 0 15px;box-shadow:inset 0 3px 0 #efede7}
+#topic::placeholder{color:#7c786f;font-size:16px}
+#clear{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;color:#756f65}
+#clear svg{width:21px;height:21px}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:10px 0 4px;font-weight:800;font-size:15px}
+.textbtn{gap:5px;font-size:14px;min-height:44px;font-weight:700;color:#544f48}
+.textbtn svg{width:17px;height:17px;stroke-width:2.2}
+.samples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}
+.samples button{font-size:15px;line-height:1.25;background:#fff;border:1.7px solid #2a2824;border-radius:9px;font-weight:700;white-space:nowrap;min-height:44px;box-shadow:0 2px 0 #211f1c}
+.samples button[aria-pressed=true]{background:#ffdf45;box-shadow:0 2px 0 var(--ink);border-color:var(--ink);font-weight:900}
+.primary,.secondary,.savebtn{width:100%;border-radius:10px;border:2.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);min-height:57px;position:relative;font-size:21px;font-weight:900;letter-spacing:.04em}
+.primary{color:white;background:var(--red);margin-top:24px;gap:11px;text-shadow:0 1px 1px #b22f19}
+.primary svg{width:31px;height:31px}
+.secondary,.savebtn{background:var(--gold);gap:10px}
+.secondary .mic{width:30px;height:30px}
+.flare{width:24px!important;height:30px!important;position:absolute;left:24px}
+.flare.end{right:24px;left:auto;transform:scaleX(-1)}
+.news{scroll-margin-top:14px;overflow:hidden;display:flex;flex-direction:column;background:#fff;outline:none}
+.topline{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:white;min-height:58px;padding:0 22px;gap:8px}
+.heading{gap:12px;font-size:20px}
+.live{background:var(--red);display:inline-flex;align-items:center;gap:6px;font:bold 15px/1 Arial,sans-serif;padding:6px 10px;border-radius:5px;letter-spacing:.035em}
+.live::before{content:"";width:9px;height:9px;border-radius:50%;background:white}
+.topline .textbtn{color:white;white-space:nowrap}
+.story{padding:21px 27px 27px;display:flex;flex-direction:column;justify-content:space-between;flex:auto}
+.article{font-size:17px;font-weight:500;line-height:1.85;letter-spacing:.012em;overflow-wrap:anywhere;line-break:strict}
+.article p+p{margin-top:.68em}
+.topic{font-weight:900;background:linear-gradient(transparent 57%,#ffdf49 57%,#ffdf49 96%,transparent 96%);overflow-wrap:anywhere;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.article .topic{font-size:1.06em}
+.secondary{margin-top:21px}
+.question-title{text-align:center;font-weight:900;font-size:22px;line-height:1.5;overflow-wrap:anywhere}
+#dialogue{display:grid;gap:12px;margin:20px 0 23px}
+.turn{display:flex;align-items:flex-start;gap:9px;line-height:1.5;font-size:16px;font-weight:600;animation:pop .23s ease-out both}
+.speaker{flex:none;font-size:13px;padding:3px 7px 4px;font-weight:900;transform:rotate(-3deg);border:2px solid var(--ink);background:var(--ink);color:white;border-radius:6px}
+.turn:nth-child(even) .speaker{background:#ffdc36;color:var(--ink);transform:rotate(2deg)}
+.turn p{padding-top:2px;overflow-wrap:anywhere}
+.turn:last-child{font-size:20px;font-weight:900}
+.turn:last-child .speaker{background:#cf3021}
+.turn:last-child p{color:#c52b1f}
+.article p{text-wrap:pretty}
+.turn p{text-wrap:balance;line-break:strict}
+#article bdi,#headline{white-space:pre-wrap}
+.actions{display:flex;gap:13px}
+.actions button{font-size:17px;letter-spacing:0;min-height:50px}
+.actions .back{margin:0;flex:1;background:#fff}
+.actions .savebtn{flex:1.45}
+#truth .topic{box-decoration-break:clone}
+footer{display:flex;justify-content:center;align-items:center;gap:10px;color:#686254;font-size:13px;line-height:1.5;font-weight:600;text-align:center;padding:31px 12px 23px}
+footer .sep{width:3px;height:3px;border-radius:50%;background:currentColor}
+.notice{position:fixed;z-index:5;left:50%;bottom:6vh;transform:translateX(-50%);font-size:15px;line-height:1.55;font-weight:700;max-width:90%;width:max-content;background:var(--ink);color:#fff;padding:11px 18px;border-radius:10px;pointer-events:none}
+dialog{background:var(--paper);width:min(440px,92%);border:3px solid var(--ink);padding:15px 18px 20px;box-shadow:5px 5px var(--ink);border-radius:16px;color:var(--ink)}
+dialog::backdrop{background:#171512a8}
+.modalhead{display:flex;justify-content:space-between;align-items:center;font-size:19px;font-weight:900}
+#close{width:44px}
+#preview{max-width:100%;max-height:58vh;display:block;margin:6px auto 12px;border:1px solid var(--ink);object-fit:contain}
+dialog p{text-align:center;font-size:14px;margin-bottom:10px}
+#download{font-size:18px;min-height:50px}
+@keyframes pop{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
+@media(hover:hover){
+ .primary:hover{background:#e33727}
+ .secondary:hover,.savebtn:hover,.samples button:hover{background:#ffe871}
+ .primary:hover,.secondary:hover,.savebtn:hover{box-shadow:4px 5px var(--ink);transform:translate(-1px,-2px)}
+ .textbtn:hover{text-decoration:underline;text-underline-offset:4px}
+ #clear:hover{color:var(--red)}
+ .samples button:hover{transform:translateY(-2px)}
+}
+.primary:active,.secondary:active,.samples button:active,.savebtn:active{transform:translate(2px,2px);box-shadow:0 0 var(--ink)}
+@media(min-width:901px){
+ main{align-items:stretch}
+ .composer{align-self:start}
+ .news{min-height:374px}
+ .composer{position:sticky;top:20px}
+ @media(max-height:500px){.composer{position:static}}
+}
+@media(max-width:1020px){
+ main{width:calc(100% - 52px);gap:21px;margin-top:27px}
+ .composer,.story{padding:20px}
+ .samples button{font-size:14px}
+ .article{font-size:16px;line-height:1.75}
+ .heading{font-size:19px}
+ .topline{padding:0 18px}
+}
+@media(max-width:900px){
+ main{width:min(630px,calc(100% - 48px));display:flex;flex-direction:column;gap:24px}
+ .box{width:100%}
+ .ribbon{font-size:clamp(13px,1.94vw,18px)}
+ .hero{width:96%;aspect-ratio:1060/315}
+ #duck{width:55%;right:-1%}
+ .identity{width:46%;left:1%}
+ .samples{grid-template-columns:repeat(3,1fr)}
+ .samples button{font-size:16px}
+ .story,.composer{padding:22px 24px 24px}
+ .article{font-size:17px}
+}
+@media(max-width:620px){
+ body{background-size:7px 7px}
+ .mast{border-bottom-width:3px}
+ .hero{width:100%;aspect-ratio:390/167}
+ .identity{top:46%;left:3%;width:56%;transform:translateY(-50%) rotate(-5deg)}
+ .ribbon{font-size:clamp(11px,3.16vw,16px);gap:.42em;letter-spacing:.015em;padding:.26em .54em .31em;margin-top:.25em}
+ .ribbon::before,.ribbon::after{width:8px;left:-11px;background:linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px)}
+ .ribbon::after{right:-11px;left:auto}
+ #duck{width:79%;right:-19.2%;bottom:-3.7%;transform:rotate(3deg);transform-origin:bottom}
+ #duck>g:last-child,#duck>g[transform^="translate(15 "] {display:none}
+ .accents{left:-6%;width:126%}
+ .mast::after{background-size:6px 6px;transform:rotate(-4deg) scale(1.3)}
+ main{width:calc(100% - 34px);margin:19px auto 0;gap:20px;position:relative;left:-1px}
+ .box{border-width:2.5px;border-radius:14px;box-shadow:4px 4px 0 var(--ink)}
+ .composer,.story{padding:16px 16px 19px}
+ h2{font-size:20px;gap:8px}
+ .formhead{margin:-8px 0 3px}
+ #topic{height:50px;font-size:18px}
+ .section-title{margin:3px 0 1px}
+ .samples{gap:8px 7px}
+ .samples button{font-size:clamp(13px,3.8vw,16px);min-height:44px;border-radius:8px}
+ .primary,.secondary{margin-top:17px;font-size:19px;min-height:53px}
+ .primary svg,.secondary .mic{width:27px;height:27px}
+ .topline{min-height:51px;padding:0 15px}
+ .heading{font-size:18px;gap:9px}
+ .live{font-size:13px;padding:6px 8px}
+ .article{font-size:16px;line-height:1.75}
+ .article p+p{margin-top:.58em}
+ .question-title{font-size:20px}
+ #dialogue{gap:14px;margin:18px 0 22px}
+ .speaker{font-size:13px;padding:3px 6px}
+ .turn:last-child{font-size:18px}
+ footer{gap:7px;flex-wrap:wrap;padding-top:25px}
+ .actions button{font-size:16px}
+}
+@media(max-width:359px){
+ main{width:calc(100% - 26px)}
+ .composer,.story{padding:14px 12px 16px}
+ .samples{gap:8px 5px}
+ .samples button{font-size:13px}
+ .ribbon{font-size:10px}
+ h2{font-size:18px}
+ #length{font-size:13px;gap:4px}
+ .flare{left:12px}
+ .flare.end{right:12px}
+ footer{font-size:12px}
+}
+
+@media(max-width:620px){footer .sep{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* 上架外框：頁首、多語選單、工具列區塊改成淺色底 */
+.site{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:4px 16px;background:var(--ink);color:#d8d2c4;font-size:14px;font-weight:700}
+.site a{color:var(--gold);text-decoration:none;display:inline-block;padding:8px 0}
+.site a:hover{text-decoration:underline}
+.site [data-langbox]{--surface:#191815;--ink:#fffef9;--line:#6b665b;float:none;margin:0}
+.zhonly{margin:0;padding:9px 16px;background:#fffef9;border-bottom:3px solid var(--ink);text-align:center;font-size:14px;font-weight:700}
+footer{flex-wrap:wrap}
+footer a{color:#544f48}
+.notice{bottom:calc(76px + env(safe-area-inset-bottom))}
+body .wjrec,body .wjask,body .wjsup{--surface:#fffef9;--line:#8b8474;--ink:#191815}
+body .wjrec span,body .wjask span,body .wjsup p{color:#645e51}
+body .wjsup a.sp,body .wjrec a.home{color:#7a4f00}
+body .wjsoc{color:#645e51}
+[translate="no"]{word-break:normal}
+</style>
+<!--seo:ld-->
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "講人話", "description": "輸入一句話，發言鴨替你開記者會，用一整篇官腔把它包起來；再按一下，逼牠講人話，還能存成梗圖。", "url": "https://wujiegames.com/renhua/", "applicationCategory": "EntertainmentApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript. Runs in any modern web browser.", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "datePublished": "2026-12-30", "dateModified": "2026-12-30", "inLanguage": ["zh-Hant", "zh-Hans", "en", "ja", "ko"], "author": {"@type": "Organization", "name": "無界", "url": "https://wujiegames.com/intro/ideas/"}, "isPartOf": {"@type": "WebSite", "name": "無界創意工作室", "url": "https://wujiegames.com/intro/ideas/"}, "image": "https://wujiegames.com/intro/ideas/og/renhua.jpg?v=20261230b"}</script>
+<!--/seo:ld-->
+</head>
+<body data-share-name="講人話">
+<nav class="site"><div class="tag"><a href="/intro/ideas/">無界創意工作室</a> · <a href="/games/">小遊戲</a></div><div data-langbox></div></nav>
+<p class="zhonly" id="zhonly" hidden>這個小遊戲的內容目前只有中文。</p>
+<script>if(window.WJ_LANG&&WJ_LANG.slice(0,2)!=="zh")document.getElementById("zhonly").hidden=false</script>
+<header class="mast" translate="no">
+ <div class="hero">
+ <svg class="accents" viewBox="0 0 1320 292" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="none">
+  <g fill="#181713"><path d="m48 68 50 32-40-17zm38-34 27 52-32-43zm-70 72 76 9-69 3Z"/><path d="m57 191 43-19-36 26Zm-6 24 30-19-23 24ZM618 194l63 23-9 9Zm14-22 44 15-3 7Z"/></g>
+  <path d="m-46 244 81-78-5 39 70-66-108 136 13-48zm1341-5-51-70 34 16-44-83 115 99-57-20Z" stroke="#171612" stroke-width="4" fill="#fffdf1"/>
+  <path d="M115 223q2 19 17 22-15 3-17 21-3-18-18-21 15-3 18-22ZM1272 26q3 26 26 31-23 4-26 27-4-23-26-27 22-5 26-31Z" fill="white" stroke="#191815" stroke-width="4"/>
+ </svg>
+ <div class="identity"><h1><span class="sr-only">講人話！</span><svg id="wordmark" viewBox="0 0 502 184" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+  <path id="yan" fill-rule="evenodd" d="M9 1 33 5 31 17 7 13ZM0 18H39V32H0ZM4 36H36V48H4ZM4 52H36V64H4ZM3 68H37V110H16V115H3ZM16 81V97H24V81Z"/>
+  <g id="logoLetters" fill-rule="evenodd">
+    <g transform="translate(38 24) rotate(-5 58 57)"><use href="#yan"/>
+    <path d="M51 0H67V8H83V0H99V8H111V20H99V24H109V35H99V39H113V51H40V39H51V35H42V24H51V20H40V8H51ZM67 20V24H83V20ZM67 35V39H83V35ZM67 50H83V55H109V86H114V98H109V104Q109 115 98 115H84L81 103H92Q94 103 94 101V98H58V115H43V98H38V86H43V55H67ZM58 66V71H68V66ZM82 66V71H94V66ZM58 81V86H68V81ZM82 81V86H94V81Z"/></g>
+    <path transform="translate(165 22) rotate(3 57 57)" d="M47 0H73L72 21Q76 68 119 90L102 114Q70 95 59 61Q48 95 12 115L-3 93Q48 65 47 0Z"/>
+    <g transform="translate(296 18) rotate(-4 55 55)"><use href="#yan"/><path d="M41 11Q78 9 101 0L112 17Q99 22 86 24V37H115V55H86V65H110V115H90V110H63V115H44V65H66V55H38V37H66V27L46 29ZM63 82V94H90V82Z"/></g>
+  </g>
+  <path id="bang" d="M441 11 480 15 457 87 432 84ZM443 95a16 16 0 1 1-3 32 16 16 0 1 1 3-32Z"/>
+  <g id="allLetters"><use href="#logoLetters"/><use href="#bang"/></g>
+</defs>
+<g transform="translate(10 2) skewX(-7)" stroke-linejoin="round" stroke-linecap="round">
+  <g fill="#171612" stroke="#171612"><use href="#allLetters" x="6" y="13" stroke-width="22"/><use href="#allLetters" stroke-width="22"/></g>
+  <use href="#allLetters" x="5" y="10" fill="#fb4737" stroke="#fb4737" stroke-width="15"/>
+  <use href="#allLetters" stroke="#fffef8" fill="#fffef8" stroke-width="14"/>
+  <use href="#logoLetters" fill="#171612" stroke="#171612" stroke-width="1.2"/>
+  <use href="#bang" fill="#fa4033" stroke="#171612" stroke-width="5"/>
+  <path fill="#fffef8" d="M449 19 459 20 441 68Z"/>
+</g></svg></h1>
+ <div class="ribbon"><b>廢話產生器</b><i>×</i><b>真話翻譯機</b></div></div>
+ <svg id="duck" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 610 324" fill="#fffef7" stroke="#171612" stroke-width="5.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+<defs>
+ <pattern id="screen" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(26)"><circle cx="2" cy="2" r="1.3" fill="#55607a" stroke="none"/></pattern>
+ <pattern id="blueprint" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.5" fill="#244499" stroke="none"/></pattern>
+</defs>
+<!-- Press flashes -->
+<path d="m64 109 29-2-24-43 57 31-13-39 53 83-24-11 18 39z" stroke="none" fill="#fff9cc"/>
+<path d="m96 67 45 46-15-37 26 33M83 100l46 30" stroke-width="5" fill="none"/>
+<path d="m482 250 113-104-32 63 41-8-103 72z" stroke="none"/>
+<path d="m546 234 50-26-22 31 28-5" fill="none" stroke-width="4"/>
+<path d="M30 124q4 21 23 23-19 3-23 23-2-20-21-23 18-2 21-23ZM169 18q2 18 17 20-15 3-17 18-3-15-17-18 14-3 17-20Z" stroke-width="3.7"/>
+<!-- Jacket, collar, very serious tie -->
+<path fill="#315cc4" d="M125 341q13-93 92-122l32-14 122 6q76 16 96 132Z"/>
+<path d="m167 323 39-72 53-33 96-1 65 36 21 70" stroke="none" fill="url(#blueprint)"/>
+<path fill="#8cb9fa" d="m181 247 50-24-55 57 15-24-25 13zM366 221l60 43-17-21 30 20q-24-34-73-42" stroke="none"/>
+<path d="M222 214l27-24h93l25 32-59 115h-52Z"/>
+<path fill="#d8e2f3" d="m234 216 30 87 29-42 19 19 47-57Z" stroke="none"/>
+<path d="M268 259l11-16 29 15-12 23 9 48h-41l14-48Z" fill="#fa4436" stroke-width="4.5"/>
+<path d="M278 281h18l-11 7-5 37h-13Z" fill="#ae2632" stroke="none"/>
+<path d="m220 216 50 42-23 20-29-52m65 20 26 31 54-57" fill="none" stroke-width="4.5"/>
+<path fill="#4378ec" d="m245 200-45 45 24 5-19 16 51 69-15-81Zm100 1 51 44-35 6 21 15-79 68 39-86Z"/>
+<path d="m221 266 28 46m113-45-46 50" stroke="#91befe" stroke-width="5"/>
+<!-- Head -->
+<path d="M249 52Q231 31 240 24q10-6 31 12Q264 10 277 9q12-1 20 27 17-21 28-15 9 7-7 25 74 13 82 89 2 18 13 30l-16-3q7 17 14 19l-16 4q-14 46-93 49l-15 9-3-9-18 6-7-8q-72-9-72-71-8-77 62-109Z"/>
+<path d="M333 54q62 34 44 103l13-3q-3 15-15 25l11-1q-23 42-104 42l-32 6 13 3 4 7 20-8 2 10 12-8q80-2 92-48l12-3q-9-9-12-23l12 4-8-22q-5-63-64-84" fill="#dce4ef" stroke="none"/>
+<path d="M201 110q10-26 33-35" stroke="#fff" stroke-width="9"/>
+<g stroke-width="3.8" fill="none"><path d="M208 97q21 3 34-17m32-3q17 22 43 16" stroke-width="7"/><path d="M209 86q11 3 21-6m60-6 14 8m14-20 8 22m7-17 5 21m7-14 3 15"/></g>
+<ellipse cx="226" cy="119" rx="8.6" ry="14.5" fill="#171612" stroke="none" transform="rotate(5 226 119)"/>
+<ellipse cx="291" cy="118" rx="9.2" ry="15.5" fill="#171612" stroke="none"/>
+<path stroke="#ff9685" stroke-width="5" d="m201 144 5-8m2 11 6-10m88 8 6-10m6 10 6-10m5 10 6-10"/>
+<!-- Beak -->
+<path d="M194 167q18 41 46 41 29 2 44-45Z" fill="#ff9c23"/>
+<path d="M203 162q37 79 75-4Z" fill="#66202a" stroke-width="4.5"/>
+<path d="M222 185q13-14 32 1-15 21-32-1Z" fill="#f46a70" stroke="none"/>
+<path d="M225 139q22-19 42 3 7 7 21 8 12 2 7 11-4 7-25 9-36 3-79-1-15-1-14-12 1-7 18-8 18 0 30-10Z" fill="#ffb41e" stroke-width="5"/>
+<path d="M196 155q20 2 35-11" stroke="#fff4a3" stroke-width="4"/>
+<path d="m237 143 1-1m12 0 2 1" stroke-width="4.3"/>
+<!-- Sweat -->
+<g fill="#66d6f7" stroke-width="4"><path d="M355 96q-6 12-14 23-10 18 5 21 21 4 9-44Z"/><path d="M173 77q3-32 4-38-21 27-16 36 6 8 12 2Z" transform="rotate(-27 168 67)"/><path d="M160 106Q121 98 134 85q8-6 26 21ZM386 91q6-38 25-34 19 6-25 34ZM399 102q24-17 29-7 7 14-29 7Z"/></g>
+<path d="M348 122q-5 10 1 11m51-62 6-6" fill="none" stroke="#fff" stroke-width="4"/>
+<!-- Raised wing -->
+<path d="M405 278q-18-6-30-26-11-18-16-33-8-20 1-23 9-4 28 20-9-26-7-39 4-16 16-6 6 6 19 36-3-34 6-41 14-9 17 16l1 27q9-21 21-23 18-2 4 29-6 13-9 32-3 17-11 28Z"/>
+<path d="M448 222q-1 34-36 47l25 4 11-15 6-25 4-18 9-19Z" stroke="none" fill="#dce4ef"/>
+<path d="M395 229q22 0 29 18m-18-8 3 12" stroke-width="4.5" fill="none"/>
+<path d="m395 274 56-19 11 27-54 18Z" stroke-width="4"/>
+<path d="m373 343 22-55 63-22 26 75" fill="#3465d5"/>
+<path d="M449 280l-43 14-8 29 14-20Z" fill="#99c6ff" stroke="none"/>
+<path d="m465 163 13-19m-1 32 18-9" stroke-width="4"/>
+<!-- Phone on the left -->
+<g transform="translate(15 216) rotate(-22)">
+ <rect width="66" height="137" rx="10" fill="#181817"/>
+ <rect x="6" y="5" width="54" height="122" rx="7" fill="#8c96aa" stroke-width="3"/>
+ <path d="M9 49 56 25v14L9 61Zm1 22 46-23v6L10 79Z" stroke="none" fill="#cfd7e5"/>
+ <rect x="9" y="9" width="32" height="37" rx="7" stroke-width="3" fill="#5f6b82"/>
+ <circle cx="19" cy="19" r="5.6" fill="#303647" stroke-width="3"/><circle cx="19" cy="35" r="5.6" fill="#303647" stroke-width="3"/><circle cx="32" cy="27" r="5.6" fill="#303647" stroke-width="3"/>
+ <path d="M31 74q8-11 16-4 6 6 0 12L31 94 17 79q-6-8 1-12 8-4 13 7Z" fill="#ffea66" stroke-width="3.5"/>
+</g>
+<!-- Ring of microphones -->
+<g transform="translate(140 217) rotate(38)">
+ <rect x="-13" y="20" width="28" height="160" rx="7" fill="#485265"/>
+ <path d="M-31 30Q-49-29-12-37 43-46 31 27L22 38h-44Z" fill="#24242a"/>
+ <path d="M-30 14q-10-47 27-47 27 2 31 20Q1-23-19 18Z" fill="#4f5464" stroke="none"/>
+ <path d="M-17-20q7-7 14-7" fill="none" stroke="#939aae" stroke-width="4"/>
+ <path d="M-30 16h62l8 9-2 40-7 13h-74V27Z" fill="#a32525"/>
+ <rect x="-43" y="26" width="72" height="52" rx="4" fill="#fc4534" stroke-width="5"/>
+ <path d="M-35 33h15m-15 5v9" fill="none" stroke="#ffaaa1" stroke-width="3"/>
+ <path d="M-15 34h17l-4 25h-11ZM-13 63h11v9h-11Z" fill="white" stroke="none"/>
+</g>
+<g transform="translate(234 274) rotate(9)">
+ <rect x="-12" y="16" width="24" height="100" fill="#454d61"/>
+ <rect x="-29" y="-42" width="58" height="75" rx="28" fill="#333744"/>
+ <rect x="-26" y="-39" width="52" height="67" rx="26" fill="url(#screen)" stroke="none"/>
+ <path d="M-19-21q5-12 17-11" stroke="#8c96aa" stroke-width="5" fill="none"/>
+ <rect x="-40" y="17" width="79" height="51" rx="3" fill="#ffd634"/>
+ <path d="m-28 27 12 20 11-20m9 0h23m-11 0v22" fill="none" stroke-width="7"/>
+</g>
+<g transform="translate(362 269) rotate(-24)">
+ <rect x="-14" y="18" width="28" height="120" fill="#687083"/>
+ <rect x="-33" y="-34" width="66" height="79" rx="30" fill="#242631"/>
+ <path d="M-28 12q-5-41 26-42Q26-30 28-6q-24-18-56 18" fill="#535c71" stroke="none"/>
+ <path d="M-19-16q7-8 16-8" stroke="#a4aec2" stroke-width="4"/>
+ <path d="M-42 15h77l9 9v48h-75l-12-8Z" fill="#244480" stroke-width="4"/>
+ <rect x="-31" y="24" width="75" height="48" rx="3" fill="#376de2" stroke-width="4"/>
+ <path d="M-21 35h30L-22 53Zm0 24L11 40 0 59Zm30 0 12-25h12L21 59Z" stroke="none"/>
+</g>
+<g transform="translate(509 225) rotate(-49)">
+ <path d="M-17 24h32l-5 166h-22Z" fill="#3e4558"/>
+ <path d="M-8 70v103" stroke="#78839b" stroke-width="4"/>
+ <rect x="-31" y="-43" width="62" height="77" rx="28" fill="#272b36"/>
+ <rect x="-28" y="-40" width="56" height="72" rx="26" fill="url(#screen)" stroke="none"/>
+ <path d="M-21-17q4-15 19-16" fill="none" stroke="#9aa2b6" stroke-width="4"/>
+ <path d="M-40 15h71l11 10v51h-68l-14-10Z" fill="#ccd1dd" stroke-width="4"/>
+ <rect x="-27" y="24" width="70" height="52" rx="4" stroke-width="4"/>
+ <path d="M-7 41q1-11 15-11 14 1 14 10 0 7-9 10l-1 6H3v-9q12-4 9-8-4-4-9 3ZM3 60h10v10H3Z" stroke="none" fill="#f44132"/>
+</g>
+<!-- Speech balloon -->
+<g transform="rotate(6 504 79)" stroke-width="4.8">
+ <path fill="#171612" d="M448 121c-64-51-11-104 56-104 67 0 98 24 94 66-3 37-62 63-134 47l-45 19Z"/>
+ <path d="M441 113c-56-51-12-103 59-103 60 0 99 23 93 65-5 38-58 62-132 48l-47 24Z"/>
+ <text x="504" y="61" font-size="23" font-family="Noto Sans TC, PingFang TC, Microsoft JhengHei, sans-serif" font-weight="900" text-anchor="middle" fill="#171612" stroke-width=".6"><tspan id="quip1">我長話短說，</tspan><tspan x="504" y="94" id="quip2">先講兩小時。</tspan></text>
+</g>
+</svg>
+ </div>
+</header>
+<main id="talk" translate="no">
+ <form class="box composer" id="form" autocomplete="off">
+   <div class="formhead"><h2><label for="topic"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></svg> <span>今天要掰什麼？</span></label></h2>
+    <button id="length" type="button" role="switch" aria-checked="false"><span class="switch"></span>加長版</button></div>
+   <div class="editor">
+    <input type="text" id="topic" placeholder="輸入一句話，例：我快到了" value="我不想加班" maxlength="64" enterkeyhint="go" spellcheck="false" aria-label="今天要掰什麼？最多 64 字">
+    <button type="button" id="clear" aria-label="清空輸入"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
+   </div>
+   <div class="section-title"><span>懶得想？直接選</span><button type="button" class="textbtn" id="shuffle"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" /><path d="M21 13v1a4 4 0 0 1-4 4H3" /></svg>換一批</button></div>
+   <div id="samples" class="samples"></div>
+   <button class="primary" type="submit">
+   <svg viewBox="0 0 32 32" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><g transform="rotate(-17 16 16)"><path d="M7 12h5L24 6v19l-12-6H7a3.5 3.5 0 0 1 0-7ZM12 13v6m-4 0 1 8h5l-2-8m16-4h2m-3-5 2-2m-2 13 2 2"/></g></svg>
+   <span id="submitText">開始瞎掰</span></button>
+ </form>
+ <section class="box news" id="news" tabindex="-1" aria-label="記者會現場">
+  <div class="topline"><div class="heading"><span class="live" lang="en">LIVE</span><span id="reportTitle">發言人聲明</span></div>
+   <button type="button" class="textbtn" id="copy"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg><span id="copyText">複製聲明</span></button>
+  </div>
+  <div class="story" id="public">
+   <div class="article" id="article"></div>
+   <button type="button" id="reveal" class="secondary">
+   <svg class="flare" viewBox="0 0 24 30" fill="currentColor" aria-hidden="true"><path d="M0 3 19 12 3 0ZM0 13l22 3-22 2Zm1 13 18-6L5 30Z"/></svg>
+   <svg class="mic" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true"><circle cx="20" cy="11.5" r="8.3"/><path d="M12 14 3 26l3 3 12-10M14 6l12 11M9 19l4 4"/></svg>逼他講人話！<svg class="flare end" viewBox="0 0 24 30" fill="currentColor" aria-hidden="true"><path d="M0 3 19 12 3 0ZM0 13l22 3-22 2Zm1 13 18-6L5 30Z"/></svg>
+   </button>
+  </div>
+  <div class="story" id="truth" hidden>
+    <div><div class="question-title"><bdi class="topic" id="headline"></bdi></div><div id="dialogue"></div></div>
+    <div class="actions"><button type="button" class="secondary back" id="back"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></svg>看聲明</button><button type="button" class="savebtn" id="save"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></svg>存成梗圖</button></div>
+  </div>
+ </section>
+</main>
+
+<footer><a href="/intro/ideas/">← 回無界創意工作室</a><i class="sep"></i><span>搞笑用，不是正式文件。你打的字只留在自己的瀏覽器裡。</span></footer>
+<div class="sr-only" role="status" id="status" translate="no"></div>
+<div role="status" class="notice" id="notice" translate="no" hidden></div>
+<dialog id="poster" translate="no"><div class="modalhead"><span id="posterTitle">記者會精華</span><button type="button" id="close" aria-label="關閉預覽"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></div>
+<img id="preview" alt="本場記者會的真話對話圖"><p>手機也可以長按圖片儲存或分享。</p>
+<button class="savebtn" type="button" id="download"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></svg>下載圖片</button></dialog>
+<!-- 圖示：Lucide（ISC） -->
+<script src="/intro/ideas/lib/wj-base.js?v=1"></script>
+<script src="/intro/ideas/works/renhua/talk.js?v=1"></script>
+<script src="/intro/ideas/works/bar.js?v=18" data-id="renhua"></script>
+</body>
+</html>

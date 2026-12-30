@@ -69,10 +69,13 @@
   const cnt = (id) => st.c[id] || { v: 0, l: 0, s: 0, m: 0 };
   const score = (w) => { const c = cnt(w.id); return c.v + c.l * 3 + c.s * 5 + (c.m || 0) * 4; };
 
+  // 封面圖（12-30）：疊在備用圖示上面，載不到就拿掉、露出圖示。big＝大圖（輪播、介紹頁），first＝首屏那張先載
+  const cov = (w, big, first) => (w.img ? `<img class="cov" src="${big ? w.imgL : w.img}"${big ? ` srcset="${w.img} 640w, ${w.imgL} 1280w" sizes="(max-width:860px) 320px, 560px"` : ''} width="640" height="400" alt="${esc(w.cover.alt)}" decoding="async" ${first ? 'fetchpriority="high"' : 'loading="lazy" fetchpriority="low"'}>` : '');
+  document.addEventListener('error', (e) => { if (e.target.classList && e.target.classList.contains('cov')) e.target.remove(); }, true);
   function card(w, big) {
     const c = cnt(w.id), liked = st.mine.has(w.id), faved = st.fav.includes(w.id);
     return `<article class="card${big ? ' wd' : ''}" data-id="${w.id}">
-      <div class="c-top">${big ? `<div class="c-ico" aria-hidden="true">${w.icon}</div>` : `<a class="c-ico" href="#w/${w.id}" tabindex="-1" aria-hidden="true">${w.icon}</a>`}
+      <div class="c-top">${big ? `<div class="c-ico">${w.icon}${cov(w, true, true)}</div>` : `<a class="c-ico" href="#w/${w.id}" tabindex="-1" aria-hidden="true">${w.icon}${cov(w)}</a>`}
         <div class="c-txt">${big ? `<h2>${esc(w.title)}</h2>` : `<h3><a href="#w/${w.id}">${esc(w.title)}</a></h3>`}<p>${esc(w.tagline)}</p>
         <div class="c-by">創意提供：<b>@${esc(w.by)}</b><span class="c-tag">${wjIcon(catOf(w).icon)}${catOf(w).name}</span>${big ? `<span>${w.date.replace(/-/g, '/')} 上線</span>` : ''}</div></div></div>
       <div class="c-bar">
@@ -84,6 +87,59 @@
         <a class="go" href="${w.url}" data-go${/^https:\/\/wujiegames\.com\//.test(w.url) ? '' : ' target="_blank" rel="noopener"'}>立即體驗</a>
       </div></article>`;
   }
+
+  // ---- 12-29 改版（參考 4388.fun）：格狀卡片 tile()、精選輪播 renderHero()、右欄排行 renderRank()。舊的 card() 留給作品介紹頁和創作者中心 ----
+  const LC = (p) => `<svg class="lc" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;   // Lucide（ISC）線條圖示
+  const L = {
+    star: LC('<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>'),
+    play: LC('<polygon points="6 3 20 12 6 21 6 3"/>'),
+    prev: LC('<path d="m15 18-6-6 6-6"/>'),
+    next: LC('<path d="m9 18 6-6-6-6"/>'),
+  };
+  const ext = (w) => (/^https:\/\/wujiegames\.com\//.test(w.url) ? '' : ' target="_blank" rel="noopener"');
+  const tagOf = (w) => (catOf(w).k === 'tool' && subName(w)) || catOf(w).name;
+  function tile(w) {
+    const c = cnt(w.id), faved = st.fav.includes(w.id), k = catOf(w).k;
+    return `<article class="card gc t-${k}" data-id="${w.id}">
+      <a class="g-cov" href="${w.url}" data-go${ext(w)} tabindex="-1" aria-hidden="true">${w.icon}${cov(w)}</a>
+      <button type="button" class="g-fav${faved ? ' on' : ''}" data-star aria-pressed="${faved}" aria-label="收藏">${L.star}</button>
+      <h3><a href="${w.url}" data-go${ext(w)}>${esc(w.title)}</a></h3>
+      <p>${esc(w.tagline)}</p>
+      <div class="g-meta"><span class="g-cat">${esc(tagOf(w))}</span><a class="g-st" href="#w/${w.id}" title="介紹・留言"><span>${I.eye}${fmt(c.v)}</span><span>${I.heart}${fmt(c.l)}</span></a></div>
+    </article>`;
+  }
+  // 精選：最新 3 個＋熱門 2 個（不重複），7 秒換一張；滑鼠移上去、切到別的分頁、系統設定減少動態時不自動換
+  const hs = { i: 0, list: [], hover: false };
+  function heroList() {
+    const nw = WORKS.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+    const hot = WORKS.filter((w) => !nw.includes(w)).sort((a, b) => score(b) - score(a)).slice(0, 2);
+    return [...nw.map((w) => [w, '新上線']), ...hot.map((w) => [w, '熱門'])];
+  }
+  function renderHero() {
+    const H = $('#hero');
+    H.hidden = !(st.tab === 'hot' || st.tab === 'new') || !!st.q.trim() || st.cat !== 'all';
+    if (H.hidden) return;
+    hs.list = heroList(); if (hs.i >= hs.list.length) hs.i = 0;
+    const [w, lab] = hs.list[hs.i], faved = st.fav.includes(w.id), k = catOf(w).k;
+    H.innerHTML = `<div class="card hero-in t-${k}" data-id="${w.id}">
+        <a class="h-vis" href="${w.url}" data-go${ext(w)} tabindex="-1" aria-hidden="true">${w.icon}${cov(w, true, true)}<span class="h-tag">${esc(tagOf(w))}</span></a>
+        <div class="h-txt"><div class="h-lab">${esc(lab)}</div>
+          <h2><a href="${w.url}" data-go${ext(w)}>${esc(w.title)}</a></h2><p>${esc(w.tagline)}</p>
+          <div class="h-act"><a class="h-go" href="${w.url}" data-go${ext(w)}>${L.play}立即體驗</a>
+            <button type="button" class="h-fav${faved ? ' on' : ''}" data-star aria-pressed="${faved}">${L.star}收藏</button>
+            <a class="h-more" href="#w/${w.id}">介紹・留言</a></div></div></div>
+      <div class="h-nav"><button type="button" class="arr" data-hp="-1" aria-label="上一個">${L.prev}</button>${hs.list.map((x, i) =>
+        `<button type="button" class="h-dot" data-hi="${i}" aria-label="${esc(x[0].title)}" aria-current="${i === hs.i}"></button>`).join('')}<button type="button" class="arr" data-hp="1" aria-label="下一個">${L.next}</button></div>`;
+  }
+  function renderRank() {
+    const top = WORKS.slice().sort((a, b) => cnt(b.id).v - cnt(a.id).v || score(b) - score(a)).slice(0, 10);
+    $('#rankList').innerHTML = top.map((w, i) => `<li><a class="rk" href="${w.url}" data-rid="${w.id}"${ext(w)}><b>${i + 1}</b><span>${esc(w.title)}</span><i>${fmt(cnt(w.id).v)}</i></a></li>`).join('');
+  }
+  function renderSub() {
+    const tot = WORKS.reduce((s, w) => s + (cnt(w.id).v || 0), 0);
+    $('#msub').innerHTML = [esc(wjT('共 {0} 個作品', WORKS.length)), esc(wjTr('全部免費、不用註冊')), tot ? esc(wjT('累計瀏覽 {0} 次', fmt(tot))) : ''].filter(Boolean).join('・');
+  }
+  const viewBeacon = (id) => { if (!PREVIEW && !NOTRACK) { try { navigator.sendBeacon(API, new Blob([JSON.stringify({ op: 'view', id, did, s: SRC })], { type: 'application/json' })); } catch (er) {} } };
 
   // ---- 分類（12-19 主人：要有大分類，一眼看到想點的區；投稿表單的類型也是這幾個）----
   const CATS = [
@@ -109,7 +165,7 @@
     const qr = qRank();   // 搜尋中：分類上的數字跟著變成「這個詞在這一類中了幾個」
     const pool = (st.tab === 'fav' ? st.fav.map((id) => WORKS.find((w) => w.id === id)).filter(Boolean) : WORKS).filter((w) => !qr || qr.has(w.id));
     const n = (k) => pool.filter((w) => k === 'all' || catOf(w).k === k).length;
-    $('#cats').innerHTML = [{ k: 'all', icon: '', name: '全部' }, ...CATS].map((c) =>
+    $('#cats').innerHTML = [{ k: 'all', icon: '', name: '全部' }, ...CATS.filter((c) => st.cat === c.k || WORKS.some((w) => catOf(w).k === c.k))].map((c) =>
       `<button type="button" data-cat="${c.k}" aria-pressed="${st.cat === c.k}">${c.icon ? wjIcon(c.icon) : ''}${c.name}<i>${n(c.k)}</i></button>`).join('');
     const sb = $('#subs'), tools = pool.filter((w) => catOf(w).k === 'tool');
     sb.hidden = st.cat !== 'tool' || !tools.length;
@@ -152,6 +208,7 @@
     const box = $('#qx'); if (!box) return;
     const q = st.q.trim();
     if (q && !qRank().size) missLog(q); else clearTimeout(missT);
+    if (!q && !st.qf) { box.innerHTML = ''; return; }
     if (!q) { box.innerHTML = `<span>${esc(wjTr('試試看：'))}</span>` + TRY.map((t) => `<button type="button" data-try>${esc(wjTr(t))}</button>`).join(''); return; }
     if (st.tab === 'wall') {
       const n = qRank().size;
@@ -166,18 +223,19 @@
     box.innerHTML = n ? `<a href="#wall">${esc(wjT('點子牆也有 {0} 則符合的點子，去看看 →', n))}</a>` : '';
   }
 
+  function chrome() { renderCats(); renderHero(); renderRank(); renderSub(); }   // 左欄分類、精選、右欄排行、標題下那行數字：每一頁都在
   function render() {
+    chrome();
     if (st.tab === 'work') return renderWork();
     if (st.tab === 'wall') return renderWall();
     const list = $('#cards'), fl = $('#favcards');
-    if (st.tab !== 'submit' && st.tab !== 'creator') renderCats();
     const catName = st.cat === 'all' ? '' : CATS.find((c) => c.k === st.cat).name;
     if (st.tab === 'hot' || st.tab === 'new') {
       const qr = qRank();   // 搜尋中照相關度排，不照熱門／最新
       const ws = WORKS.filter(match).sort(qr ? (a, b) => qr.get(a.id) - qr.get(b.id) : st.tab === 'hot'
         ? (a, b) => score(b) - score(a) || b.date.localeCompare(a.date)
         : (a, b) => b.date.localeCompare(a.date) || score(b) - score(a));
-      list.innerHTML = ws.map((x) => card(x)).join('') + (st.q && !ws.length
+      list.innerHTML = ws.map((x) => tile(x)).join('') + (st.q && !ws.length
         ? '<a class="empty" href="#submit"><b>找不到符合的作品</b>換個關鍵字試試看；還是沒有的話，告訴我們你想要什麼，下一個可能就做它。→ 去許願</a>'
         : !ws.length ? `<a class="empty" href="#submit"><b>「${catName}」這一區還沒有作品</b>有想看的${catName}？投稿給我們 → 去投稿</a>`
         : st.q ? '' : '<a class="empty" href="#submit"><b>下一個可能就是你的</b>投稿被做出來的，會放在這裡。→ 去投稿</a>');
@@ -186,7 +244,7 @@
       $('#myCode').textContent = code || '';
       $('#hasCode').hidden = !code; $('#noCode').hidden = !!code;
       const ws = st.fav.map((id) => WORKS.find((w) => w.id === id)).filter(Boolean).filter(match).reverse();
-      fl.innerHTML = ws.length ? ws.map((x) => card(x)).join('')
+      fl.innerHTML = ws.length ? ws.map((x) => tile(x)).join('')
         : `<div class="empty"><b>${st.q || st.cat !== 'all' ? '收藏裡沒有符合的作品' : '還沒有收藏'}</b>${st.q ? '換個關鍵字試試看。' : '在作品上點 ⭐ 就會加進來。'}</div>`;
     }
   }
@@ -213,9 +271,7 @@
     if (tab === 'wall') loadWall();
     $('#cbtn').toggleAttribute('aria-current', tab === 'creator'); if (tab === 'creator') $('#cbtn').setAttribute('aria-current', 'page');
     if (tab === 'creator') renderCreator();
-    $('#sbox').classList.toggle('na', solo && tab !== 'wall');
-    $('#cats').hidden = solo; if (solo) $('#subs').hidden = true;
-    if (tab === 'work') { renderWork(true); window.scrollTo(0, 0); } else if (tab === 'user') { renderUser(); window.scrollTo(0, 0); } else render();
+    if (tab === 'work') { chrome(); renderWork(true); window.scrollTo(0, 0); } else if (tab === 'user') { chrome(); renderUser(); window.scrollTo(0, 0); } else render();
     if (anchor) { const el = document.getElementById(anchor); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 0); }
     qx();
   }
@@ -321,13 +377,13 @@
     const P = $('#p-work');
     const n = cnt(w.id).m || 0;
     if (wk.id === w.id && !fresh && $('#wHead')) {   // 只更新數字，不洗掉正在打的問題回報
-      $('#wHead').innerHTML = card(w, true); $('#wRel').innerHTML = related(w).map((x) => card(x)).join('');
+      $('#wHead').innerHTML = card(w, true); $('#wRel').innerHTML = related(w).map((x) => tile(x)).join('');
       $('#wCmN').textContent = fmt(n); return renderWorkCm();
     }
     wk.id = w.id; wk.cm = null; loadWorkCm(w);
     const log = (w.log || []).slice().reverse();
     document.title = `${w.title}｜無界創意工作室`;
-    P.innerHTML = `<a class="wback" href="#${lastTab}">← 回創意廣場</a>
+    P.innerHTML = `<a class="wback" href="#${lastTab}">← 回無界創意工作室</a>
       <div id="wHead">${card(w, true)}</div>
       <section class="wsec"><h3>介紹</h3>${(w.desc || [w.tagline]).map((p) => `<p>${esc(p)}</p>`).join('')}</section>
       ${log.length ? `<section class="wsec"><h3>更新紀錄</h3><ul class="wlog">${log.map(([d, t]) => `<li><time>${esc(d.replace(/-/g, '/'))}</time>${esc(t)}</li>`).join('')}</ul></section>` : ''}
@@ -340,7 +396,7 @@
           <div class="hp" aria-hidden="true"><label>網站<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
           <button type="submit" class="small">送出問題回報</button><p class="msg" id="wBugMsg" role="status"></p>
         </form></section>
-      <section class="wsec"><h3>你可能也喜歡</h3><div class="cards" id="wRel">${related(w).map((x) => card(x)).join('')}</div></section>`;
+      <section class="wsec"><h3>你可能也喜歡</h3><div class="cards grid" id="wRel">${related(w).map((x) => tile(x)).join('')}</div></section>`;
     renderWorkCm();
   }
   async function loadWorkCm(w) {
@@ -657,7 +713,7 @@
   const uText = () => id8.pid && id8.pid === up.pid ? wjTr('這是我在「無界創意工作室」的作者主頁，來看看我被實現的點子')
     : wjT('來看看「{0}」在「無界創意工作室」被實現的點子', up.d.name);
   async function renderUser() {
-    const P = $('#p-user'), pid = st.upid, back = `<a class="wback" href="#${lastTab}">← 回創意廣場</a>`;
+    const P = $('#p-user'), pid = st.upid, back = `<a class="wback" href="#${lastTab}">← 回無界創意工作室</a>`;
     if (up.pid !== pid || !up.d) {
       up.pid = pid; up.d = null;
       P.innerHTML = back + '<p class="note">載入中…</p>';
@@ -824,24 +880,40 @@
     });
     $('#p-work').addEventListener('submit', onWorkBug);
     $('#p-wall').addEventListener('click', onWallClick);
+    const LIST = ['hot', 'new', 'fav', 'wall'];
+    const toList = () => { if (!LIST.includes(st.tab)) { history.replaceState(null, '', '#hot'); show('hot'); } };   // 在投稿、作品介紹這些沒有清單的頁：先回作品清單
     const setQ = (v) => {   // 開始搜尋時先回到「全部」分類（搜尋是找整個廣場；之後再點分類可以縮小範圍）
       const was = st.q.trim(); st.q = v;
+      if (v.trim()) toList();
       if (!was && v.trim() && st.tab !== 'fav' && st.tab !== 'wall') { st.cat = 'all'; st.sub = 'all'; }
       render(); qx();
     };
-    $('#sbtn').onclick = () => {
-      const b = $('#sbox'); b.hidden = !b.hidden; $('#sbtn').setAttribute('aria-expanded', String(!b.hidden));
-      if (b.hidden) { $('#q').value = ''; return setQ(''); }
-      if (b.classList.contains('na')) { history.replaceState(null, '', '#hot'); show('hot'); }   // 在投稿、作品介紹這些沒有清單的頁按搜尋：先回作品清單，不然搜尋框出不來
-      $('#q').focus();
-    };
+    // 12-29 搜尋框一直在頂列（不用先按放大鏡）；「試試看」那排詞只在點進搜尋框、還沒打字時出現
     $('#q').addEventListener('input', (e) => setQ(e.target.value));
+    $('#q').addEventListener('focus', () => { st.qf = true; qx(); });
+    $('#q').addEventListener('blur', () => { setTimeout(() => { st.qf = false; qx(); }, 250); });
+    $('#sform').addEventListener('submit', (e) => { e.preventDefault(); setQ($('#q').value); $('#q').blur(); const m = $('.mainc'); if (m && m.getBoundingClientRect().top < 0) m.scrollIntoView({ block: 'start' }); });
+    $('#qx').addEventListener('mousedown', (e) => { if (e.target.closest('[data-try]')) e.preventDefault(); });   // 點「試試看」的詞時不要讓搜尋框先失焦把那排收掉
     $('#qx').addEventListener('click', (e) => { const b = e.target.closest('[data-try]'); if (!b) return; $('#q').value = b.textContent; setQ(b.textContent); $('#q').focus(); });
-    // 別的頁面（作品頁工具列的搜尋）帶 ?q=關鍵字 過來：直接打開搜尋框搜好；用完把 ?q= 從網址列拿掉
+    // 別的頁面（作品頁工具列的搜尋）帶 ?q=關鍵字 過來：直接搜好；用完把 ?q= 從網址列拿掉
     { const u = new URL(location.href), q0 = (u.searchParams.get('q') || '').slice(0, 60);
-      if (q0.trim()) { $('#sbox').hidden = false; $('#sbtn').setAttribute('aria-expanded', 'true'); $('#q').value = st.q = q0; u.searchParams.delete('q'); try { history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) {} } }
-    $('#cats').addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; st.cat = b.dataset.cat; st.sub = 'all'; render(); });
-  $('#subs').addEventListener('click', (e) => { const b = e.target.closest('[data-sub]'); if (!b) return; st.sub = b.dataset.sub; render(); });
+      if (q0.trim()) { $('#q').value = st.q = q0; u.searchParams.delete('q'); try { history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) {} } }
+    $('#cats').addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; st.cat = b.dataset.cat; st.sub = 'all'; toList(); render(); });
+    $('#subs').addEventListener('click', (e) => { const b = e.target.closest('[data-sub]'); if (!b) return; st.sub = b.dataset.sub; toList(); render(); });
+    // 隨機玩一個：直接打開（算一次從廣場點進去的瀏覽）
+    $('#rnd').onclick = () => { const w = WORKS[Math.floor(Math.random() * WORKS.length)]; if (!w) return; viewBeacon(w.id); location.href = w.url; };
+    $('#rankList').addEventListener('click', (e) => { const a = e.target.closest('[data-rid]'); if (a) viewBeacon(a.dataset.rid); });
+    // 精選輪播
+    const H = $('#hero');
+    H.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-hp],[data-hi]');
+      if (b) { const n = hs.list.length; hs.i = b.dataset.hi != null ? +b.dataset.hi : (hs.i + +b.dataset.hp + n) % n; renderHero(); const f = H.querySelector(b.dataset.hi != null ? `[data-hi="${hs.i}"]` : `[data-hp="${b.dataset.hp}"]`); if (f) f.focus(); return; }
+      onCardClick(e);
+    });
+    H.addEventListener('mouseenter', () => { hs.hover = true; }); H.addEventListener('mouseleave', () => { hs.hover = false; });
+    H.addEventListener('focusin', () => { hs.hover = true; }); H.addEventListener('focusout', () => { hs.hover = false; });
+    const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!calm) setInterval(() => { if (H.hidden || hs.hover || document.hidden || hs.list.length < 2) return; hs.i = (hs.i + 1) % hs.list.length; renderHero(); }, 7000);
     $('#codeForm').addEventListener('submit', useCode);
     $('#copyCode').onclick = () => navigator.clipboard.writeText(code).then(() => toast('已複製收藏碼')).catch(() => prompt('收藏碼', code));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('#shareMenu').hidden = true; if (!$('#pSheet').hidden) closeProfile(); else if (!$('#cSheet').hidden) closeComments(); } });

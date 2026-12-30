@@ -24,6 +24,12 @@
 - 新作品（v1.2 加的）：造化生（一群會自己演化的人工生命）、夾湯圓（冬至小遊戲，美術全部用 canvas 畫；v1.4 起可以換湯底，薑湯、油、水銀、紅茶、海水、綠茶的浮力和手感都不一樣）
 - v1.5 加的：廣場搜尋重寫（打錯字、只記得一半、用英日韓文找都找得到，作品頁工具列也能直接搜；搜不到的詞伺服器只記「詞和次數」，不記是誰搜的）、兩個新工具（PDF 合併／拆分／轉圖片、每月理財試算表）、壓縮工具可以把壓好的照片、影片、音檔一起打包成一個 ZIP（原本就夠小的圖不會再被壓大）、新作品「異世界人生重開模擬器」
 - v1.6 加的：工作室改名叫「無界創意工作室」（原本叫無界創業工作室，覺得「創意」比較貼切），分享預覽圖跟著重做；新作品「星願之泉」（線上許願池）、「領取你的那一份」（時事惡搞）、「今天我當 AI」（真人扮 AI 的匿名聊天，這裡只有前端，配對和 AI 替補的後端沒放）；新工具「人生圓滿度」；共用小函式庫 `lib/`；PDF 工具併進「圖片與 QR」分類
+- v1.7 加的：
+  - 新作品「講人話」（發言鴨替你開記者會講官腔，再被記者逼出真心話）和「廢話包裝機」（把一句真話包成一大篇廢話，再一句一句拆回來，另外有「人話翻譯官」測驗），這兩個內容目前只有中文
+  - 新頁面：關於無界、免費小遊戲總覽
+  - 首頁可以切換黑底和白底；手機可以把網站加到主畫面
+  - 換了新標誌；每個作品都有自己的封面和分享圖，都是實際操作的畫面
+  - 單位轉換多了「商品價錢」，可以把「一台兩多少錢」換成「一公斤多少錢」
 
 前端是純 HTML／CSS／JavaScript，沒有框架。後端是一支 Python 小伺服器，只用標準函式庫，資料存成 JSON 檔。
 
@@ -33,7 +39,10 @@
 site/ideas/     網站前端（直接放到靜態網站的 /intro/ideas/ 底下）
   admin/        管理後台
   terms/        規則與條款
-  works/        作品（做決定前檢查表、認真思考、網頁拆解實驗室、造化生、夾湯圓、異世界人生重開模擬器、星願之泉、領取你的那一份、今天我當 AI）
+  works/        作品（做決定前檢查表、認真思考、網頁拆解實驗室、造化生、夾湯圓、異世界人生重開模擬器、星願之泉、領取你的那一份、今天我當 AI、講人話、廢話包裝機）
+  about/        關於無界，v1.7 加的
+  games/        小遊戲總覽（卡片由 i18n/seo_build.py 產生），v1.7 加的
+  covers/       作品封面，v1.7 加的
   tools/        免費工具箱（每個工具一個資料夾；lib/ 是第三方函式庫）
   lib/          共用小函式庫（提示訊息、下載、存檔、畫布、音效…），v1.6 加的
   works_data.js 作品清單（新作品加在這裡）
@@ -63,6 +72,8 @@ i18n/           翻譯工具（抽字串、簡體轉換、DeepSeek 翻英日韓�
 - 圖片序列動畫工作室：[image-motion-studio](https://github.com/peter322930-wq/image-motion-studio)
 - 一筆之間：[between-the-lines](https://github.com/peter322930-wq/between-the-lines)
 
+作品清單裡的「萬象博物館」目前只有線上版，程式沒有放在這裡。
+
 ## 自己架起來
 
 1. 把 `site/ideas` 放到你的網站。
@@ -85,6 +96,7 @@ location = /api/studio {
 
 - `server/studio_api.py` 的 `SITE`（分享卡片用的網址）、`AV_DIR`／`UPAGE_DIR`（頭像和作者主頁要寫到網站的哪個資料夾）
 - `site/ideas/studio.js` 的 `PAY`、`site/ideas/works/wishwell/data.js` 的 `pay`（贊助方式，現在是範例）
+- `site/ideas/icon/` 的標誌和 `site/ideas/about/` 的介紹（那是我自己的，換成你的）
 - 贊助登記和意見回饋表單是送到另一支 `/api/feedback`，那支不在這個 repo 裡，要自己接或拿掉
 
 ## 多語（v1.1）
@@ -139,5 +151,7 @@ v1.2 adds a free toolbox (13 small tools that run entirely in the browser, nothi
 v1.5 rewrites the plaza search (typo-tolerant, works in all five languages, also available from the toolbar on every work page; queries with no result are counted on the server as "term + count" only, with no IP or device id), adds two tools (PDF merge / split / to images, a monthly budget sheet), lets the compress tool pack finished photos, videos and audio into one ZIP, and adds a new work: Isekai Life Restart Simulator.
 
 v1.6 renames the studio to 無界創意工作室 ("creative" instead of "startup") with new share images, and adds Wishwell (an online wishing well), Claim Your Share (a satire piece), Today I'm the AI (front end only), the Life Fulfillment tool and a small shared library in `site/ideas/lib/`. Bigger works have their own repos: [isekai-life-restart](https://github.com/peter322930-wq/isekai-life-restart), [long-short-runner](https://github.com/peter322930-wq/long-short-runner), [image-motion-studio](https://github.com/peter322930-wq/image-motion-studio), [between-the-lines](https://github.com/peter322930-wq/between-the-lines).
+
+v1.7 adds two new works, Say It Straight (a duck holds a press conference in official-speak, then reporters drag the truth out of it) and Nonsense Wrapper (wraps one honest sentence in a page of nonsense and unwraps it line by line, plus a quiz); both are in Chinese only for now. It also adds an about page, a mini-games overview, light and dark backgrounds, an "add to home screen" button on phones, a new logo, a real screenshot cover and share image for every work, and price-per-unit conversion in the unit converter. "Museum of Everything" in the works list is online only; its code is not in this repo.
 
 License: [PolyForm Noncommercial 1.0.0](LICENSE). Personal, educational and non-profit use is fine; commercial use is not allowed without asking me first (open an issue). The demos in `site/ideas/works/lab/` are MIT; the third-party libraries in `site/ideas/tools/lib/` keep their own licenses (see the README.txt there).

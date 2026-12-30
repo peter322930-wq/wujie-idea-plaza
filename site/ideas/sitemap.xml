@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://wujiegames.com/intro/ideas/</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://wujiegames.com/intro/ideas/</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://wujiegames.com/tools/</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://wujiegames.com/games/</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://wujiegames.com/about/</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://wujiegames.com/othello/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://wujiegames.com/intro/ideas/works/decide/</loc><lastmod>2026-12-19</lastmod></url>
   <url><loc>https://wujiegames.com/intro/ideas/works/think/</loc><lastmod>2026-12-19</lastmod></url>
@@ -17,7 +19,7 @@
   <url><loc>https://wujiegames.com/color/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://wujiegames.com/timestamp/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://wujiegames.com/json/</loc><lastmod>2026-12-20</lastmod></url>
-  <url><loc>https://wujiegames.com/unit/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://wujiegames.com/unit/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://wujiegames.com/qr/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://wujiegames.com/qrscan/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://wujiegames.com/markdown/</loc><lastmod>2026-12-20</lastmod></url>
@@ -34,6 +36,9 @@
   <url><loc>https://wujiegames.com/beai/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://wujiegames.com/between/</loc><lastmod>2026-12-29</lastmod></url>
   <url><loc>https://wujiegames.com/motion/</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://wujiegames.com/museum/</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://wujiegames.com/renhua/</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://wujiegames.com/feihua/</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://wujiegames.com/</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://wujiegames.com/abyss.html</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://abyss.wujiegames.com/</loc><lastmod>2026-12-03</lastmod></url>

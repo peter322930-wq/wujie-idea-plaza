@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>管理後台｜無界創意工作室</title>
 <style>
-:root{--bg:#0c0a08;--surface:#181512;--line:#2a2520;--ink:#fff;--muted:#8f8a84;--accent:#c9a45a;--accent-ink:#0c0a08;--ok:#7fbf8a;--warn:#e08a6a;
+:root{--bg:#0f0c09;--surface:#181512;--line:#2a2520;--ink:#fff;--muted:#8f8a84;--accent:#c79743;--accent-ink:#0f0c09;--ok:#7fbf8a;--warn:#e08a6a;
 --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.6;font-size:15px}
@@ -14,14 +14,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line
 header{padding:24px 0 12px;border-bottom:1px solid var(--line)}
 header h1{margin:0;font-size:22px}header p{margin:4px 0 0;color:var(--muted);font-size:13px}
 a{color:var(--accent)}
-.tabs{position:sticky;top:0;z-index:5;background:rgba(12,10,8,.95);border-bottom:1px solid var(--line);display:flex;gap:4px}
+.tabs{position:sticky;top:0;z-index:5;background:rgba(15,12,9,.95);border-bottom:1px solid var(--line);display:flex;gap:4px}
 .tabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);font:inherit;font-weight:700;padding:12px 4px;min-height:48px;cursor:pointer}
 .tabs button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}
 .tabs i{font-style:normal;font-family:var(--mono);font-size:12px;background:var(--warn);color:#000;border-radius:999px;padding:0 6px;margin-left:4px}
 .filters{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
 .filters button{background:var(--surface);color:#d8d3cc;border:1px solid var(--line);border-radius:999px;padding:0 12px;min-height:36px;font:inherit;font-size:14px;cursor:pointer}
 .filters button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
-.row{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
 .row.dim{opacity:.6}
 .row h3{margin:0;font-size:16px;line-height:1.4}
 .meta{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 10px;margin:4px 0 8px}
@@ -42,14 +42,14 @@ button.b.red{background:none;color:var(--warn);border:1px solid var(--warn)}
 button.b:disabled{opacity:.5}
 .empty{border:1px dashed var(--line);border-radius:12px;padding:24px;text-align:center;color:var(--muted)}
 .refimgs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
-.refimgs img{max-width:100%;max-height:320px;border-radius:10px;border:1px solid var(--line);display:block}
+.refimgs img{max-width:100%;max-height:320px;border-radius:12px;border:1px solid var(--line);display:block}
 .gate{max-width:420px;margin:40px auto;display:grid;gap:10px}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--surface);border:1px solid var(--accent);border-radius:10px;padding:10px 16px;z-index:20;max-width:90vw}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--surface);border:1px solid var(--accent);border-radius:12px;padding:10px 16px;z-index:20;max-width:90vw}
 </style>
-<link rel="icon" href="/intro/ideas/icon/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/intro/ideas/icon/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/intro/ideas/icon/apple-touch-icon.png">
+<link rel="icon" href="/intro/ideas/icon/favicon-32.png?v=2" sizes="32x32" type="image/png"><link rel="icon" href="/intro/ideas/icon/favicon-192.png?v=2" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/intro/ideas/icon/apple-touch-icon.png?v=2">
 </head>
 <body>
-<header><div class="wrap"><h1>管理後台</h1><p>無界創意工作室・只有管理員帳號能用　｜　<a href="../">回創意廣場</a></p></div></header>
+<header><div class="wrap"><h1>管理後台</h1><p>無界創意工作室・只有管理員帳號能用　｜　<a href="../">回無界創意工作室</a></p></div></header>
 <div id="app" class="wrap"><p class="empty">載入中…</p></div>
 <div id="toast" role="status" hidden></div>
 <script src="admin.js?v=8"></script>

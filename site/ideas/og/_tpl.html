@@ -3,37 +3,40 @@
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <style>
 *{box-sizing:border-box;margin:0}
-html,body{width:1200px;height:630px;overflow:hidden;background:#0c0a08;color:#fff;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif}
+html,body{width:1200px;height:630px;overflow:hidden;background:#0f0c09;color:#fff;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif}
 .c{position:relative;width:1200px;height:630px;padding:64px 72px;background:
-  radial-gradient(900px 500px at 85% 15%,rgba(201,164,90,.22),transparent 60%),
-  radial-gradient(700px 420px at 0% 100%,rgba(201,164,90,.10),transparent 60%),#0c0a08}
-.c::after{content:"";position:absolute;inset:22px;border:2px solid rgba(201,164,90,.55);border-radius:28px;pointer-events:none}
-.tag{font-family:Consolas,monospace;letter-spacing:.18em;color:#c9a45a;font-size:24px}
+  radial-gradient(900px 500px at 85% 15%,rgba(199,151,67,.22),transparent 60%),
+  radial-gradient(700px 420px at 0% 100%,rgba(199,151,67,.10),transparent 60%),#0f0c09}
+.c::after{content:"";position:absolute;inset:22px;border:2px solid rgba(199,151,67,.55);border-radius:28px;pointer-events:none}
+.tag{font-family:Consolas,monospace;letter-spacing:.18em;color:#c79743;font-size:24px}
 .row{display:flex;gap:44px;align-items:center;margin-top:30px}
-.ico{flex:none;width:190px;height:190px;border-radius:40px;border:3px solid #c9a45a;display:grid;place-items:center;font-size:110px;color:#c9a45a;
+.ico{flex:none;width:190px;height:190px;border-radius:40px;border:3px solid #c79743;display:grid;place-items:center;font-size:110px;color:#c79743;
   background:radial-gradient(circle at 30% 25%,#3a2f1d,#14110d 70%)}
 h1{font-size:60px;line-height:1.18;font-weight:900}
 p{margin-top:14px;font-size:29px;line-height:1.5;color:#d8d3cc;max-width:760px}
 .foot{position:absolute;left:72px;right:72px;bottom:48px;display:flex;justify-content:space-between;align-items:flex-end}
 .brand{font-size:30px;font-weight:900}.brand small{display:block;font-size:20px;font-weight:500;color:#8f8a84;margin-top:4px}
-.url{font-family:Consolas,monospace;font-size:22px;color:#c9a45a}
-.cat{display:inline-block;margin-top:14px;border:2px solid #c9a45a;color:#c9a45a;border-radius:999px;padding:4px 18px;font-size:22px;font-weight:700}
+.url{font-family:Consolas,monospace;font-size:22px;color:#c79743}
+.cat{display:inline-block;margin-top:14px;border:2px solid #c79743;color:#c79743;border-radius:999px;padding:4px 18px;font-size:22px;font-weight:700}
 </style></head><body><div class="c">
-<div class="tag" id="tag">WUJIE STUDIO · 創意廣場</div>
+<div class="tag" id="tag">WUJIE STUDIO</div>
 <div class="row"><div class="ico" id="ico"></div><div><h1 id="t"></h1><p id="d"></p><span class="cat" id="cat"></span></div></div>
 <div class="foot"><div class="brand">無界創意工作室<small>你說想法，我做網頁。</small></div><div class="url">wujiegames.com/intro/ideas</div></div>
 </div>
 <script>
 const D = {
-  home: { ico: '<svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></svg>', t: '你說想法，\n我做網頁。', d: '把你想要的遊戲、小工具、好玩的網頁丟過來，挑中的就做出來放上平台，署名是你的。', cat: '免費投稿・看大家的作品' },
+  about: { ico: '<svg viewBox="0 0 575 539" width="232"><path fill="#c79743" d="M12 138L163.5 138L221.7 224L195 262.5L139 179.5L79 179.5L157 344L287.5 156L418 344L496 179.5L436 179.5L380 262.5L353.3 224L411.5 138L563 138L379.7 527L242.3 324.7L268.7 287L373.5 440L396.5 389.5L287.5 231.5L178.5 389.5L202 440L251.7 367L278 405L195.3 527Z"/><path fill="#f7e7c5" d="M287.5 11.5C289.9 48.7 304.8 64.5 340 67C304.8 69.5 289.9 85.3 287.5 122.5C285.1 85.3 270.2 69.5 235 67C270.2 64.5 285.1 48.7 287.5 11.5Z"/></svg>', logo: 1, t: '探索無界，\n創造無界，\n可能無界。', d: 'Curiosity Without Boundaries.', cat: '關於無界' },
+  home: { ico: '<svg viewBox="0 0 575 539" width="232"><path fill="#c79743" d="M12 138L163.5 138L221.7 224L195 262.5L139 179.5L79 179.5L157 344L287.5 156L418 344L496 179.5L436 179.5L380 262.5L353.3 224L411.5 138L563 138L379.7 527L242.3 324.7L268.7 287L373.5 440L396.5 389.5L287.5 231.5L178.5 389.5L202 440L251.7 367L278 405L195.3 527Z"/><path fill="#f7e7c5" d="M287.5 11.5C289.9 48.7 304.8 64.5 340 67C304.8 69.5 289.9 85.3 287.5 122.5C285.1 85.3 270.2 69.5 235 67C270.2 64.5 285.1 48.7 287.5 11.5Z"/></svg>', logo: 1, t: '你說想法，\n我做網頁。', d: '把你想要的遊戲、小工具、好玩的網頁丟過來，挑中的就做出來放上平台，署名是你的。', cat: '免費投稿・看大家的作品' },
   decide: { ico: '<svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /></svg>', t: '做決定前檢查表', d: '要推出新東西、問題一直重複、A 和 B 選不下去？照步驟填，得到一份可以複製的結論。', cat: '小工具' },
   think: { ico: '<svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><path d="M12 18V5" /><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4" /><path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294" /><path d="M17.996 5.125a4 4 0 0 1 2.526 5.77" /><path d="M18 18a4 4 0 0 0 2-7.465" /><path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517" /><path d="M6 18a4 4 0 0 1-2-7.465" /><path d="M6.004 5.125a4 4 0 0 0-2.526 5.77" /></svg>', t: '認真思考：\n拆解一個批評', d: '被說「不算數」「是浪費」？把那段話拆開，看哪裡是真的問題、哪裡只是立場。', cat: '小工具' },
   lab: { ico: '<svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><path d="M6 18h8" /><path d="M3 22h18" /><path d="M14 22a7 7 0 1 0 0-14h-1" /><path d="M9 14h2" /><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z" /><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3" /></svg>', t: '網頁拆解實驗室', d: '知名網站那些很酷的效果怎麼做的？11 個自己重寫、可以直接玩的小示範。', cat: '小工具' },
   tangyuan: { ico: '<svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><path d="M11.248 3c.273.1.808.53.747 1.36-.05.83-.938 1.2-.989 2.02-.06.78.333 1.24.727 1.62" /><path d="M16.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.725 1.62" /><path d="M19.5 12 22 6" /><path d="M4 12a1 1 0 0 0-.99 1.133A9 9 0 0 0 12 21a9 9 0 0 0 8.99-7.867A1 1 0 0 0 20 12z" /><path d="M6.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.735 1.62" /><path d="M7 21h10" /></svg>', t: '夾湯圓', d: '冬至小遊戲：用筷子夾起滑溜溜的湯圓，咬一口另一半會掉回湯裡，三顆吃完才過關。', cat: '小遊戲' },
-  isekai: { ico: '<svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></svg>', t: '異世界人生重開模擬器', d: '分配資質、抽詞條，看你在異世界怎麼過完這一生，或者怎麼死掉。35 種職業、一百多種死法。', cat: '小遊戲' },
+  isekai: { ico: '<svg class="lc" viewBox="0 0 24 24" width="1em" height="1em" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em;flex:none" aria-hidden="true"><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></svg>', t: '異世界人生重開模擬器', d: '分配資質、抽詞條，看你在異世界怎麼過完這一生，或者怎麼死掉。35 種職業、191 種死法。', cat: '小遊戲' },
 };
 const x = D[new URLSearchParams(location.search).get('id')] || D.home;
 document.getElementById('ico').innerHTML = x.ico;
+if (x.logo) document.getElementById('tag').style.visibility = 'hidden';
+if (x.logo) Object.assign(document.getElementById('ico').style, { width: '232px', height: 'auto', border: 0, background: 'none' });
 document.getElementById('t').innerText = x.t;
 document.getElementById('d').textContent = x.d;
 document.getElementById('cat').textContent = x.cat;

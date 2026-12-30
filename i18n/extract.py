@@ -202,6 +202,10 @@ def from_api():
 
 PACKS = {
     "main": lambda: (from_html("index.html", False), from_title("index.html"), [from_js(f) for f in ("works_data.js", "plaza.js", "studio.js", "share.js")], from_api()),
+    # 12-30 品牌介紹頁 wujiegames.com/about/（文案是主人寫的，原稿 wujie-site\brand；譯文 Claude 自己翻）
+    "about": lambda: (from_html("about/index.html", True), from_title("about/index.html"), from_js("works/bar.js")),
+    # 12-30 遊戲總覽 wujiegames.com/games/（卡片由 seo_build.py 產生，所以先跑 seo_build 再 extract）
+    "games": lambda: (from_html("games/index.html", True), from_title("games/index.html"), from_js("works/bar.js")),
     "terms": lambda: (from_html("terms/index.html", True), from_title("terms/index.html")),
     "decide": lambda: (from_html("works/decide/index.html", True), from_title("works/decide/index.html"), from_js("works/decide/decide.js"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
     "think": lambda: (from_html("works/think/index.html", True), from_title("works/think/index.html"), from_js("works/think/think.js"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
@@ -210,15 +214,11 @@ PACKS = {
     # 12-23 異世界人生重開模擬器：遊戲本體只有中文（#app 標 translate="no"），字典只收外框、工具列、卡片
     "isekai": lambda: (from_html("works/isekai/index.html", True), from_title("works/isekai/index.html"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
     "tangyuan": lambda: (from_html("works/tangyuan/index.html", True), from_title("works/tangyuan/index.html"), from_js("works/tangyuan/tangyuan.js"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
-    "strongest": lambda: (from_html("works/strongest/index.html", True), from_title("works/strongest/index.html"), from_js("works/strongest/strongest.js"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
-    # 12-27 多空跑酷（真實 BTC 行情生成的雙面跑酷）
-    "longshort": lambda: (from_html("works/longshort/index.html", True), from_title("works/longshort/index.html"), from_js("works/longshort/longshort.js"), from_js("works/longshort/mymusic.js"),from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
-    # 12-29 一筆之間（遊戲本體五語自己帶，#blRoot 標 translate="no"；字典只收外框、工具列、卡片）
-    "between": lambda: (from_html("works/between/index.html", True), from_title("works/between/index.html"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
-    # 12-29 圖片序列動畫工作室（工具本體 #ims 標 translate="no"，五語字典自己帶在 works/motion/v<版本>/lang/；這裡只收外框、授權頁、工具列、卡片）
-    "motion": lambda: (from_html("works/motion/index.html", True), from_title("works/motion/index.html"), from_html("works/motion/licenses.html", True), from_title("works/motion/licenses.html"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
     # 12-24 星願之泉：主頁＋條款頁共用一份字典（語錄、祝福詞都在 data.js）
     "wishwell": lambda: (from_html("works/wishwell/index.html", True), from_title("works/wishwell/index.html"), from_html("works/wishwell/terms.html", True), from_title("works/wishwell/terms.html"), from_js("works/wishwell/wishwell.js"), from_js("works/wishwell/data.js"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
+    # 12-30 講人話、廢話包裝機：內容只有中文（標 translate="no"），字典只收外框、工具列、卡片
+    "renhua": lambda: (from_html("works/renhua/index.html", True), from_title("works/renhua/index.html"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
+    "feihua": lambda: (from_html("works/feihua/index.html", True), from_title("works/feihua/index.html"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
     # 12-24 領取你的那一份（時事惡搞頁，單檔，程式內嵌在 index.html）
     "myshare": lambda: (from_html("works/myshare/index.html", True), from_title("works/myshare/index.html"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
     # 12-28 今天我當 AI（後端 ideas_server\beai_api.py；題庫各語言自帶，不進字典）

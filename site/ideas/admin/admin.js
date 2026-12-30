@@ -39,7 +39,7 @@
       S.acct = a; start(true);
     } } },
       el('b', { text: msg || '用管理員帳號碼登入' }),
-      el('p', { class: 'meta', text: '管理員帳號碼開好時會傳到你的 TG；之後也可以在創意廣場「創作者中心」按「顯示帳號碼」看到。登入後這台裝置的創意廣場也會用這個帳號。' }),
+      el('p', { class: 'meta', text: '管理員帳號碼開好時會傳到你的 TG；之後也可以在無界創意工作室「創作者中心」按「顯示帳號碼」看到。登入後這台裝置的無界創意工作室也會用這個帳號。' }),
       el('input', { name: 'a', maxlength: '14', placeholder: '帳號碼 12 碼', autocomplete: 'off', autocapitalize: 'characters', 'aria-label': '帳號碼' }),
       el('button', { class: 'b', type: 'submit', text: '登入' })));
   }
