@@ -97,7 +97,7 @@
     else {
       try {
         const res = await fetch('/api/studio', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-          op: 'submit', acct, type: d.type, title, body, ref: (d.ref || '').trim(), nick: (d.nick || '').trim(), contact: (d.contact || '').trim(), src: SRC, pub: !!d.pub, imgs: refs.map((x) => x.url) }) });
+          op: 'submit', acct, type: d.type, title, body, ref: (d.ref || '').trim(), nick: (d.nick || '').trim(), contact: (d.contact || '').trim(), src: SRC || FROM, pub: !!d.pub, imgs: refs.map((x) => x.url) }) });
         const j = await res.json().catch(() => ({}));
         r = res.ok && j.ok ? { ok: true, sid: j.sid, linked: j.linked } : { ok: false, why: j.error || '送出失敗，請稍後再試。' };
       } catch (er) { r = { ok: false, why: '連線失敗，請稍後再試。' }; }

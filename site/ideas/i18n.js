@@ -10,7 +10,7 @@
   'use strict';
   const LANGS = [['zh-Hant', '繁中'], ['zh-Hans', '简中'], ['en', 'EN'], ['ja', '日本'], ['ko', '한국']];   // 手機選單只有 64px 寬，標籤要短
   const READY = ['zh-Hant', 'zh-Hans', 'en', 'ja', 'ko'];   // 有字典的語言（翻好一種就加一種）
-  const V = 70;                             // 字典版本：重產字典要升
+  const V = 73;                             // 字典版本：重產字典要升
   const CJK = /[㐀-鿿豈-﫿぀-ヿ]/;
   const ok = (c) => (READY.includes(c) ? c : '');
   function pick() {
@@ -40,10 +40,10 @@
 
   const norm = (s) => s.replace(/\s+/g, ' ').trim();
   const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  let D = {}, PAT = [], FR = [], ready = false;
+  let D = {}, PAT = [], FR = [], VAL = new Set(), ready = false;
   function prep() {   // 字典是緊接著載入的，第一次用到時才整理
     if (ready) return; ready = true;
-    D = window.WJ_I18N || {};
+    D = window.WJ_I18N || {}; VAL = new Set(Object.values(D));
     for (const [k, v] of Object.entries(D)) {
       if (k === v || k.includes('<')) continue;
       if (/\{\d+\}/.test(k)) {
@@ -66,6 +66,7 @@
       const m = n.match(re);
       if (m) return lead + fill(v, (i) => { const g = m[order.indexOf(i) + 1] || ''; return D[norm(g)] !== undefined ? D[norm(g)] : g; }) + tail;
     }
+    if (L === 'ja' && (/[ぁ-んァ-ヶ]/.test(n) || VAL.has(n))) return s;   // 已經是日文（wjT／wjTr 翻好放進來的），裡面的漢字不要再當中文換一次（登録不要→登録いいえ）
     let out = n, hit = false;   // 句子被 HTML 切開時：換掉裡面認得的片段
     for (const [k, v] of FR) if (out.includes(k)) { out = out.split(k).join(v); hit = true; }
     return hit ? lead + out + tail : s;

@@ -32,7 +32,7 @@
   const q0 = new URL(location.href).searchParams.get('notrack');
   if (q0 === '1' || q0 === '0') ls.set('wj_notrack', q0 === '1' ? '1' : '');
   const NOTRACK = ls.get('wj_notrack') === '1';
-  const beacon = (b) => { if (NOTRACK && (b.op === 'view' || b.op === 'use' || b.op === 'stay')) return; try { navigator.sendBeacon(API, new Blob([JSON.stringify(b)], { type: 'application/json' })); } catch (e) {} };
+  const beacon = (b) => { if (NOTRACK && (b.op === 'view' || b.op === 'use' || b.op === 'stay' || b.op === 'ev')) return; try { navigator.sendBeacon(API, new Blob([JSON.stringify(b)], { type: 'application/json' })); } catch (e) {} };
   // 12-26 v12 停留時長：只算畫面在前景的秒數，切走／關掉／每 5 分鐘送一段 {op:'stay', sec}，後端加總（報表 python3 studio_api.py stay）
   // shortcut: 畫面開著但人走開也算，後端一台裝置一天一作品最多 4 小時；要更準再加「幾分鐘沒操作就停」
   const stayTimer = () => {
@@ -50,7 +50,22 @@
   window.wjUsed = () => { if (usedSent || onlySupport) return; usedSent = true; beacon({ op: 'use', id, did, s: SRC }); };
   // 12-21「真的用了」通用判斷：第一次在頁面本體打字、選檔、拖檔或按按鈕就算（工具列、推薦、回饋區不算）；頁面自己呼叫 wjUsed() 也行
   // shortcut: 按任何按鈕都算「用了」，比「真的產出結果」寬鬆；要更準就在各工具產出結果時自己呼叫 wjUsed()
-  const own = (t) => t && t.closest && t.closest('.wjbar,.wjrec,.wjsup,.wjtoast,.wjfind');
+  // 12-31 v19 事件：看「玩完之後往哪走」。k＝end 玩完一輪、nimp 推薦卡真的被看到、nclk 點推薦卡、rclk 點下面的「你可能也喜歡」、ask 投稿、home 回首頁、share、fav、follow
+  //   to＝目標作品 id。報表 VPS python3 studio_api.py ev [天數]；主人的裝置（notrack）不送。頁面自己的分享鈕呼叫 window.wjEv && wjEv('share')
+  const ev = (k, to) => { if (!onlySupport) beacon({ op: 'ev', id, did, k, to: to || '' }); };
+  window.wjEv = ev;
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a,button'); if (!a) return;
+    if (a.matches('.wj-share [data-sx],.wj-share [data-copy],.wj-share a')) return ev('share');
+    if (a.closest('.wjsoc')) return ev('follow');
+    if (a.dataset.go) { if (a.dataset.go === 'abyss') seen('abyss'); return ev(a.closest('.wjend') ? 'nclk' : 'rclk', a.dataset.go); }   // 深淵房間在別的網域，點了就當看過
+    const u = a.getAttribute('href') || '';
+    if (u.startsWith(HOME) && /#submit$/.test(u)) return ev('ask');
+    if (new RegExp('^' + HOME + '(\\?[^#]*)?$').test(u)) ev('home');
+  }, true);
+  // 這台裝置看過哪些作品（結束畫面優先推還沒看過的）
+  const seen = (w) => { const l = ls.get('wj_seen').split(',').filter(Boolean); if (w && !l.includes(w)) { l.push(w); ls.set('wj_seen', l.slice(-80).join(',')); } return l; };
+  const own = (t) => t && t.closest && t.closest('.wjend,.wjbar,.wjrec,.wjsup,.wjtoast,.wjfind');
   const onUse = (e) => {
     const t = e.target;
     if (own(t)) return;
@@ -109,6 +124,18 @@
     .wjfind a i{font-style:normal;font-size:20px;color:#c79743;grid-row:span 2;line-height:1}
     .wjfind a b{font-size:14.5px}.wjfind a span{grid-column:2;color:#8f8a84;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .wjfind a.all{display:block;color:#c79743;font-weight:600;text-align:center}
+    /* 結束畫面的推薦卡：顏色跟著所在的遊戲走（currentColor），放在哪個底色都看得到 */
+    .wjend{display:grid;gap:8px;text-align:left;font-size:15px;line-height:1.5;color:inherit}
+    .wjend .nx{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 12px 8px 8px;border:1px solid #8f8a84;border-radius:12px;color:inherit;text-decoration:none}
+    .wjend .nx:hover{background:rgba(199,151,67,.16)}.wjend .nx:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+    .wjend .nx b{display:block;font-size:16px;line-height:1.3}.wjend .nx small{display:block;font-size:13px;line-height:1.45;opacity:.85}
+    .wjend .cv{color:#c79743}.wjend .cv i{font-size:26px;font-style:normal}
+    .wjend .go{font-weight:700;font-size:14px;white-space:nowrap}
+    .wjend .ln{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;font-size:14px}
+    .wjend .ln a,.wjend .ln button{display:inline-flex;align-items:center;min-height:40px;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+    @media (max-width:420px){.wjend .nx{grid-template-columns:84px minmax(0,1fr)}.wjend .go{display:none}}
+    .wjend.slim .ln{display:none}.wjend.slim .nx{grid-template-columns:56px minmax(0,1fr) auto;padding:5px 10px 5px 5px}.wjend.slim .nx small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wjend.slim .nx b{font-size:14.5px}
+    body:has(.wjend) .wjbar{display:none}
     @media print{.wjask,.wjbar,.wjtoast,.wjrec,.wjsup,.wjfind{display:none}}`;
   document.head.appendChild(css);
   const heart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.6-4.7-9.7-9.3C.8 8.4 2.9 4.8 6.5 4.8c2.1 0 3.6 1.2 5.5 3.2 1.9-2 3.4-3.2 5.5-3.2 3.6 0 5.7 3.6 4.2 6.9C19.6 16.3 12 21 12 21z"/></svg>';
@@ -123,7 +150,9 @@
     bar.innerHTML = `<button type="button" data-k="find" aria-label="搜尋無界創意工作室">${mag}</button><button type="button" data-k="like" class="${s.liked ? 'on' : ''}" aria-pressed="${s.liked}" aria-label="按讚（目前 ${s.l}）">${heart}${fmt(s.l)}</button>
       <button type="button" data-k="star" class="${s.faved ? 'on' : ''}" aria-pressed="${s.faved}" aria-label="收藏（目前 ${s.sN}）">${star}${fmt(s.sN)}</button>
       <a href="${HOME}#w/${id}">介紹・留言</a><a href="${HOME}" aria-label="回無界創意工作室">${mark}<span class="h">無界創意工作室</span></a><button type="button" class="x" data-k="hide" aria-label="收起來">×</button>`;
+    for (const b of document.querySelectorAll('.wjend [data-fav]')) b.textContent = tr(s.faved ? '已收藏' : '收藏這個遊戲');
   }
+  const tr = (x) => (window.wjTr ? window.wjTr(x) : x);
   let tt;
   function toast(html, ms = 2600) {
     let t = document.querySelector('.wjtoast');
@@ -142,6 +171,7 @@
         let fresh = false;
         if (!s.faved && !code) { code = (await call({ op: 'newcode' })).code; ls.set('wj_code', code); fresh = true; }
         const r = await call({ op: 'star', id, code, on: !s.faved }); s.sN = r.s; s.faved = !!r.on;
+        if (s.faved) ev('fav');
         toast(fresh ? `已收藏！收藏碼 <b>${code}</b>，在無界創意工作室「我的收藏」可以找回。` : s.faved ? '已加進我的收藏' : '已從收藏移除', fresh ? 6000 : 2200);
       }
     } catch (er) { toast(String(er.message).replace(/[<>&]/g, '')); }
@@ -186,6 +216,33 @@
     inp.addEventListener('input', show);
     show();
   }
+  // 12-31 結束畫面的「下一個」：遊戲結算時呼叫 wjEnd(放卡片的元素, { slim })，只放一張推薦卡＋一句投稿提示。
+  // 配對人工挑、照順序：先推這台裝置沒看過的，都看過就每天輪一個。要加別的遊戲，在 PAIRS 補一筆，再到它的結算畫面呼叫 wjEnd
+  const PAIRS = {
+    isekai: { ask: '想到新的死法或職業？告訴我們', to: [
+      ['between', '看完別人的一生，換你動手：畫一條線，幫火柴人活著走到終點。'],
+      ['tangyuan', '這輩子死得夠多了，先來夾三顆湯圓。'],
+      ['abyss', '想自己動手打？一間一間往下打的射擊遊戲。']] },
+    between: { ask: '想到新的關卡玩法？告訴我們', to: [
+      ['isekai', '火柴人走到終點了，換你重活一次，看看這輩子會怎麼死。'],
+      ['longshort', '一樣是往前跑，這次的地形是昨天的比特幣 K 線。'],
+      ['othello', '還想動腦的話，跟電腦下一盤，或開房間找朋友。']] },
+  };
+  window.wjEnd = async (box, o) => {
+    const P = PAIRS[id]; if (!P || !box) return;
+    ev('end');
+    const all = await loadWorks(), been = seen();
+    const list = P.to.map(([k, why]) => [all.find((w) => w.id === k), why]).filter((x) => x[0]);
+    if (!list.length || !box.isConnected) return;
+    const [w, why] = list.find((x) => !been.includes(x[0].id)) || list[Math.floor(Date.now() / 864e5) % list.length];
+    const out = !/^https:\/\/wujiegames\.com\//.test(w.url);
+    box.className = 'wjend' + (o && o.slim ? ' slim' : '');
+    box.innerHTML = `<a class="nx" data-go="${w.id}" href="${esc(w.url)}${out ? `?s=${id}_end` : ''}"${out ? ' target="_blank" rel="noopener"' : ''}>${cv(w)}<span><b>${esc(tr(w.title))}</b><small>${esc(tr(why))}</small></span><span class="go">${esc(tr('直接開始'))}</span></a>
+      <div class="ln"><a href="${HOME}?from=${id}#submit">${esc(tr(P.ask))}</a><button type="button" data-fav>${esc(tr(s.faved ? '已收藏' : '收藏這個遊戲'))}</button><a href="${HOME}">${esc(tr('看全部作品'))}</a></div>`;
+    box.querySelector('[data-fav]').onclick = () => { const b = bar.querySelector('[data-k=star]'); if (b) b.click(); };
+    const nx = box.querySelector('.nx');
+    new IntersectionObserver((es, ob) => { if (es.some((x) => x.isIntersecting)) { ob.disconnect(); ev('nimp', w.id); } }, { threshold: 0.6 }).observe(nx);
+  };
   // 封面小圖（12-30）：疊在備用圖示上面，載不到就拿掉、露出圖示
   const cv = (w) => `<em class="cv"><i>${w.icon}</i>${w.img ? `<img src="${esc(w.img)}" width="640" height="400" alt="${esc(w.cover.alt)}" loading="lazy" decoding="async">` : ''}</em>`;
   document.addEventListener('error', (e) => { const t = e.target; if (t.tagName === 'IMG' && t.parentNode && t.parentNode.className === 'cv') t.remove(); }, true);
@@ -195,8 +252,8 @@
     const box = document.createElement('section');
     box.className = 'wjask'; box.setAttribute('aria-label', '投稿點子');
     box.innerHTML = tool
-      ? `<div><b>想要別的工具？</b><span>告訴我你想做什麼，挑中的就做出來，免費給大家用。</span></div><a href="${HOME}#submit">說說你的想法</a>`
-      : `<div><b>有想玩、想看的東西？</b><span>說說你的想法，挑中的就做出來，署名是你的。</span></div><a href="${HOME}#submit">說說你的想法</a>`;
+      ? `<div><b>想要別的工具？</b><span>告訴我你想做什麼，挑中的就做出來，免費給大家用。</span></div><a href="${HOME}?from=${id}#submit">說說你的想法</a>`
+      : `<div><b>有想玩、想看的東西？</b><span>說說你的想法，挑中的就做出來，署名是你的。</span></div><a href="${HOME}?from=${id}#submit">說說你的想法</a>`;
     const at = document.querySelector('.wjrec') || document.querySelector('.wjsup');
     at.parentNode.insertBefore(box, at);
   }
@@ -212,7 +269,7 @@
     if (!pick.length) return;
     const box = document.createElement('section');
     box.className = 'wjrec'; box.setAttribute('aria-label', '你可能也喜歡');
-    box.innerHTML = `<h2>你可能也喜歡</h2><div class="g">${pick.map((w) => `<a href="${esc(w.url)}"${/^https:\/\/wujiegames\.com\//.test(w.url) ? '' : ' target="_blank" rel="noopener"'}>${cv(w)}<b>${esc(w.title)}</b><span>${esc(w.tagline)}</span></a>`).join('')}
+    box.innerHTML = `<h2>你可能也喜歡</h2><div class="g">${pick.map((w) => `<a data-go="${w.id}" href="${esc(w.url)}"${/^https:\/\/wujiegames\.com\//.test(w.url) ? '' : ' target="_blank" rel="noopener"'}>${cv(w)}<b>${esc(w.title)}</b><span>${esc(w.tagline)}</span></a>`).join('')}
       <a class="home" href="${HOME}"><i>${mark}</i><b>逛無界創意工作室 →</b><span>更多免費工具、小遊戲和大家的點子</span></a></div>`;
     const at = document.querySelector('.wjsup') || document.querySelector('footer');
     if (at) at.parentNode.insertBefore(box, at); else document.body.appendChild(box);
@@ -231,7 +288,7 @@
   async function start() {
     support();
     if (onlySupport) return;
-    beacon({ op: 'view', id, did, s: SRC });
+    beacon({ op: 'view', id, did, s: SRC }); seen(id);
     stayTimer();
     try {
       const body = { op: 'get', did }; if (code) body.code = code;

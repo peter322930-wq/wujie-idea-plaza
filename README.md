@@ -30,6 +30,11 @@
   - 首頁可以切換黑底和白底；手機可以把網站加到主畫面
   - 換了新標誌；每個作品都有自己的封面和分享圖，都是實際操作的畫面
   - 單位轉換多了「商品價錢」，可以把「一台兩多少錢」換成「一公斤多少錢」
+- v1.8 加的：
+  - 新遊戲「運氣守恆」：100 點運氣分給事業、財富、感情、家庭、健康、自由，看這一年怎麼過。76 個事件、12 種結局、五種語言，玩完可以存結果卡。是哲學小遊戲，不是算命
+  - 首頁上半部重排，手機上比較快看到作品
+  - 玩完一輪會推薦下一個作品（`works/bar.js` 的 `wjEnd()`，配對寫在 `PAIRS`）；伺服器多了事件統計，只記「哪個作品、哪個動作、幾台裝置」，裝置代碼只存雜湊，留 60 天
+  - 共用庫多了 `lib/wj-juice.js`（頓格、震動、壓扁拉長、碎片、連擊音階這類打擊感）
 
 前端是純 HTML／CSS／JavaScript，沒有框架。後端是一支 Python 小伺服器，只用標準函式庫，資料存成 JSON 檔。
 
@@ -39,7 +44,7 @@
 site/ideas/     網站前端（直接放到靜態網站的 /intro/ideas/ 底下）
   admin/        管理後台
   terms/        規則與條款
-  works/        作品（做決定前檢查表、認真思考、網頁拆解實驗室、造化生、夾湯圓、異世界人生重開模擬器、星願之泉、領取你的那一份、今天我當 AI、講人話、廢話包裝機）
+  works/        作品（做決定前檢查表、認真思考、網頁拆解實驗室、造化生、夾湯圓、異世界人生重開模擬器、星願之泉、領取你的那一份、今天我當 AI、講人話、廢話包裝機、運氣守恆）
   about/        關於無界，v1.7 加的
   games/        小遊戲總覽（卡片由 i18n/seo_build.py 產生），v1.7 加的
   covers/       作品封面，v1.7 加的
@@ -153,5 +158,7 @@ v1.5 rewrites the plaza search (typo-tolerant, works in all five languages, also
 v1.6 renames the studio to 無界創意工作室 ("creative" instead of "startup") with new share images, and adds Wishwell (an online wishing well), Claim Your Share (a satire piece), Today I'm the AI (front end only), the Life Fulfillment tool and a small shared library in `site/ideas/lib/`. Bigger works have their own repos: [isekai-life-restart](https://github.com/peter322930-wq/isekai-life-restart), [long-short-runner](https://github.com/peter322930-wq/long-short-runner), [image-motion-studio](https://github.com/peter322930-wq/image-motion-studio), [between-the-lines](https://github.com/peter322930-wq/between-the-lines).
 
 v1.7 adds two new works, Say It Straight (a duck holds a press conference in official-speak, then reporters drag the truth out of it) and Nonsense Wrapper (wraps one honest sentence in a page of nonsense and unwraps it line by line, plus a quiz); both are in Chinese only for now. It also adds an about page, a mini-games overview, light and dark backgrounds, an "add to home screen" button on phones, a new logo, a real screenshot cover and share image for every work, and price-per-unit conversion in the unit converter. "Museum of Everything" in the works list is online only; its code is not in this repo.
+
+v1.8 adds a new game, Conservation of Luck (split 100 points of luck between career, wealth, love, family, health and freedom, then watch the year play out; 76 events, 12 endings, five languages). The top of the home page is rearranged, finishing a game now suggests another one (`wjEnd()` in `works/bar.js`), the server counts simple events (work, action, number of devices; device ids are stored as hashes and kept for 60 days), and the shared library gains `lib/wj-juice.js` for game feel.
 
 License: [PolyForm Noncommercial 1.0.0](LICENSE). Personal, educational and non-profit use is fine; commercial use is not allowed without asking me first (open an issue). The demos in `site/ideas/works/lab/` are MIT; the third-party libraries in `site/ideas/tools/lib/` keep their own licenses (see the README.txt there).

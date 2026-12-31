@@ -7,6 +7,7 @@
 (() => {
   'use strict';
   const KW = {
+    luck: '運氣守恆 運氣 運勢 命運 人生 分配 點數 100點 取捨 平衡 倒霉 反轉 事業 財富 感情 家庭 健康 自由 哲學 結局 分享卡 小遊戲 运气守恒 运气 人生 分配 取舍 倒霉 luck fortune fate life balance allocate points tradeoff karma philosophy ending game 運 運気 人生 配分 バランス 結末 운 행운 인생 분배 균형 결말',
     renhua: '講人話 說人話 廢話 廢話產生器 幹話 官腔 發言人 記者會 鴨子 梗圖 搞笑 藉口 不想加班 狗屁不通 讲人话 废话 废话生成器 发言人 记者会 梗图 nonsense bullshit generator press conference duck meme funny excuse 記者会 言い訳 ミーム 헛소리 기자회견 오리 밈 변명',
     feihua: '廢話 廢話產生器 廢話生成器 廢話包裝機 官腔 幹話 公告 業配 翻譯官 人話翻譯 測驗 潛台詞 搞笑 狗屁不通 废话 废话生成器 官腔 套话 测验 潜台词 bullshit corporate jargon generator translator quiz funny 建前 本音 クイズ 헛소리 속마음 퀴즈',
     abyss: '肉鴿 射擊 打怪 地下城 闖關 彈幕 動作 手機遊戲 网页游戏 射击 roguelike roguelite shooter dungeon action bullet ローグライク シューティング ダンジョン 로그라이크 슈팅 던전',

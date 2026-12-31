@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script>if(location.hostname==="wujiegames.com"&&location.pathname.indexOf("/intro/ideas/works/luck")===0)location.replace("/luck/"+location.search+location.hash)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>運氣守恆：100 點運氣，你會分配給人生哪一部分？｜無界創意工作室</title>
+<meta name="description" content="事業、財富、感情、家庭、健康、自由不能全部拉滿。分配你的 100 點運氣，看看系統會怎麼結算你的一年。">
+<meta name="theme-color" content="#110d0a">
+<link rel="canonical" href="https://wujiegames.com/luck/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="無界創意工作室">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://wujiegames.com/luck/">
+<meta property="og:title" content="運氣守恆：100 點運氣，你會分配給人生哪一部分？｜無界創意工作室">
+<meta property="og:description" content="事業、財富、感情、家庭、健康、自由不能全部拉滿。分配你的 100 點運氣，看看系統會怎麼結算你的一年。">
+<meta name="twitter:title" content="運氣守恆：100 點運氣，你會分配給人生哪一部分？｜無界創意工作室">
+<meta name="twitter:description" content="事業、財富、感情、家庭、健康、自由不能全部拉滿。分配你的 100 點運氣，看看系統會怎麼結算你的一年。">
+<meta property="og:image" content="https://wujiegames.com/intro/ideas/og/luck.jpg?v=20261231">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="六根由金色小點疊成的柱子，其中一根正在變紅炸開，下面是六項運氣的分數和反轉值">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wujiegames.com/intro/ideas/og/luck.jpg?v=20261231">
+<meta name="twitter:image:alt" content="六根由金色小點疊成的柱子，其中一根正在變紅炸開，下面是六項運氣的分數和反轉值">
+<script src="/intro/ideas/i18n.js?v=76" data-pack="luck"></script>
+<link rel="stylesheet" href="/intro/ideas/works/works.css?v=2">
+<link rel="icon" href="/intro/ideas/icon/favicon-32.png?v=2" sizes="32x32" type="image/png"><link rel="icon" href="/intro/ideas/icon/favicon-192.png?v=2" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/intro/ideas/icon/apple-touch-icon.png?v=2">
+<style>
+  :root { --bg: #110d0a; --gold: #c69743; --star: #f8e6c5; --red: #d9674f; --t2: #d8d3cc; --dim: #9b9388; }
+  .wrap { max-width: 960px; }
+  header { padding: 24px 0 8px; }
+  header .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  h1 { margin: 12px 0 4px; }
+  body:not([data-phase="intro"]) h1 { font-size: 20px; margin: 8px 0 0; }
+  #mute { width: 44px; height: 44px; border: 0; background: none; color: var(--dim); border-radius: 12px; display: grid; place-items: center; }
+  #mute .x { display: none; } #mute.off .w { display: none; } #mute.off .x { display: inline; }
+  #play { display: grid; gap: 16px; scroll-margin-top: 8px; }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--star); outline-offset: 2px; }
+  .main { background: var(--gold); color: #110d0a; border: 0; border-radius: 12px; min-height: 52px; padding: 12px 24px; font-size: 18px; font-weight: 800; width: 100%; }
+  .main:disabled { background: #2a2520; color: var(--t2); cursor: default; }
+  .sub { background: none; color: var(--t2); border: 1px solid #3a332b; border-radius: 12px; min-height: 44px; padding: 8px 14px; font-weight: 600; font-size: 15px; }
+  @media (hover: hover) { .main:not(:disabled):hover { background: #d6a853; } .sub:hover { border-color: var(--gold); color: #fff; } }
+  .main:active, .sub:active, .pm:active { transform: translateY(1px); }
+  /* 運氣盤 */
+  #side { min-width: 0; }
+  #board { display: block; width: 100%; height: 188px; }
+  [data-phase="intro"] #board { height: min(340px, 42vh); }
+  #cells { display: grid; grid-template-columns: repeat(6, 1fr); text-align: center; border-top: 1px solid #3a332b; padding-top: 6px; }
+  .cell { position: relative; line-height: 1.25; }
+  .cell b { display: block; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .cell span { font-size: 14px; color: var(--dim); }
+  .cell i { position: absolute; left: calc(50% + 15px); top: 2px; font-style: normal; font-weight: 800; font-size: 14px; white-space: nowrap; color: var(--star); animation: rise .35s ease-out; pointer-events: none; }
+  .cell.down i { color: var(--red); }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px) scale(.6); } 60% { opacity: 1; transform: scale(1.25); } }
+  .cell.up b { color: var(--star); } .cell.down b { color: var(--red); }
+  /* 首屏 */
+  #intro { text-align: center; max-width: 520px; margin: 0 auto; }
+  #intro p { margin: 0 0 16px; color: var(--t2); font-size: 17px; text-wrap: balance; }
+  #intro .fine, #lastrun { font-size: 14px; color: var(--dim); margin: 14px 0 0; }
+  #intro .back { display: inline-block; margin-top: 10px; padding: 8px; font-size: 15px; }
+  [data-phase="intro"] header { text-align: center; } [data-phase="intro"] header .tag { text-align: left; }
+  /* 分配 */
+  body:not([data-phase="pick"]) #status { display: none; }
+  #status { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  #left { font-size: 20px; font-weight: 800; white-space: nowrap; } #left.ok { color: var(--gold); } #left.more { color: var(--star); } #left.over { color: var(--red); }
+  #remark { margin: 4px 0 12px; color: var(--t2); font-size: 15px; line-height: 1.6; min-height: 3.2em; }
+  .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .arow { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 0 8px; padding: 8px 0; border-top: 1px solid #241f1a; }
+  .arow label { grid-column: 1 / 3; display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+  .arow label b { font-size: 17px; white-space: nowrap; } .arow label small { color: var(--dim); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .arow output { text-align: center; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .pm { width: 44px; height: 44px; border-radius: 12px; border: 1px solid #3a332b; background: none; color: #fff; font-size: 22px; line-height: 1; touch-action: manipulation; }
+  .pm:disabled { opacity: .3; cursor: default; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; touch-action: pan-y; }
+  input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 8px; background: linear-gradient(90deg, var(--gold) var(--p, 0%), #3a332b var(--p, 0%)); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -10px; border-radius: 50%; background: var(--star); border: 4px solid var(--gold); }
+  input[type=range]::-moz-range-track { height: 8px; border-radius: 8px; background: #3a332b; }
+  input[type=range]::-moz-range-progress { height: 8px; border-radius: 8px; background: var(--gold); }
+  input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--star); border: 4px solid var(--gold); }
+  #pick .main { margin-top: 16px; }
+  /* 十二個月 */
+  #months { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; margin-bottom: 12px; }
+  #months i { height: 6px; border-radius: 8px; background: #2a2520; }
+  #months .good, #months .rebound { background: var(--gold); } #months .bad_small { background: #6f8794; } #months .tradeoff { background: linear-gradient(90deg, var(--gold) 50%, #6f8794 50%); } #months .calm { background: #6b655d; } #months .reversal { background: var(--red); }
+  .ecard { background: #1a1511; border: 1px solid #3a332b; border-radius: 12px; padding: 18px 20px; min-height: 226px; display: flex; flex-direction: column; animation: in .28s ease-out; }
+  .ecard.reversal { border-color: var(--red); background: #221310; }
+  @keyframes in { from { opacity: 0; transform: translateY(10px); } }
+  .ecard .hd { display: flex; justify-content: space-between; color: var(--dim); font-size: 15px; font-weight: 600; } .ecard.reversal #kind { color: var(--red); }
+  .ecard h2 { margin: 10px 0 6px; font-size: 23px; line-height: 1.35; font-weight: 800; text-wrap: balance; }
+  .ecard p { margin: 0 0 14px; font-size: 17px; line-height: 1.7; color: var(--t2); }
+  #eff { margin-top: auto; display: flex; flex-wrap: wrap; gap: 4px 16px; font-weight: 700; font-size: 16px; color: var(--dim); } #eff .p { color: var(--star); } #eff .m { color: #9db4c0; } .ecard.reversal #eff .m { color: var(--red); }
+  #year .ctl { display: flex; align-items: center; gap: 14px; margin-top: 12px; } #year .ctl .main { flex: 1; width: auto; }
+  .ctl label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; color: var(--t2); cursor: pointer; } .ctl input { width: 20px; height: 20px; accent-color: var(--gold); }
+  #meter { margin-top: 14px; } #meter .l { display: flex; justify-content: space-between; font-size: 15px; color: var(--t2); } #meter .l b { font-variant-numeric: tabular-nums; color: #fff; }
+  #rtrack { height: 6px; border-radius: 8px; background: #2a2520; overflow: hidden; margin: 6px 0; } #rbar { height: 100%; width: 0; border-radius: 8px; background: var(--gold); transition: width .5s ease-out, background-color .3s; }
+  #meter.danger #rbar { background: #a83a2c; } #rhint { font-size: 14px; color: var(--dim); min-height: 1.6em; } #meter.danger #rhint { color: var(--red); font-weight: 600; }
+  :lang(ja) :is(#etitle, #et, #intro p) { word-break: auto-phrase; }
+  /* 結局 */
+  #end .k { color: var(--dim); font-size: 15px; margin: 0; }
+  #etitle { font-size: clamp(30px, 8.4vw, 44px); line-height: 1.25; font-weight: 900; margin: 4px 0 10px; text-wrap: balance; outline: none; }
+  #etext { font-size: 19px; color: var(--star); margin: 0 0 16px; text-wrap: pretty; }
+  #facts { display: grid; grid-template-columns: 1fr 1fr; margin: 0 0 20px; } #facts div { display: flex; justify-content: space-between; gap: 8px; padding: 9px 0; border-top: 1px solid #241f1a; } #facts div:nth-child(odd) { padding-right: 14px; } #facts div:nth-child(even) { padding-left: 14px; }
+  #facts dt { color: var(--dim); font-size: 15px; } #facts dd { margin: 0; font-weight: 700; font-size: 15px; text-align: right; }
+  #cardbox { display: grid; gap: 14px; margin-top: 20px; } #cardimg { width: 100%; max-width: 360px; height: auto; display: block; margin: 0 auto; border-radius: 12px; border: 1px solid #3a332b; }
+  .btns { display: grid; gap: 8px; align-content: center; } .btns .sub { width: 100%; }
+  .more { margin-top: 28px; border-top: 1px solid #3a332b; padding-top: 18px; } .more h2 { margin: 0 0 4px; font-size: 19px; } .more > a { display: block; padding: 12px 0; border-bottom: 1px solid #241f1a; text-decoration: none; color: var(--t2); font-size: 15px; line-height: 1.6; } .more > a b { color: var(--gold); display: block; font-size: 17px; }
+  .more p { font-size: 15px; color: var(--dim); margin: 14px 0 0; }
+  @media (min-width: 800px) {
+    body:not([data-phase="intro"]) #play { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+    body:not([data-phase="intro"]) #side { order: 2; position: sticky; top: 20px; } body:not([data-phase="intro"]) #board { height: 200px; } body[data-phase="pick"] #board { height: 236px; } body:not([data-phase="intro"]) #play { margin-top: 12px; }
+    #cardbox { grid-template-columns: 240px 1fr; }
+  }
+  @media (max-width: 799px) { [data-phase="pick"] #side { position: sticky; top: 0; z-index: 2; background: #110d0a; padding: 4px 0 8px; margin: 0 -20px; padding-inline: 20px; } [data-phase="pick"] #board { height: 150px; } }
+  @media (max-width: 799px) and (max-height: 720px) { #board { height: 140px; } [data-phase="pick"] #board { height: 110px; } .ecard { min-height: 200px; padding: 14px 16px; } }
+  @media (prefers-reduced-motion: reduce) { .ecard, .cell i { animation: none; } #rbar { transition: none; } }
+</style>
+<!--seo:ld-->
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "運氣守恆", "description": "事業、財富、感情、家庭、健康、自由不能全部拉滿。分配你的 100 點運氣，看看系統會怎麼結算你的一年。", "url": "https://wujiegames.com/luck/", "applicationCategory": "GameApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript. Runs in any modern web browser.", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "datePublished": "2026-12-31", "dateModified": "2026-12-31", "inLanguage": ["zh-Hant", "zh-Hans", "en", "ja", "ko"], "author": {"@type": "Organization", "name": "無界", "url": "https://wujiegames.com/intro/ideas/"}, "isPartOf": {"@type": "WebSite", "name": "無界創意工作室", "url": "https://wujiegames.com/intro/ideas/"}, "image": "https://wujiegames.com/intro/ideas/og/luck.jpg?v=20261231"}</script>
+<!--/seo:ld-->
+</head>
+<body data-phase="intro" data-share-name="運氣守恆">
+<header><div class="wrap"><div data-langbox></div>
+  <div class="top"><div class="tag"><a href="/intro/ideas/">無界創意工作室</a> · <a href="/games/">小遊戲</a></div>
+  <button type="button" id="mute" aria-label="關掉聲音"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><g class="w"><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></g><g class="x"><path d="m22 9-6 6"/><path d="m16 9 6 6"/></g></svg></button></div>
+  <h1>運氣守恆</h1>
+</div></header>
+
+<main class="wrap">
+  <div id="play">
+    <div id="side">
+      <div id="status"><span id="left" role="status" translate="no"></span><small style="color:var(--dim);font-size:14px">每項最多 40 點</small></div>
+      <canvas id="board" role="img" aria-label="一百顆金色小點，代表你的 100 點運氣"></canvas>
+      <div id="cells" translate="no" hidden></div>
+      <div id="meter" hidden><div class="l"><span>反轉值</span><b id="rv">0</b></div><div id="rtrack" role="progressbar" aria-label="反轉值" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="rbar"></div></div><div id="rhint" translate="no"></div></div>
+    </div>
+
+    <section id="intro">
+      <p>你有 100 點運氣。事業、財富、感情、家庭、健康、自由，不能全部拉滿。</p>
+      <button type="button" class="main" id="start">開始分配</button>
+      <p class="fine">這是哲學小遊戲，不預測你的人生。放心玩。</p>
+      <p id="lastrun" translate="no" hidden></p>
+      <a class="back" href="/intro/ideas/">回無界創意工作室</a>
+    </section>
+
+    <section id="pick" aria-label="分配運氣" hidden>
+      <p id="remark" aria-live="polite" translate="no"></p>
+      <div class="chips"><button type="button" class="sub" data-preset="even">平均人生</button><button type="button" class="sub" data-preset="work">拚事業</button><button type="button" class="sub" data-preset="rest">躺平人生</button><button type="button" class="sub" id="rand">隨機分配</button></div>
+      <div id="rows" translate="no"></div>
+      <button type="button" class="main" id="go">就這樣過一年</button>
+    </section>
+
+    <section id="year" aria-label="這一年發生的事" hidden>
+      <div id="months" aria-hidden="true"></div>
+      <div class="ecard" id="card" aria-live="polite" translate="no"><div class="hd"><span id="mon"></span><span id="kind"></span></div><h2 id="et"></h2><p id="ex"></p><div id="eff"></div></div>
+      <div class="ctl"><button type="button" class="main" id="next">下一個月</button><label><input type="checkbox" id="auto">自動播放</label></div>
+    </section>
+
+    <section id="end" aria-label="這一年的結局" hidden>
+      <p class="k">你這一年的結局</p>
+      <h2 id="etitle" tabindex="-1" translate="no"></h2>
+      <p id="etext" translate="no"></p>
+      <dl id="facts" translate="no"></dl>
+      <button type="button" class="main" id="again">換一種分配再玩一次</button>
+      <div id="cardbox"><img id="cardimg" alt="結果卡：結局稱號、六項分數和小倒霉次數" width="1080" height="1350" hidden>
+        <div class="btns"><button type="button" class="sub" id="share" hidden>分享結果卡</button><button type="button" class="sub" id="dl">下載結果卡圖片</button><button type="button" class="sub" id="copy">複製分享文案</button></div></div>
+      <div class="more"><h2>接下來</h2>
+        <a href="/life/"><b>人生圓滿度</b>玩完覺得不夠？去認真記錄你真正在乎什麼。</a>
+        <a href="/isekai/"><b>異世界人生重開模擬器</b>這輩子分配完了，換一個世界重來。</a>
+        <a href="/wishwell/"><b>星願之泉</b>運氣不夠用的時候，去投一枚硬幣。</a>
+        <a href="/intro/ideas/"><b>無界創意工作室</b>看看其他作品。</a>
+        <p>你也有奇怪的網頁想法？<a href="/intro/ideas/?from=luck#submit">投稿給無界</a></p></div>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap">事件都是編的，結局是算出來的，不是算命。你的分配和結果只存在自己的瀏覽器裡，不會上傳。<br><a href="/intro/ideas/">回無界創意工作室</a></div></footer>
+
+<script src="/intro/ideas/lib/wj-base.js?v=1"></script>
+<script src="/intro/ideas/lib/wj-canvas.js?v=2"></script>
+<script src="/intro/ideas/lib/wj-sfx.js?v=1"></script>
+<script src="/intro/ideas/lib/wj-juice.js?v=1"></script>
+<script src="/intro/ideas/works/luck/core.js?v=1"></script>
+<script src="/intro/ideas/works/luck/data.js?v=1"></script>
+<script src="/intro/ideas/works/luck/board.js?v=1"></script>
+<script src="/intro/ideas/works/luck/card.js?v=1"></script>
+<script src="/intro/ideas/works/luck/luck.js?v=1"></script>
+<script src="/intro/ideas/works/bar.js?v=19" data-id="luck"></script>
+</body>
+</html>

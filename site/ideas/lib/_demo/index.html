@@ -42,12 +42,17 @@
   <button id="bPause">暫停／繼續</button>
   <button id="bMute">靜音／開聲音</button>
   <span id="sfxBtns"></span>
+
+  <h2>打擊感包 wj-juice.js</h2>
+  <p>按了看上面的畫布：停格會讓球一起卡住。強度：<button id="jPow">1</button></p>
+  <span id="jBtns"></span>
 </main>
 
 <script src="/intro/ideas/lib/wj-base.js?v=1"></script>
 <script src="/intro/ideas/lib/wj-canvas.js?v=2"></script>
 <script src="/intro/ideas/lib/wj-sfx.js?v=1"></script>
 <script src="/intro/ideas/lib/wj-rng.js?v=1"></script>
+<script src="/intro/ideas/lib/wj-juice.js?v=1"></script>
 <script>
 (() => {
   'use strict';
@@ -72,15 +77,18 @@
   const add = (x, y) => balls.push({ x, y, vx: (next() - 0.5) * 160, vy: (next() - 0.5) * 160, r: 6 + next() * 8, hue: Math.floor(next() * 360) });
   for (let i = 0; i < 8; i++) add(30 + next() * (W - 60), 30 + next() * (H - 60));
   let frames = 0, secs = 0, fps = 0;
-  const lp = canvas.loop((dt) => {
+  const J = WJ.juice.create();
+  const lp = canvas.loop((real) => {
+    const dt = J.step(real);
     for (const b of balls) {
       b.x += b.vx * dt; b.y += b.vy * dt;
       if (b.x < b.r || b.x > W - b.r) { b.vx = -b.vx; b.x = Math.max(b.r, Math.min(W - b.r, b.x)); }
       if (b.y < b.r || b.y > H - b.r) { b.vy = -b.vy; b.y = Math.max(b.r, Math.min(H - b.r, b.y)); }
     }
-    view.apply(ctx); ctx.clearRect(0, 0, W, H);
-    for (const b of balls) { ctx.fillStyle = 'hsl(' + b.hue + ' 70% 60%)'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.2832); ctx.fill(); }
-    frames++; secs += dt; if (secs >= 1) { fps = Math.round(frames / secs); frames = 0; secs = 0; }
+    view.apply(ctx); ctx.clearRect(0, 0, W, H); J.begin(ctx, W / 2, H / 2);
+    for (const b of balls) { ctx.fillStyle = 'hsl(' + b.hue + ' 70% 60%)'; ctx.beginPath(); ctx.save(); ctx.translate(b.x, b.y + b.r); const q = J.scaleOf('ball'); ctx.scale(q.x, q.y); ctx.arc(0, -b.r, b.r, 0, 6.2832); ctx.restore(); ctx.fill(); }
+    J.draw(ctx); J.end(ctx); J.drawFlash(ctx, W, H);
+    frames++; secs += real; if (secs >= 1) { fps = Math.round(frames / secs); frames = 0; secs = 0; }
     $('#info').textContent = '每秒 ' + fps + ' 格｜畫布 ' + cv.width + '×' + cv.height + ' 像素｜顯示 ' + view.cssW + '×' + view.cssH + '｜解析度倍率 ' + view.dpr.toFixed(2) + '｜球 ' + balls.length;
   });
   cv.addEventListener('pointerdown', (e) => { const p = view.toWorld(e); add(p.x, p.y); sfx.play('pop'); });
@@ -88,8 +96,13 @@
   $('#bMute').onclick = () => { toast(sfx.setMuted(!sfx.muted) ? '已靜音' : '聲音開了'); };
   for (const n of sfx.names()) { const b = document.createElement('button'); b.textContent = n; b.onclick = () => sfx.play(n); $('#sfxBtns').appendChild(b); }
 
+  let combo = 0; const cx = W / 2, cy = H / 2;
+  const acts = { 停格: () => J.stop(0.25), 慢動作: () => J.slow(0.25, 1.2), 震動: () => J.shake(0.7), 衝擊: () => J.kick(1), 壓扁: () => J.squash('ball', 0.35), 拉長: () => J.squash('ball', -0.35), 碎片: () => J.burst(cx, cy, { n: 24, color: ['#d9a441', '#fff'], speed: 260, size: 12, g: 500, life: 0.9 }), 衝擊波: () => J.ring(cx, cy, { r: 90 }), 跳字: () => J.pop('+10', cx, cy, { size: 30 }), 閃光: () => J.flash('#fff', 0.5), 手機震動: () => J.buzz(60), 連擊音: () => { const f = WJ.juice.note(combo++ % 15); sfx.beep(f, f, 0.16, 0.08, 'triangle'); }, 重擊全套: () => { J.stop(0.09); J.shake(0.65); J.kick(0.8); J.flash('#f55', 0.3); acts.碎片(); acts.衝擊波(); sfx.play('hit'); } };
+  for (const n in acts) { const b = document.createElement('button'); b.textContent = n; b.onclick = acts[n]; $('#jBtns').appendChild(b); }
+  $('#jPow').onclick = () => { J.power = J.power >= 1.5 ? 0 : J.power + 0.5; $('#jPow').textContent = J.power; };
+
   // 給自動檢查用：回報現在的狀態
-  window.__demo = { view, balls, lp, first: balls.slice(0, 3).map((b) => [Math.round(b.x), Math.round(b.y)]) };
+  window.__demo = { J, view, balls, lp, first: balls.slice(0, 3).map((b) => [Math.round(b.x), Math.round(b.y)]) };
 })();
 </script>
 </body>

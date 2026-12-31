@@ -12,6 +12,7 @@
 <script src="/intro/ideas/lib/wj-canvas.js?v=2"></script>
 <script src="/intro/ideas/lib/wj-sfx.js?v=1"></script>
 <script src="/intro/ideas/lib/wj-rng.js?v=1"></script>
+<script src="/intro/ideas/lib/wj-juice.js?v=1"></script>
 ```
 
 看得到、點得到的示範：`python -I ideas_i18n\devserver.py 8773` 後開 `/intro/ideas/lib/_demo/`。
@@ -60,6 +61,32 @@ cv.addEventListener('pointerdown', (e) => { const p = view.toWorld(e); /* p.x p.
 - 跟 `WJ.sfx` 共用靜音、音量、切分頁暫停；短碼看不懂回傳 false、不會出錯。合成好的聲音會快取，不會每次重算。
 - 免費素材（Kenney 圖片／音效、Poly Haven 環境光）在 `C:\AI\free_assets\`，看那裡的 `README.md`。
 
+### `wj-juice.js`：打擊感包（v1，12-31）
+
+停格、慢動作、鏡頭震動與衝擊、壓扁拉長、碎片、衝擊波、跳字、閃光、手機震動、越連越高的音階。**只管畫面和「時間走多快」，不碰遊戲規則**。
+
+```js
+const J = WJ.juice.create();                       // { power: 0 全關｜1 正常｜1.5 誇張, max: 粒子上限, shakePx }
+WJ.canvas.loop((dt) => {
+  const g = J.step(暫停中 ? 0 : dt);                // 每格叫一次；遊戲用回傳的 g 前進（停格時幾乎是 0）
+  更新遊戲(g);
+  view.apply(ctx); 畫底色();
+  J.begin(ctx, 角色x, 角色y); 畫場景(); J.draw(ctx); J.end(ctx);   // 會晃的放中間；分數、按鈕放 end 之後
+  畫介面(); J.drawFlash(ctx, 寬, 高);
+});
+// 撞到：
+J.stop(0.09); J.shake(0.65); J.kick(0.8); J.flash('#f85149', 0.3); J.squash('hero', 0.34); J.buzz(60);
+J.burst(x, y, { n: 20, color: ['#f55', '#fff'], speed: 300, size: 15, g: 700 }); J.ring(x, y); J.pop('+10', x, y);
+WJ.sfx.beep(WJ.juice.note(連擊數), WJ.juice.note(連擊數), 0.14, 0.05, 'triangle');   // 五聲音階，越連越高
+```
+
+- 壓扁拉長：畫角色時原點移到腳底，`const q = J.scaleOf('hero'); ctx.scale(q.x, q.y)`。正＝壓扁（落地）、負＝拉長（起跳）。
+- 份量抓法：**常發生的事給輕的**（落地震 0.1、過一關一個小音），少發生的才給重的（撞到停格 0.06～0.1 秒、死掉再加慢動作 `J.slow(0.3, 0.8)`）。每件事都重＝沒有重點，還會暈。
+- 靠抓時機的遊戲，玩家正在操作時不要停格或慢動作（會打亂節奏），留給撞到和死掉。物理是固定步長的照樣能用：把 `g` 加進累積時間就好，結果跟沒停格一模一樣。
+- 捲動遊戲：碎片用世界座標，`ctx.translate(-鏡頭x, 0)` 之後再 `J.draw(ctx)`；跳字要跟著角色就給 `vx: 跑速`。
+- 系統開「減少動態效果」的人自動不晃、不推近、閃光變淡（`J.calm`）。iPhone 網頁不支援震動，會自動略過。
+- 完整範例：多空跑酷 `works\longshort\longshort.js` 的 `feel()`、`smash()`、`passed()`、`die()`。
+
 ### `wj-rng.js`：亂數包（v1，**產生的，不要手改**）
 
 跟引擎 `wujie_engine\wj\rng.js` 同一份邏輯，重產：`node wujie-site\shared_lib\build_rng.mjs`。
@@ -90,6 +117,7 @@ WJ.rng.shuffle(next, 陣列);      // 洗牌
 | `wj-base.js` | 人生圓滿度 `tools\life\`（store、download、pickFile、copy、toast）；領取你的那一份 `works\myshare\`（T、num、copy、toast） |
 | `wj-canvas.js` | 夾湯圓 `works\tangyuan\`（fit＋toWorld＋loop）；領取你的那一份 `works\myshare\`（彩帶） |
 | `wj-sfx.js` | 夾湯圓 `works\tangyuan\`（beep） |
+| `wj-juice.js` | 多空跑酷 `works\longshort\`（12-31 上線） |
 | `wj-rng.js` | 還沒有 |
 
 新頁面用了庫就在這裡補一行。

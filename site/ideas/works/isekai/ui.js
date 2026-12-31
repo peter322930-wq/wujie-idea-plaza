@@ -181,10 +181,13 @@
     const m = life.summary(), d = m.death, p = m.scoreParts;
     profile = eng.finish(profile, life); save(profile);
     const top = E.ALLOC.map(k => [k, m.hi[k]]).sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => D.stats[x[0]] + ' ' + x[1]).join(t('、'));
+    const next = h('div', null);
     show(h('section', { class: 'screen' },
       h('div', { class: 'verdict' }, h('small', null, t('享年 {0} 歲', m.age)), h('b', null, d.name, m.newDeath ? h('span', { class: 'new' }, t('新死法')) : null), h('p', null, d.text),
         m.title ? h('p', { class: 'epitaph' }, h('small', null, t('墓誌銘')), h('br'), t('「{0}」', m.title)) : null),
       m.wish ? h('div', { class: 'wishres r' + m.wish.res }, h('b', null, t('心願：{0}', m.wish.name), h('span', { class: 'wtag' }, WRES()[m.wish.res])), h('p', null, m.wish.text)) : null,
+      h('div', { class: 'row' }, h('button', { class: 'primary', onclick: home }, t('再轉生一次')), h('button', { class: 'ghost', onclick: () => { if (window.wjEv) window.wjEv('share'); shareImg(m, top); } }, t('分享結果圖'))),
+      next,
       h('dl', null,
         h('dt', null, t('前世死因')), h('dd', null, m.origin.name, m.newOrigin ? h('span', { class: 'new' }, t('新')) : null),
         h('dt', null, t('職業經歷')), h('dd', null, m.jobs.length ? m.jobs.map(jobName).join(' → ') : t('一輩子的平民')),
@@ -196,7 +199,8 @@
         h('div', null, h('b', null, m.codex.deaths[0] + ' / ' + m.codex.deaths[1]), h('span', null, t('死法圖鑑'))),
         h('div', null, h('b', null, m.codex.origins[0] + ' / ' + m.codex.origins[1]), h('span', null, t('前世死因')))),
       h('p', { class: 'hint' }, t('你這一輩子留下的痕跡，下一次轉生也許會遇到。')),
-      h('div', { class: 'stack push' }, h('button', { class: 'primary', onclick: home }, t('再轉生一次')), h('button', { class: 'ghost', onclick: () => shareImg(m, top) }, t('分享結果圖')), h('button', { class: 'ghost', onclick: codex }, t('翻開死法圖鑑')))), true);
+      h('div', { class: 'stack push' }, h('button', { class: 'ghost', onclick: codex }, t('翻開死法圖鑑')))), true);
+    if (window.wjEnd) window.wjEnd(next); else next.remove();   // 12-31 創意廣場的推薦卡（bar.js）；單獨開原型時沒有
   }
 
   // ---------- 結算分享圖（12-25 主人要的：給創作者／玩家截一張就能貼） ----------

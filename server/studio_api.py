@@ -1227,6 +1227,61 @@ def _stay_report(n):
     for iid, (k, t) in sorted(st.items(), key=lambda kv: -kv[1][1]):
         print("  %-12s 來訪 %4d  平均 %-10s 總計 %s" % (iid, k, fmt_sec(t / k), fmt_sec(t)))
 
+
+# ---------------- 12-31 事件：玩完之後往哪走 ----------------
+#   {"op":"ev","id":作品,"did":…,"k":事件,"to":目標作品} → bar.js 送；資料 studio_ev.json：{台灣日期: {作品: {"k" 或 "k:目標": {裝置雜湊: 次數}}}}，留 60 天
+#   報表：python3 studio_api.py ev [天數，預設 7]；每日報表也會列。點過去有沒有真的玩＝拿同一個裝置雜湊去對 studio_src 的「真的用了」
+EVF = os.path.join(HERE, "studio_ev.json")
+EVK = ("end", "nimp", "nclk", "rclk", "ask", "home", "share", "fav", "follow")
+EV_TO = ("nimp", "nclk", "rclk")   # 這幾種一定要帶目標
+_evd = {"d": None}
+
+
+def _evload():
+    if _evd["d"] is None:
+        try:
+            _evd["d"] = json.load(open(EVF, encoding="utf-8"))
+        except Exception:
+            _evd["d"] = {}
+    return _evd["d"]
+
+
+def _ev_add(iid, hd, key):
+    D = _evload()
+    m = D.setdefault(time.strftime("%Y-%m-%d", time.gmtime(time.time() + 8 * 3600)), {}).setdefault(iid, {}).setdefault(key, {})
+    if hd not in m and len(m) >= STAY_MAX_DEV:
+        return
+    m[hd] = min(999, m.get(hd, 0) + 1)
+    for k in sorted(D)[:-60]:
+        D.pop(k, None)
+    wj_safe.write_json_atomic(EVF, D)
+
+
+def ev_lines(days):
+    """days＝台灣日期集合 → 每個有結束畫面的作品一行文字（數字都是不重複裝置）"""
+    S, agg, went = _sload(), {}, {}
+    for day in sorted(set(_evload()) & set(days)):
+        for iid, ks in _evload()[day].items():
+            for key, devs in ks.items():
+                k, _, to = key.partition(":")
+                agg.setdefault(iid, {}).setdefault(k, set()).update(devs)
+                if k == "nclk":
+                    went.setdefault(iid, {}).setdefault(to, set()).update(
+                        (hd, any(d >= day for it in S.values() for d in (it.get(to, {}).get(hd) or [0, 0, []])[2])) for hd in devs)
+    out = []
+    for iid, a in sorted(agg.items(), key=lambda kv: -len(kv[1].get("end", ()))):
+        n = lambda k: len(a.get(k, ()))
+        s = "%s：" % iid
+        if n("end"):
+            s += "玩完一輪 %d 台、看到推薦 %d、點推薦 %d（%s）" % (n("end"), n("nimp"), n("nclk"), "%d%%" % round(n("nclk") * 100 / n("nimp")) if n("nimp") else "-")
+            if iid in went:
+                s += "［" + "、".join("%s %d（真的玩 %d）" % (to, len({h for h, _ in v}), len({h for h, u in v if u})) for to, v in went[iid].items()) + "］"
+            s += "、"
+        s += "、".join("%s %d" % (t, n(k)) for k, t in (("rclk", "點下方推薦"), ("ask", "點投稿"), ("share", "分享"), ("fav", "收藏"), ("follow", "官方帳號"), ("home", "回首頁")) if n(k))
+        out.append(s.rstrip("、"))
+    return out
+
+
 def _sreport(args):
     S = _sload()
     want = next((a for a in args if not a.startswith("--")), "")
@@ -1410,6 +1465,18 @@ def _handle(h, path):
                     _srate.pop(k, None)
             _stay_add(iid, _h(did), sec)
             return h.json_out(200, {"ok": 1})
+        if op == "ev":   # 12-31 事件（跟 stay 一樣自己的次數限制，一小時 300 次）
+            k, to = d.get("k"), d.get("to") or ""
+            if not did or not (iid in items or (iid == "_home" and k == "ask")) or k not in EVK or (k in EV_TO) != (isinstance(to, str) and to in items):
+                return h.json_out(400, {"error": "bad"})
+            rk = "ev|" + wj_safe.ip_key(h.ip()); now = time.time()
+            q = [t for t in _srate.get(rk, []) if now - t < 3600]
+            if len(q) >= STAY_PER_HOUR:
+                _srate[rk] = q
+                return h.json_out(429, {"error": "太頻繁了"})
+            q.append(now); _srate[rk] = q
+            _ev_add(iid, _h(did), k + ":" + to if to else k)
+            return h.json_out(200, {"ok": 1})
         # 12-21 創意廣場首頁瀏覽：id="_home"，只允許 view（記瀏覽數＋來源報表，不會出現在作品清單）
         if op not in ("view", "like", "use") or not did or (iid not in items and not (op == "view" and iid == "_home")):
             return h.json_out(400, {"error": "bad"})
@@ -1473,6 +1540,11 @@ if __name__ == "__main__":   # 主人管理留言：python3 studio_api.py clist 
         _sreport(a[1:])
     elif a[0] == "stay":   # 停留時長：python3 studio_api.py stay [天數，預設 7]
         _stay_report(int(a[1]) if len(a) > 1 and a[1].isdigit() else 7)
+    elif a[0] == "ev":   # 玩完之後往哪走：python3 studio_api.py ev [天數，預設 7]
+        n = int(a[1]) if len(a) > 1 and a[1].isdigit() else 7
+        rows = ev_lines({time.strftime("%Y-%m-%d", time.gmtime(time.time() + 8 * 3600 - 86400 * i)) for i in range(n)})
+        print("最近 %d 天（含今天）玩完之後往哪走（都是不重複裝置）：" % n)
+        print("\n".join("  " + r for r in rows) or "  還沒有資料")
     elif a[0] == "miss":   # 搜了但找不到的詞：python3 studio_api.py miss [天數，預設 7]
         n = int(a[1]) if len(a) > 1 and a[1].isdigit() else 7
         rows = _miss_top(n, 50)
@@ -1560,4 +1632,4 @@ if __name__ == "__main__":   # 主人管理留言：python3 studio_api.py clist 
                 x["work"] = a[2]; x["st"] = "done"
             _bump(x, b); _isave(); print("ok", x["sid"], ISTATES[x["st"]], x.get("note", ""), x.get("work", ""))
     else:
-        print("用法：python3 studio_api.py src [來源] [--id 作品] [--cost 花費] | clist | chide/cshow/cdel <編號> | ilist | istatus <編號> <new/seen/picked/making/done/pass> [一句話] | ilink <編號> <作品id> | ipub <編號> [off] | itroll <編號> [off] | idel <編號> | mkowner <名字> | owners | adel <名字> | aclr <名字>")
+        print("用法：python3 studio_api.py src [來源] [--id 作品] [--cost 花費] | stay [天數] | ev [天數] | miss [天數] | clist | chide/cshow/cdel <編號> | ilist | istatus <編號> <new/seen/picked/making/done/pass> [一句話] | ilink <編號> <作品id> | ipub <編號> [off] | itroll <編號> [off] | idel <編號> | mkowner <名字> | owners | adel <名字> | aclr <名字>")

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>無界創意工作室｜免費線上小遊戲、實用網頁工具與創意投稿</title>
+<link rel="preload" as="image" href="https://wujiegames.com/intro/ideas/covers/luck-l.webp?v=20261231" imagesrcset="https://wujiegames.com/intro/ideas/covers/luck.webp?v=20261231 640w, https://wujiegames.com/intro/ideas/covers/luck-l.webp?v=20261231 1280w" imagesizes="(max-width:860px) 320px, 560px" fetchpriority="high" data-hero>
 <meta name="description" content="免費線上小遊戲、好玩的網頁和實用工具（PDF 合併、圖片壓縮、QR Code、單位換算…），打開瀏覽器就能用，不用下載、不用註冊。也可以投稿你的點子，挑中的做出來放上平台，署名是你的。">
 <meta name="theme-color" content="#0f0c09">
 <script>/* 黑／白背景（12-30）：預設黑色，選過的記在 wj_theme */
@@ -287,7 +288,7 @@ header.top{position:sticky;top:0;z-index:20;padding:0;background:rgba(15,12,9,.9
 .hsearch{flex:1;display:flex;min-width:0;max-width:620px;height:44px;border:1px solid #3a332b;border-radius:12px;overflow:hidden;background:var(--surface)}
 .hsearch:focus-within{border-color:var(--accent)}
 .hsearch input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15.5px;padding:0 14px;outline:none}
-.hsearch button{flex:none;min-height:0;height:100%;border-radius:0;padding:0 18px;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.hsearch button{background:none;color:var(--t1);border-left:1px solid var(--line);flex:none;min-height:0;height:100%;border-radius:0;padding:0 18px;font-size:15px;display:inline-flex;align-items:center;gap:6px}
 .hsearch button svg{width:17px;height:17px;stroke-width:2.4}
 .hbtns{margin-left:auto;display:flex;align-items:center;gap:4px}
 .hl{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 10px;border-radius:12px;color:var(--t1);text-decoration:none;font-weight:700;font-size:14.5px;white-space:nowrap;position:relative}
@@ -295,18 +296,13 @@ header.top{position:sticky;top:0;z-index:20;padding:0;background:rgba(15,12,9,.9
 .hl[aria-current]{color:var(--accent)}
 .hl svg{width:19px;height:19px}
 .tip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px 0 12px;margin:0 4px;border-radius:999px;background:var(--fill);color:var(--accent-ink);text-decoration:none;font-weight:800;font-size:14px;white-space:nowrap}
-.tip:hover,.tip:focus-visible{filter:brightness(1.1);outline:none}
+.tip:hover,.tip:focus-visible{filter:brightness(1.1);outline:none}.hl em{display:none;font-style:normal}
 .tip svg{width:16px;height:16px;stroke-width:2.2}
 .hbtns .langsel{order:9;height:36px;font-size:13.5px;margin-left:4px}
 .hwrap .qx{padding:8px 0 0}
 .layout{max-width:1440px;margin:0 auto;padding:22px 24px 0;display:grid;grid-template-columns:200px minmax(0,1fr) 280px;gap:30px;align-items:start}
 .side{position:sticky;top:82px;display:grid;gap:10px}
-.rnd{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:12px;font-size:16px}
-.rnd svg{width:18px;height:18px;stroke-width:2.2}
-.side-sub{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:12px;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-weight:800;font-size:15.5px}
-.side-sub:hover{background:#1f1a14}
-.side-sub svg{width:18px;height:18px}
-.side .cats{display:grid;gap:0;padding:6px 0 0;margin-top:8px;border-top:2px solid var(--line2)}
+.side .cats{display:grid;gap:0;padding:6px 0 0;border-top:2px solid var(--line2)}
 .side .cats button{justify-content:flex-start;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;min-height:46px;padding:0 10px;font-size:15px;font-weight:600;color:var(--t2)}
 .side .cats button:hover{color:var(--ink);background:#15120f}
 .side .cats button i{margin-left:auto}
@@ -316,10 +312,11 @@ header.top{position:sticky;top:0;z-index:20;padding:0;background:rgba(15,12,9,.9
 .side .subs button{min-height:40px;font-size:14px}
 .side-links{display:flex;flex-wrap:wrap;gap:4px 14px;white-space:nowrap;font-size:13px;padding:4px 2px}.side-links a{color:var(--muted)}.side-links a:hover{color:var(--accent)}
 .mainc{min-width:0}
-.mh{padding-bottom:14px;border-bottom:2px solid var(--line2);margin-bottom:20px}
-.mh h1{font-size:24px;margin:0;line-height:1.4;font-weight:800}
+.mh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:center;padding-bottom:16px;border-bottom:2px solid var(--line2);margin-bottom:20px}
+.mh h1{margin:0;font-weight:800}.mh h1 b{display:block;font-size:34px;line-height:1.3;color:var(--ink)}.mh h1 span{display:block;font-size:17px;line-height:1.6;font-weight:600;color:var(--t2)}
+.cta{display:grid;grid-template-columns:auto auto;gap:8px 10px;grid-row:span 2}.cta>a,.cta>button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:12px;font-size:16px;font-weight:800;text-decoration:none;white-space:nowrap}
+.cta svg{width:18px;height:18px;stroke-width:2.2}.cta-go{background:var(--fill);color:var(--accent-ink)}.cta-go:hover{filter:brightness(1.1)}.cta-2{background:var(--surface);color:var(--ink);border:1px solid var(--line2)}.cta-2:hover{border-color:var(--accent)}.cta p{grid-column:1/-1;margin:0;font-size:14px;color:var(--t2)}
 .msub{margin:4px 0 0;color:var(--muted);font-size:14px}
-.slo{margin:6px 0 0;font-size:17px;line-height:1.5;display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline}.slo b{color:var(--accent);font-weight:800}.slo a{display:none;color:var(--ink);font-size:14.5px;font-weight:700;text-underline-offset:3px}
 .msub b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
 .t-game{--tc:#d9b26a}.t-tool{--tc:#7fb6c9}.t-toy{--tc:#d494b9}.t-music{--tc:#94c98a}.t-story{--tc:#c4a0e0}.t-other{--tc:#b0a89c}
 .g-cov,.h-vis{color:var(--tc);background-color:#15120f;background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1px),radial-gradient(120% 95% at 28% 18%,color-mix(in srgb,var(--tc) 24%,#15120f),#0e0c0a 72%);background-size:18px 18px,100% 100%;border:1px solid color-mix(in srgb,var(--tc) 28%,#2a2520)}
@@ -336,8 +333,8 @@ header.top{position:sticky;top:0;z-index:20;padding:0;background:rgba(15,12,9,.9
 .h-txt h2 a{color:var(--ink);text-decoration:none}.h-txt h2 a:hover{color:var(--accent)}
 .h-txt p{color:#cfc9c1;margin:0 0 18px;font-size:15.5px;line-height:1.7;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .h-act{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.h-go{display:inline-flex;align-items:center;gap:8px;background:var(--fill);color:var(--accent-ink);text-decoration:none;font-weight:800;font-size:16px;border-radius:12px;padding:0 22px;min-height:50px}
-.h-go:hover{filter:brightness(1.1)}
+.h-go{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-weight:800;font-size:16px;border-radius:12px;padding:0 22px;min-height:50px}
+.h-go:hover{background:var(--fill);color:var(--accent-ink)}
 .h-go svg{width:16px;height:16px;fill:currentColor;stroke:none}
 .h-fav{display:inline-flex;align-items:center;gap:7px;background:none;color:var(--ink);border:1px solid #4a4238;border-radius:12px;min-height:50px;padding:0 16px;font-size:15.5px;font-weight:700}
 .h-fav svg{width:18px;height:18px}.h-fav.on{color:var(--accent);border-color:var(--accent)}.h-fav.on svg{fill:currentColor}
@@ -352,7 +349,9 @@ header.top{position:sticky;top:0;z-index:20;padding:0;background:rgba(15,12,9,.9
 .mainc .tabs button{flex:0 0 auto;font-size:16px;padding:12px 12px 10px}
 .mainc .panel{padding-top:0}
 .cards.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:26px 18px}
-.cards.grid>.empty{grid-column:1/-1}
+.cards.grid>:is(.empty,.gh,.gmore){grid-column:1/-1}
+.gh{margin:14px 0 -10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}.gh:first-child{margin-top:0}.gh h2{font-size:21px;line-height:1.4;margin:0;font-weight:800}.gh span{color:var(--muted);font-size:14px}
+.gmore{justify-self:center;min-height:44px;padding:0 24px;background:var(--surface);color:var(--ink);border:1px solid var(--line2);font-size:15px;font-weight:700}.gmore:hover{border-color:var(--accent)}
 .card.gc{background:none;border:0;padding:0;border-radius:0;position:relative;display:flex;flex-direction:column;min-width:0}
 .g-cov{aspect-ratio:16/10;border-radius:12px;display:grid;place-items:center;text-decoration:none;transition:border-color .15s}
 .g-cov svg{width:28%;height:auto;stroke-width:1.6;transition:transform .2s}
@@ -377,7 +376,7 @@ header.top{position:sticky;top:0;z-index:20;padding:0;background:rgba(15,12,9,.9
 .rk b{font-size:19px;color:var(--muted);font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
 .rank li:nth-child(-n+3) .rk b{color:var(--accent)}
 .rk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rk i{font-style:normal;color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+.rk i svg{width:13px;height:13px;fill:currentColor;vertical-align:-2px;margin-right:3px}.rk i{font-style:normal;color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
 .rk:hover span{color:var(--accent)}
 .rk-cta{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .rk-cta b{display:block;font-size:15.5px}.rk-cta p{margin:4px 0 8px;color:#bdb7af;font-size:13.5px;line-height:1.6}.rk-cta a{font-weight:800;text-decoration:none}
@@ -394,7 +393,7 @@ footer .wrap{max-width:1440px;padding:0 24px}
   .logo{flex:1 1 auto;gap:6px}.logo>span{min-width:0}
   .logo small{display:none}.logo b{font-size:15px;letter-spacing:0;overflow:hidden;text-overflow:ellipsis}.lm{width:30px}
   .hbtns{flex:none;gap:0}
-  .hl span,.hsearch button span{display:none}.hl{padding:0 6px}.hsearch button{padding:0 16px}
+  .hl span,.hsearch button span,.hfav{display:none}.hl{padding:0 6px}.hl em{display:inline;font-size:13.5px}.hl{gap:4px}.hl svg{width:17px;height:17px}.hsearch button{padding:0 16px}
   .tip{margin:0 2px;height:32px;padding:0 11px 0 9px;font-size:13.5px}
   .hsub{display:none}
   .hbtns .langsel{height:32px;width:56px;max-width:56px;padding:0 0 0 7px;font-size:12.5px;margin-left:2px}
@@ -403,17 +402,15 @@ footer .wrap{max-width:1440px;padding:0 24px}
   .rank{grid-column:auto}
   .side{position:static;display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px 2px}
   .side::-webkit-scrollbar{display:none}
-  .rnd,.side-sub{flex:none;min-height:40px;padding:0 14px;font-size:14.5px}
   .side .cats{display:flex;flex-wrap:nowrap;border:0;padding:0;margin:0;gap:8px;flex:none}
   .side .cats button{border:1px solid var(--line);border-radius:999px;min-height:40px;background:var(--surface);padding:0 13px;font-size:14.5px}
   .side .cats button[aria-pressed=true]{background:#2e2517;color:var(--accent);border-color:var(--accent);box-shadow:none}
-  .side-sub{display:none}
   section,#sponsor,#feedback{scroll-margin-top:118px}
   .hero{margin-bottom:10px}.h-nav{margin-top:10px}
   .side .cats button i{margin-left:2px}
   .side .subs{padding:0}.side .subs button{background:transparent;min-height:36px;font-size:13.5px}
   .side-links{display:none}
-  .slo a{display:inline}.mh{margin-bottom:14px;padding-bottom:10px}.mh h1{font-size:19px}.msub{font-size:13px}
+  .mh{grid-template-columns:minmax(0,1fr);margin-bottom:14px;padding-bottom:12px;gap:8px}.mh h1 b{font-size:clamp(25px,7.6vw,30px)}.mh h1 span{font-size:15.5px}.mh h1:lang(ja),.cta:lang(ja){word-break:auto-phrase}.cta{grid-template-columns:auto auto;grid-row:auto}.cta svg{flex:none}.cta>a,.cta>button{padding:0 8px;font-size:15.5px;min-width:0;white-space:normal;line-height:1.25}.cta p{font-size:14px}.msub{font-size:13px;margin:0}
   .hero .card.hero-in{grid-template-columns:minmax(0,1fr);gap:12px}
   .h-txt h2{font-size:21px;margin:4px 0}.h-txt p{-webkit-line-clamp:2;font-size:14.5px;margin-bottom:12px}
   .h-go,.h-fav{min-height:46px}.h-more{display:none}
@@ -422,7 +419,7 @@ footer .wrap{max-width:1440px;padding:0 24px}
   .gc h3{font-size:15px;margin-top:8px}
   footer .wrap{padding:0 16px}
 }
-@media (max-width:520px){.gc p{display:none}.g-st span+span{display:none}}
+@media (max-width:520px){.gc p{font-size:13px;line-height:1.5}.g-st span+span{display:none}}
 @media (max-width:389px){.tip span{display:none}.tip{padding:0 10px}}
 @media (prefers-reduced-motion:reduce){.g-cov svg,.g-cov .cov,.h-dot{transition:none}}
 </style>
@@ -435,7 +432,7 @@ footer .wrap{max-width:1440px;padding:0 24px}
 [data-theme=light] :is(.hsearch,.h-fav:not(.on)){border-color:#cfc7b9}
 [data-theme=light] .h-dot:not([aria-current=true]){background:#cfc7b9}
 [data-theme=light] :is(.h-txt p,.rk-cta p,.gc p){color:#5a534a}
-[data-theme=light] :is(.hl,.side-sub,button.stat,.side .cats button):hover{background:#f3eee4}
+[data-theme=light] :is(.hl,button.stat,.side .cats button):hover{background:#f3eee4}
 [data-theme=light] .side .cats button[aria-pressed=true]{background:#f8efdb}
 [data-theme=light] :is(.sharemenu,.sheet-in){background:#fff}
 [data-theme=light] .sharemenu{box-shadow:0 12px 40px rgba(60,45,20,.25)}
@@ -451,11 +448,11 @@ footer .wrap{max-width:1440px;padding:0 24px}
 [data-theme=light] .wjsoc{color:var(--muted)!important}
 [data-theme=light] .wjsoc a{background:var(--surface)!important;color:var(--t1)!important;border-color:var(--line2)!important}
 </style>
-<script src="i18n.js?v=73"></script>
+<script src="i18n.js?v=76"></script>
 <link rel="icon" href="/intro/ideas/icon/favicon-32.png?v=2" sizes="32x32" type="image/png"><link rel="icon" href="/intro/ideas/icon/favicon-192.png?v=2" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/intro/ideas/icon/apple-touch-icon.png?v=2">
 <link rel="manifest" href="/intro/ideas/manifest.webmanifest?v=1"><meta name="apple-mobile-web-app-title" content="無界創意">
 <!--seo:ld-->
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "無界創意工作室", "url": "https://wujiegames.com/intro/ideas/", "inLanguage": ["zh-Hant", "zh-Hans", "en", "ja", "ko"], "description": "免費線上小遊戲、實用網頁工具與創意投稿平台"}, {"@type": "Organization", "name": "無界創意工作室", "alternateName": ["無界", "WUJIE", "Wujie Studio"], "url": "https://wujiegames.com/intro/ideas/", "logo": "https://wujiegames.com/intro/ideas/icon/favicon-512.png?v=2", "slogan": "探索無界，創造無界，可能無界。", "founder": {"@type": "Person", "name": "夜夜"}}, {"@type": "ItemList", "name": "所有作品與工具", "numberOfItems": 36, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://abyss.wujiegames.com/intro/rogue/", "name": "深淵房間"}, {"@type": "ListItem", "position": 2, "url": "https://wujiegames.com/othello/", "name": "黑白棋"}, {"@type": "ListItem", "position": 3, "url": "https://wujiegames.com/intro/ideas/works/decide/", "name": "做決定前檢查表"}, {"@type": "ListItem", "position": 4, "url": "https://wujiegames.com/intro/ideas/works/think/", "name": "認真思考：拆解一個批評"}, {"@type": "ListItem", "position": 5, "url": "https://wujiegames.com/intro/ideas/works/lab/", "name": "網頁拆解實驗室"}, {"@type": "ListItem", "position": 6, "url": "https://wujiegames.com/water/", "name": "水之物理實驗室"}, {"@type": "ListItem", "position": 7, "url": "https://wujiegames.com/zaohua/", "name": "造化生"}, {"@type": "ListItem", "position": 8, "url": "https://wujiegames.com/planaria/", "name": "造化生：渦蟲實驗室"}, {"@type": "ListItem", "position": 9, "url": "https://wujiegames.com/piano/", "name": "Piano Runner 鋼琴火柴人"}, {"@type": "ListItem", "position": 10, "url": "https://wujiegames.com/count/", "name": "字數統計"}, {"@type": "ListItem", "position": 11, "url": "https://wujiegames.com/password/", "name": "隨機密碼產生器"}, {"@type": "ListItem", "position": 12, "url": "https://wujiegames.com/base64/", "name": "Base64 編碼解碼"}, {"@type": "ListItem", "position": 13, "url": "https://wujiegames.com/url/", "name": "URL 編碼解碼"}, {"@type": "ListItem", "position": 14, "url": "https://wujiegames.com/color/", "name": "色碼轉換"}, {"@type": "ListItem", "position": 15, "url": "https://wujiegames.com/timestamp/", "name": "時間戳轉換"}, {"@type": "ListItem", "position": 16, "url": "https://wujiegames.com/json/", "name": "JSON 格式化與驗證"}, {"@type": "ListItem", "position": 17, "url": "https://wujiegames.com/unit/", "name": "單位轉換"}, {"@type": "ListItem", "position": 18, "url": "https://wujiegames.com/qr/", "name": "QR Code 產生器"}, {"@type": "ListItem", "position": 19, "url": "https://wujiegames.com/qrscan/", "name": "QR Code 讀取器"}, {"@type": "ListItem", "position": 20, "url": "https://wujiegames.com/markdown/", "name": "Markdown 和 HTML 互轉"}, {"@type": "ListItem", "position": 21, "url": "https://wujiegames.com/csv/", "name": "CSV 和 JSON 互轉"}, {"@type": "ListItem", "position": 22, "url": "https://wujiegames.com/compress/", "name": "圖片和影片壓縮到指定大小"}, {"@type": "ListItem", "position": 23, "url": "https://wujiegames.com/tangyuan/", "name": "夾湯圓"}, {"@type": "ListItem", "position": 24, "url": "https://wujiegames.com/isekai/", "name": "異世界人生重開模擬器"}, {"@type": "ListItem", "position": 25, "url": "https://wujiegames.com/budget/", "name": "每月理財試算表"}, {"@type": "ListItem", "position": 26, "url": "https://wujiegames.com/pdf/", "name": "PDF 工具箱：合併、分割、轉圖片、壓縮"}, {"@type": "ListItem", "position": 27, "url": "https://wujiegames.com/life/", "name": "人生圓滿度"}, {"@type": "ListItem", "position": 28, "url": "https://wujiegames.com/wishwell/", "name": "星願之泉"}, {"@type": "ListItem", "position": 29, "url": "https://wujiegames.com/myshare/", "name": "領取你的那一份"}, {"@type": "ListItem", "position": 30, "url": "https://wujiegames.com/longshort/", "name": "多空跑酷"}, {"@type": "ListItem", "position": 31, "url": "https://wujiegames.com/beai/", "name": "今天我當 AI"}, {"@type": "ListItem", "position": 32, "url": "https://wujiegames.com/between/", "name": "一筆之間"}, {"@type": "ListItem", "position": 33, "url": "https://wujiegames.com/motion/", "name": "圖片序列動畫工作室"}, {"@type": "ListItem", "position": 34, "url": "https://wujiegames.com/museum/", "name": "萬象博物館"}, {"@type": "ListItem", "position": 35, "url": "https://wujiegames.com/renhua/", "name": "講人話"}, {"@type": "ListItem", "position": 36, "url": "https://wujiegames.com/feihua/", "name": "廢話包裝機"}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "無界創意工作室", "url": "https://wujiegames.com/intro/ideas/", "inLanguage": ["zh-Hant", "zh-Hans", "en", "ja", "ko"], "description": "免費線上小遊戲、實用網頁工具與創意投稿平台"}, {"@type": "Organization", "name": "無界創意工作室", "alternateName": ["無界", "WUJIE", "Wujie Studio"], "url": "https://wujiegames.com/intro/ideas/", "logo": "https://wujiegames.com/intro/ideas/icon/favicon-512.png?v=2", "slogan": "探索無界，創造無界，可能無界。", "founder": {"@type": "Person", "name": "夜夜"}}, {"@type": "ItemList", "name": "所有作品與工具", "numberOfItems": 37, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://abyss.wujiegames.com/intro/rogue/", "name": "深淵房間"}, {"@type": "ListItem", "position": 2, "url": "https://wujiegames.com/othello/", "name": "黑白棋"}, {"@type": "ListItem", "position": 3, "url": "https://wujiegames.com/intro/ideas/works/decide/", "name": "做決定前檢查表"}, {"@type": "ListItem", "position": 4, "url": "https://wujiegames.com/intro/ideas/works/think/", "name": "認真思考：拆解一個批評"}, {"@type": "ListItem", "position": 5, "url": "https://wujiegames.com/intro/ideas/works/lab/", "name": "網頁拆解實驗室"}, {"@type": "ListItem", "position": 6, "url": "https://wujiegames.com/water/", "name": "水之物理實驗室"}, {"@type": "ListItem", "position": 7, "url": "https://wujiegames.com/zaohua/", "name": "造化生"}, {"@type": "ListItem", "position": 8, "url": "https://wujiegames.com/planaria/", "name": "造化生：渦蟲實驗室"}, {"@type": "ListItem", "position": 9, "url": "https://wujiegames.com/piano/", "name": "Piano Runner 鋼琴火柴人"}, {"@type": "ListItem", "position": 10, "url": "https://wujiegames.com/count/", "name": "字數統計"}, {"@type": "ListItem", "position": 11, "url": "https://wujiegames.com/password/", "name": "隨機密碼產生器"}, {"@type": "ListItem", "position": 12, "url": "https://wujiegames.com/base64/", "name": "Base64 編碼解碼"}, {"@type": "ListItem", "position": 13, "url": "https://wujiegames.com/url/", "name": "URL 編碼解碼"}, {"@type": "ListItem", "position": 14, "url": "https://wujiegames.com/color/", "name": "色碼轉換"}, {"@type": "ListItem", "position": 15, "url": "https://wujiegames.com/timestamp/", "name": "時間戳轉換"}, {"@type": "ListItem", "position": 16, "url": "https://wujiegames.com/json/", "name": "JSON 格式化與驗證"}, {"@type": "ListItem", "position": 17, "url": "https://wujiegames.com/unit/", "name": "單位轉換"}, {"@type": "ListItem", "position": 18, "url": "https://wujiegames.com/qr/", "name": "QR Code 產生器"}, {"@type": "ListItem", "position": 19, "url": "https://wujiegames.com/qrscan/", "name": "QR Code 讀取器"}, {"@type": "ListItem", "position": 20, "url": "https://wujiegames.com/markdown/", "name": "Markdown 和 HTML 互轉"}, {"@type": "ListItem", "position": 21, "url": "https://wujiegames.com/csv/", "name": "CSV 和 JSON 互轉"}, {"@type": "ListItem", "position": 22, "url": "https://wujiegames.com/compress/", "name": "圖片和影片壓縮到指定大小"}, {"@type": "ListItem", "position": 23, "url": "https://wujiegames.com/tangyuan/", "name": "夾湯圓"}, {"@type": "ListItem", "position": 24, "url": "https://wujiegames.com/isekai/", "name": "異世界人生重開模擬器"}, {"@type": "ListItem", "position": 25, "url": "https://wujiegames.com/budget/", "name": "每月理財試算表"}, {"@type": "ListItem", "position": 26, "url": "https://wujiegames.com/pdf/", "name": "PDF 工具箱：合併、分割、轉圖片、壓縮"}, {"@type": "ListItem", "position": 27, "url": "https://wujiegames.com/life/", "name": "人生圓滿度"}, {"@type": "ListItem", "position": 28, "url": "https://wujiegames.com/wishwell/", "name": "星願之泉"}, {"@type": "ListItem", "position": 29, "url": "https://wujiegames.com/myshare/", "name": "領取你的那一份"}, {"@type": "ListItem", "position": 30, "url": "https://wujiegames.com/longshort/", "name": "多空跑酷"}, {"@type": "ListItem", "position": 31, "url": "https://wujiegames.com/beai/", "name": "今天我當 AI"}, {"@type": "ListItem", "position": 32, "url": "https://wujiegames.com/between/", "name": "一筆之間"}, {"@type": "ListItem", "position": 33, "url": "https://wujiegames.com/motion/", "name": "圖片序列動畫工作室"}, {"@type": "ListItem", "position": 34, "url": "https://wujiegames.com/museum/", "name": "萬象博物館"}, {"@type": "ListItem", "position": 35, "url": "https://wujiegames.com/renhua/", "name": "講人話"}, {"@type": "ListItem", "position": 36, "url": "https://wujiegames.com/feihua/", "name": "廢話包裝機"}, {"@type": "ListItem", "position": 37, "url": "https://wujiegames.com/luck/", "name": "運氣守恆"}]}]}</script>
 <!--/seo:ld-->
 </head>
 <body>
@@ -465,10 +462,10 @@ footer .wrap{max-width:1440px;padding:0 24px}
     <a class="logo" href="#hot" aria-label="無界創意工作室"><svg class="lm" viewBox="0 0 575 539" aria-hidden="true"><path class="w" d="M12 138L163.5 138L221.7 224L195 262.5L139 179.5L79 179.5L157 344L287.5 156L418 344L496 179.5L436 179.5L380 262.5L353.3 224L411.5 138L563 138L379.7 527L242.3 324.7L268.7 287L373.5 440L396.5 389.5L287.5 231.5L178.5 389.5L202 440L251.7 367L278 405L195.3 527Z"/><path class="s" d="M287.5 11.5C289.9 48.7 304.8 64.5 340 67C304.8 69.5 289.9 85.3 287.5 122.5C285.1 85.3 270.2 69.5 235 67C270.2 64.5 285.1 48.7 287.5 11.5Z"/></svg><span><b id="brand">無界創意工作室</b></span></a>
     <form class="hsearch" id="sform" role="search"><input type="search" id="q" placeholder="想找什麼？例如：壓縮照片、記帳、小遊戲" aria-label="搜尋作品和點子" enterkeyhint="search" autocomplete="off"><button type="submit" aria-label="搜尋"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.34-4.34"/></svg><span>搜尋</span></button></form>
     <div class="hbtns">
-      <a href="#submit" class="hl hsub"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>投稿點子</span></a>
-      <a href="#sponsor" class="tip" id="tipBtn"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg><span>贊助</span></a>
-      <a href="#fav" class="hl hfav" aria-label="我的收藏"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg><span>我的收藏</span></a>
-      <a href="#creator" id="cbtn" class="hl hme" aria-label="創作者中心"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg><span>創作者中心</span><b class="ndot" id="cDot" hidden></b></a>
+      <a href="#submit" class="hl hsub" title="投稿點子"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>投稿點子</span></a>
+      <a href="#sponsor" class="tip" id="tipBtn" title="贊助"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg><span>贊助</span></a>
+      <a href="#fav" class="hl hfav" aria-label="我的收藏" title="我的收藏"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg><span>我的收藏</span></a>
+      <a href="#creator" id="cbtn" class="hl hme" aria-label="創作者中心" title="創作者中心"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg><span>創作者中心</span><em>創作者</em><b class="ndot" id="cDot" hidden></b></a>
     </div>
     <button type="button" class="hl thm" id="thm" translate="no"></button>
   </div>
@@ -477,15 +474,15 @@ footer .wrap{max-width:1440px;padding:0 24px}
 
 <div class="layout">
 <aside class="side" aria-label="作品分類">
-  <button type="button" class="rnd" id="rnd"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></svg>隨機玩一個</button>
-  <a class="side-sub" href="#submit"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>投稿你的點子</a>
   <div id="cats" class="cats" role="group" aria-label="作品分類"></div>
   <div id="subs" class="cats subs" role="group" aria-label="小工具分類" hidden></div>
   <nav class="side-links" aria-label="其他"><a href="/games/">免費小遊戲</a><a href="/tools/">免費工具箱</a><a href="/about/">關於無界</a><a href="#feedback">意見回饋</a><a href="terms/">規則與條款</a></nav>
 </aside>
 
 <main class="mainc">
-<div class="mh"><h1>免費小遊戲和實用小工具，打開就能用</h1><p class="slo"><b>你說想法，我做網頁。</b><a href="#submit">投稿你的點子</a></p><p class="msub" id="msub"></p></div>
+<div class="mh"><h1><b>你說想法，我做網頁。</b><span>免費小遊戲和實用小工具，打開就能用</span></h1>
+  <div class="cta"><a class="cta-go" href="#submit"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>說說你的想法</a><button type="button" class="cta-2" id="rnd"><svg class="lc" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></svg>隨機玩一個</button><p>挑中就做出來，作者寫你的名字。</p></div>
+  <p class="msub" id="msub"></p></div>
 <section id="hero" class="hero" aria-label="精選作品" hidden></section>
 <nav class="tabs" role="tablist" aria-label="首頁分頁"><div class="tabrow">
   <button type="button" role="tab" data-tab="hot" aria-selected="true">熱門作品</button>
@@ -648,6 +645,7 @@ footer .wrap{max-width:1440px;padding:0 24px}
   <div class="aw"><a href="https://wujiegames.com/isekai/">異世界人生重開模擬器</a><div class="awd">分配資質、抽詞條，看你在異世界怎麼過完這一生，或者怎麼死掉。35 種職業、191 種死法。</div></div>
   <div class="aw"><a href="https://wujiegames.com/longshort/">多空跑酷</a><div class="awd">昨天的比特幣 K 線變成今天的跑酷關卡：做多在線上跑、做空倒過來在線下跑，按住蓄力跳過一整天的行情。</div></div>
   <div class="aw"><a href="https://wujiegames.com/between/">一筆之間</a><div class="awd">你畫的線會變成地形。幫自己往前走的火柴人搭橋、蓋斜坡、擋落石，用最少的墨水走到終點。</div></div>
+  <div class="aw"><a href="https://wujiegames.com/luck/">運氣守恆</a><div class="awd">事業、財富、感情、家庭、健康、自由不能全部拉滿。分配你的 100 點運氣，看看系統會怎麼結算你的一年。</div></div>
   <h3>好玩的網頁</h3>
   <div class="aw"><a href="https://wujiegames.com/water/">水之物理實驗室</a><div class="awd">把木塊、鐵球、小船丟進水箱，看它浮起來還是沉下去，順便看水位和受力怎麼變。</div></div>
   <div class="aw"><a href="https://wujiegames.com/zaohua/">造化生</a><div class="awd">一群會自己演化的人工生命：沒人教，幾十代之後自己學會找食物。點任何一隻看牠的大腦。</div></div>
@@ -732,11 +730,11 @@ footer .wrap{max-width:1440px;padding:0 24px}
   draw();
 })();
 </script>
-<script src="studio.js?v=8"></script>
-<script src="works_data.js?v=48"></script>
-<script src="search.js?v=9"></script>
-<script src="plaza.js?v=36"></script>
-<script src="homescreen.js?v=1"></script>
+<script src="studio.js?v=9"></script>
+<script src="works_data.js?v=51"></script>
+<script src="search.js?v=10"></script>
+<script src="plaza.js?v=37"></script>
+<script src="homescreen.js?v=3"></script>
 <script src="share.js?v=7" defer></script>
 <script src="social.js?v=2" data-after="footer .wrap" data-theme="dark" defer></script>
 </body>

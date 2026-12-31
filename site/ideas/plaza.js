@@ -104,8 +104,8 @@
       <a class="g-cov" href="${w.url}" data-go${ext(w)} tabindex="-1" aria-hidden="true">${w.icon}${cov(w)}</a>
       <button type="button" class="g-fav${faved ? ' on' : ''}" data-star aria-pressed="${faved}" aria-label="收藏">${L.star}</button>
       <h3><a href="${w.url}" data-go${ext(w)}>${esc(w.title)}</a></h3>
-      <p>${esc(w.tagline)}</p>
-      <div class="g-meta"><span class="g-cat">${esc(tagOf(w))}</span><a class="g-st" href="#w/${w.id}" title="介紹・留言"><span>${I.eye}${fmt(c.v)}</span><span>${I.heart}${fmt(c.l)}</span></a></div>
+      <p>${esc(w.hook || w.tagline)}</p>
+      <div class="g-meta"><span class="g-cat">${esc(tagOf(w))}</span><a class="g-st" href="#w/${w.id}" title="介紹・留言">${c.v ? `<span>${I.eye}${fmt(c.v)}</span>` : '介紹'}${c.l ? `<span>${I.heart}${fmt(c.l)}</span>` : ''}</a></div>
     </article>`;
   }
   // 精選：最新 3 個＋熱門 2 個（不重複），7 秒換一張；滑鼠移上去、切到別的分頁、系統設定減少動態時不自動換
@@ -133,7 +133,7 @@
   }
   function renderRank() {
     const top = WORKS.slice().sort((a, b) => cnt(b.id).v - cnt(a.id).v || score(b) - score(a)).slice(0, 10);
-    $('#rankList').innerHTML = top.map((w, i) => `<li><a class="rk" href="${w.url}" data-rid="${w.id}"${ext(w)}><b>${i + 1}</b><span>${esc(w.title)}</span><i>${fmt(cnt(w.id).v)}</i></a></li>`).join('');
+    $('#rankList').innerHTML = top.map((w, i) => `<li><a class="rk" href="${w.url}" data-rid="${w.id}"${ext(w)}><b>${i + 1}</b><span>${esc(w.title)}</span><i title="瀏覽數">${cnt(w.id).v ? I.eye + fmt(cnt(w.id).v) : ''}</i></a></li>`).join('');
   }
   function renderSub() {
     const tot = WORKS.reduce((s, w) => s + (cnt(w.id).v || 0), 0);
@@ -224,6 +224,14 @@
   }
 
   function chrome() { renderCats(); renderHero(); renderRank(); renderSub(); }   // 左欄分類、精選、右欄排行、標題下那行數字：每一頁都在
+  // 12-31 分組：「熱門作品」沒在搜尋、沒選分類時分三區，每區先放 6 個（照熱門排），其餘按「再看 N 個」展開。音樂等數量少的併在最後一區
+  const GROUPS = [['game', '小遊戲', '不用下載，打開就能玩。'], ['tool', '小工具', '處理檔案、算數字、整理文字。'], ['toy', '好玩的網頁', '沒什麼用，但會想多點幾下。']], GN = 6, opened = new Set();
+  const gkey = (w) => (GROUPS.some((g) => g[0] === catOf(w).k) ? catOf(w).k : 'toy');
+  const grouped = (ws) => GROUPS.map(([k, name, why]) => {
+    const a = ws.filter((w) => gkey(w) === k), rest = opened.has(k) ? 0 : a.length - GN;
+    return !a.length ? '' : `<div class="gh"><h2>${name}</h2><span>${why}</span></div>` + (rest > 0 ? a.slice(0, GN) : a).map((w) => tile(w)).join('')
+      + (rest > 0 ? `<button type="button" class="gmore" data-more="${k}">${esc(wjT('再看 {0} 個', rest))}</button>` : '');
+  }).join('');
   function render() {
     chrome();
     if (st.tab === 'work') return renderWork();
@@ -235,7 +243,7 @@
       const ws = WORKS.filter(match).sort(qr ? (a, b) => qr.get(a.id) - qr.get(b.id) : st.tab === 'hot'
         ? (a, b) => score(b) - score(a) || b.date.localeCompare(a.date)
         : (a, b) => b.date.localeCompare(a.date) || score(b) - score(a));
-      list.innerHTML = ws.map((x) => tile(x)).join('') + (st.q && !ws.length
+      list.innerHTML = (st.tab === 'hot' && !qr && st.cat === 'all' ? grouped(ws) : ws.map((x) => tile(x)).join('')) + (st.q && !ws.length
         ? '<a class="empty" href="#submit"><b>找不到符合的作品</b>換個關鍵字試試看；還是沒有的話，告訴我們你想要什麼，下一個可能就做它。→ 去許願</a>'
         : !ws.length ? `<a class="empty" href="#submit"><b>「${catName}」這一區還沒有作品</b>有想看的${catName}？投稿給我們 → 去投稿</a>`
         : st.q ? '' : '<a class="empty" href="#submit"><b>下一個可能就是你的</b>投稿被做出來的，會放在這裡。→ 去投稿</a>');
@@ -871,6 +879,14 @@
     document.querySelectorAll('.tabs [data-tab]').forEach((b) => { b.onclick = () => { history.replaceState(null, '', '#' + b.dataset.tab); show(b.dataset.tab); }; });
     window.addEventListener('hashchange', fromHash);
     $('#p-list').addEventListener('click', onCardClick);
+    $('#p-list').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-more]'); if (!b) return;
+      const n = [...$('#cards').querySelectorAll('.gc')].filter((x) => x.compareDocumentPosition(b) & 4).pop().dataset.id;
+      opened.add(b.dataset.more); render();
+      let x = $('#cards').querySelector(`[data-id="${n}"]`).nextElementSibling; if (x) x.querySelector('h3 a').focus({ preventScroll: true });   // 鍵盤操作接著往下
+    });
+    // 首頁點了幾次投稿（跟作品頁同一種事件，VPS python3 studio_api.py ev）
+    document.addEventListener('click', (e) => { if (e.target.closest('a[href="#submit"]') && !PREVIEW && !NOTRACK) { try { navigator.sendBeacon(API, new Blob([JSON.stringify({ op: 'ev', id: '_home', did, k: 'ask' })], { type: 'application/json' })); } catch (er) {} } });
     $('#p-fav').addEventListener('click', onCardClick);
     $('#p-creator').addEventListener('click', onCardClick);
     $('#p-work').addEventListener('click', (e) => {

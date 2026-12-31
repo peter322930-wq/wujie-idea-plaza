@@ -219,6 +219,8 @@ PACKS = {
     # 12-30 講人話、廢話包裝機：內容只有中文（標 translate="no"），字典只收外框、工具列、卡片
     "renhua": lambda: (from_html("works/renhua/index.html", True), from_title("works/renhua/index.html"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
     "feihua": lambda: (from_html("works/feihua/index.html", True), from_title("works/feihua/index.html"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
+    # 12-31 運氣守恆（事件和結局在 data.js；譯文 Claude 自己翻）
+    "luck": lambda: (from_html("works/luck/index.html", True), from_title("works/luck/index.html"), from_js("works/luck/luck.js"), from_js("works/luck/data.js"), from_js("works/luck/card.js"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
     # 12-24 領取你的那一份（時事惡搞頁，單檔，程式內嵌在 index.html）
     "myshare": lambda: (from_html("works/myshare/index.html", True), from_title("works/myshare/index.html"), from_js("works/bar.js"), from_js("works_data.js"), from_js("share.js"), from_api()),
     # 12-28 今天我當 AI（後端 ideas_server\beai_api.py；題庫各語言自帶，不進字典）
